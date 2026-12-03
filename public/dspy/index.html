@@ -12,6 +12,40 @@
 <h1>DSPy vs Jev</h1>
 <p>Kevin Madura's workshop <a href="https://www.youtube.com/watch?v=-cKUW6n8hBU">DSPy is All You Need</a> (<a href="https://github.com/kmad/aie">code</a>) ends by optimizing a support-email classifier with GEPA. Here is that program next to TypeSafe's Jev: the same 68 held-out emails, the same metric, and for the optimized lanes the same 132 labeled emails to learn from.</p>
 
+<h2>Signatures</h2>
+<p>In DSPy you don't write a prompt. You write a <b>signature</b>: what goes in, what comes out, and the type of each. DSPy turns it into a prompt, sends it, parses the reply and checks the types. Because DSPy owns the prompt, an optimizer like GEPA can rewrite it without touching your code.</p>
+<p>This is the urgency signature from the workshop's classifier:</p>
+<pre>class FacilitySupportAnalyzerUrgency(dspy.Signature):
+    """Read the provided message and determine the urgency."""      <span class="c"># instructions</span>
+    message: str = dspy.InputField()                                 <span class="c"># an input, by name and type</span>
+    urgency: Literal['low', 'medium', 'high'] = dspy.OutputField()   <span class="c"># an output, by name and type</span></pre>
+<p>The same thing as one line: <code>dspy.Signature("message: str -&gt; urgency: Literal['low', 'medium', 'high']", "Read the provided message and determine the urgency.")</code>. The workshop's first example is just <code>"text: str -&gt; sentiment: int"</code>. Field names matter: the model sees them. An optional <code>desc=</code> on a field adds a description.</p>
+<p>A signature doesn't run by itself. A <b>module</b> runs it: <code>dspy.Predict(sig)</code> asks for the outputs directly, and <code>dspy.ChainOfThought(sig)</code>, which the workshop uses, adds a free-text field before them. Calling the module returns a <code>Prediction</code> with one attribute per output field.</p>
+
+<h3>One real call</h3>
+<div id="sigdemo"></div>
+
+<h3>What GEPA changes</h3>
+<p>Only the instructions: the docstring. The fields and their types stay fixed, so your code keeps getting the same <code>Prediction</code>. The rewritten instructions are under <a href="#learned-h">What each lane learned</a>.</p>
+
+<h3>The same signature as Jev questions</h3>
+<p>Jev takes the same ingredients, but each typed output becomes a question that comes back as probabilities instead of generated text.</p>
+<div class="scroll"><table>
+<thead><tr><th>In a signature</th><th>DSPy sends it to an LLM as</th><th>Jev's version</th></tr></thead>
+<tbody>
+<tr><td>Instructions (docstring, <code>desc=</code>)</td><td>Part of the system prompt</td><td>Each question's <code>instructions</code>, plus <code>criteria</code> describing each answer</td></tr>
+<tr><td><code>InputField</code></td><td>Text in the user message, inside a tag named after the field</td><td>The <code>state</code>, a JSON object; questions refer to it by path, like <code>`message`</code></td></tr>
+<tr><td><code>Literal['low', 'medium', 'high']</code></td><td>The model writes one word; DSPy checks it is one of the options</td><td><code>choice</code>: a probability for every option</td></tr>
+<tr><td><code>bool</code></td><td>The model writes true or false</td><td><code>noul</code>: the probability that it is true</td></tr>
+<tr><td><code>list[Literal[...]]</code></td><td>The model writes a list</td><td>One <code>noul</code> per option, since several can be true</td></tr>
+<tr><td>A number on a scale</td><td>The model writes a number</td><td><code>score</code>, with each level described</td></tr>
+<tr><td><code>str</code></td><td>The model writes text</td><td>Nothing: Jev doesn't generate text</td></tr>
+<tr><td>ChainOfThought's extra field</td><td>Text the model writes before answering</td><td>Nothing: Jev answers directly</td></tr>
+</tbody>
+</table></div>
+<p class="note">The <a href="https://github.com/typesafeainate/dspy-typesafeify">dspy-typesafeify</a> fork applies this mapping with a decorator: the typed outputs of a signature go to Jev in one request, and only the <code>str</code> outputs go to the LLM.</p>
+
+<h2>Results</h2>
 <div class="scroll"><table id="results" class="num"></table></div>
 <p class="note" id="resultsnote"></p>
 
@@ -19,7 +53,7 @@
 <p class="note">Share of the 68 emails where each lane marked the category correctly (in or out). In parentheses: how many emails actually have it.</p>
 <div class="scroll"><table id="percat" class="num"></table></div>
 
-<h2>What each lane learned</h2>
+<h2 id="learned-h">What each lane learned</h2>
 <div id="learned"></div>
 
 <h2>Emails</h2>

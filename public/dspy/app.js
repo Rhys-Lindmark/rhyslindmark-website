@@ -8,6 +8,22 @@ const label = (c) => c.replaceAll('_', ' ');
 const lanes = data.lanes;
 const byKey = Object.fromEntries(lanes.map((l) => [l.key, l]));
 
+// --- Signatures: one real call ---
+const sd = data.signature_demo;
+if (sd) {
+  const roles = sd.messages.map((m) => `<div class="msg-role">${esc(m.role)} message</div><pre class="prompt">${esc(m.content)}</pre>`).join('');
+  const u = sd.usage || {};
+  $('sigdemo').innerHTML = `<p>Here is <code>dspy.ChainOfThought(FacilitySupportAnalyzerUrgency)</code> run on the shortest test email, recorded from a real call to ${esc((sd.model || '').replace('openrouter/', ''))}. DSPy turned the signature into two messages:</p>
+  ${roles}
+  <p class="note">Everything above was generated from the three lines of the signature. ChainOfThought's extra field is shown to the model as <code>plan</code> and comes back to your code as <code>reasoning</code>.</p>
+  <div class="msg-role">The model's reply</div><pre class="prompt">${esc(sd.raw_reply)}</pre>
+  <div class="msg-role">What your code gets</div><pre>Prediction(
+    reasoning=${esc(JSON.stringify(sd.prediction.reasoning))},
+    urgency=${esc(JSON.stringify(sd.prediction.urgency))}
+)</pre>
+  <p class="note">The label for this email is <code>${esc(sd.gold_urgency)}</code>. ${u.prompt_tokens ? `${u.prompt_tokens} tokens in, ${u.completion_tokens} out.` : ''}</p>`;
+}
+
 // --- Results ---
 function learning(l) {
   const o = l.optimization;

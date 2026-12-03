@@ -24,3 +24,6 @@ select { font: inherit; padding: 2px 4px; }
 details { margin: 6px 0; }
 summary { cursor: pointer; }
 .scroll { overflow-x: auto; }
+pre .c { color: #888; }
+.msg-role { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: #666; margin-top: 12px; }
+pre.prompt { max-height: 360px; overflow-y: auto; }
