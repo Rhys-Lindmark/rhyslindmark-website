@@ -1,0 +1,36 @@
+/* Reliability curve. Built on minimal.css tokens. */
+.rel-lede { max-width: 68ch; font-size: 17px; line-height: 1.5; margin: 0 0 24px; }
+#rel-curve { width: 100%; height: auto; display: block; background: var(--jev-paper); }
+.rel-axis { font: 400 12px var(--jev-font-mono); fill: var(--steel); }
+.rel-axis.strong { fill: var(--jev-ink); font-weight: 500; }
+.rel-grid { stroke: var(--bone); stroke-width: 1; }
+.rel-frame { fill: none; stroke: var(--jev-ink); stroke-width: 1; }
+.rel-diag { stroke: var(--jev-ink); stroke-width: 1; stroke-dasharray: 4 4; }
+.rel-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; margin: 10px 0 18px; }
+.rel-legend svg { vertical-align: middle; margin-right: 6px; }
+.rel-table-wrap { overflow-x: auto; }
+.rel-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
+.rel-table th, .rel-table td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--bone); }
+.rel-table th:first-child, .rel-table td:first-child { text-align: left; }
+.rel-table th { font: 500 11px/1.2 var(--jev-font-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--steel); }
+.rel-table td .note { display: block; margin: 2px 0 0; }
+.rel-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+.rel-panel { border: 1px solid var(--bone); padding: 14px; background: var(--jev-paper); display: flex; flex-direction: column; gap: 6px; }
+.rel-panel h3 { margin: 0; font-size: 17px; }
+.rel-panel svg { width: 100%; height: auto; display: block; }
+.rel-panel p { margin: 0; font-size: 13px; line-height: 1.45; }
+.rel-k { font: 500 11px/1.2 var(--jev-font-mono); text-transform: uppercase; letter-spacing: .04em; color: var(--steel); }
+.rel-examples { display: grid; gap: 22px; }
+.rel-examples h3 { margin: 0 0 8px; font-size: 18px; }
+.rel-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.rel-card { border: 1px solid var(--bone); padding: 12px; background: var(--jev-paper); display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.rel-card.miss { border-color: var(--jev-alert); }
+.rel-card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rel-conf { font: 500 22px/1 var(--jev-font-display); }
+.rel-text { margin: 0; overflow-wrap: anywhere; }
+.rel-card pre { margin: 0; font: 400 12px/1.4 var(--jev-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--jev-mist); padding: 8px; }
+.rel-says { font-size: 13px; }
+.rel-says b { font-weight: 500; }
+.rel-says .ok { color: var(--jev-signal); }
+.rel-says .bad { color: var(--jev-alert); }
+.rel-card .note { margin: 0; }

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="How sure Jev says it is, and how often it's right, on tool calls, support tickets, coding bugs and irony: 1,228 public, human-labeled examples."><title>Jev's reliability curve</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/reliability/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/reliability/reliability.css?v=rel-1"><meta name="robots" content="noindex"></head>
+<body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><h1>Reliability curve</h1></header>
+<main>
+<p class="rel-lede">How sure Jev says it is, and how often it’s right, on four kinds of real work: 1,228 public, human-labeled examples. Each answer is one Jev call (jev-1.14.0) with one question and no tuning.</p>
+
+<section class="demo" aria-labelledby="curve-title">
+<div class="demo-heading"><h2 id="curve-title">Let Jev handle only what it’s surest about</h2><p>Sort each task’s answers from most to least confident. If Jev handles the top share and a person takes the rest, the line shows how often Jev is right on the share it handles. Further right means Jev handles more; higher means it’s right more often.</p></div>
+<svg id="rel-curve" role="img" aria-label="Accuracy on the answers Jev handles, against the share it handles, for four tasks"></svg>
+<div class="rel-legend" id="rel-legend"></div>
+<div class="rel-table-wrap"><table class="rel-table" id="rel-table"></table></div>
+</section>
+
+<section class="demo" aria-labelledby="cal-title">
+<div class="demo-heading"><h2 id="cal-title">Where its confidence lands, and whether it holds</h2><p>Top: answers grouped by Jev’s confidence, against how often each group was right. A dot on the diagonal means the confidence is honest; dot size is the number of answers. Bottom: how many answers land at each confidence. Sharp tasks pile up at the right.</p></div>
+<div class="rel-panels" id="rel-panels"></div>
+</section>
+
+<section class="demo" aria-labelledby="ex-title">
+<div class="demo-heading"><h2 id="ex-title">Read the answers</h2><p>For each task: a case Jev was sure about and got right, one in the middle, the one it was least sure about, and its most confident miss. Some misses are label noise.</p></div>
+<div id="rel-examples" class="rel-examples"></div>
+</section>
+
+<p class="note">Data: <a href="https://github.com/ShishirPatil/gorilla/tree/main/berkeley-function-call-leaderboard">Berkeley Function-Calling Leaderboard</a> v4 live_multiple (200 sampled), <a href="https://huggingface.co/datasets/PolyAI/banking77">Banking77</a> (400 sampled), <a href="https://huggingface.co/datasets/bigcode/humanevalpack">HumanEvalPack</a> Python (all 164 tasks, correct and buggy: 328), <a href="https://huggingface.co/datasets/cardiffnlp/tweet_eval">TweetEval irony</a> (300 sampled). For a yes/no question, Jev’s answer is whichever side is above 50%, and its confidence is the probability of that side. Brier score is the average of (confidence − 1 if right, else 0)², lower is better. These are public benchmarks, so some may have been seen in training. Run it on your own data with <a href="/jev/docs/takehome/demos/a2-trust-meter/">Trust Meter</a>, or pick a threshold in the <a href="/jev/threshold/">Threshold Explorer</a>.</p>
+</main><footer><a href="https://docs.typesafe.ai/">Jev documentation</a></footer></div>
+<script type="module" src="/jev/reliability/reliability.js?v=rel-1"></script></body></html>
