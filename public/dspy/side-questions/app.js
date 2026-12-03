@@ -1,4 +1,4 @@
-const data = await (await fetch('data.json?v=1')).json();
+const data = await (await fetch('data.json?v=2')).json();
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pct = (x) => (x * 100).toFixed(1) + '%';
@@ -15,6 +15,7 @@ const fields = Object.keys(report.chosen);
 function learning(l) {
   const o = l.optimization;
   if (l.key === 'sq_program') return `${usd(opt.cost_usd)}, ${Math.round(opt.wall_s / 60)} min, ${opt.jev.calls.toLocaleString()} Jev calls and ${opt.reflection_lm.calls} LLM calls`;
+  if (l.key === 'sq_reanchor') return `${usd(o.cost_usd)} (${o.jev_requests} Jev requests), then ${Math.round(o.wall_s)} s of fitting in code. No LLM`;
   if (!o) return 'None';
   if (l.key === 'dspy_gepa') return `${usd(o.cost_usd)}, ${Math.round(o.wall_s / 60)} min, ${((o.task_lm?.calls ?? 0) + (o.reflection_lm?.calls ?? 0)).toLocaleString()} LLM calls`;
   if (l.key === 'jev_v2_tuned') return `7 questions rewritten after reading the train emails, then thresholds: ${usd(o.cost_usd)}, ${o.jev_calls} Jev calls`;
@@ -42,7 +43,7 @@ $('chosen').innerHTML = `<p>On the ${c.examples} held-back validation emails, ${
 <table><thead><tr><th>Output</th><th>Uses</th><th>Side questions used</th></tr></thead><tbody>${fields
   .map((f) => `<tr><td>${esc(label(f))}</td><td>${esc(CHOICE[report.chosen[f]] || report.chosen[f])}</td><td>${report.chosen[f] === 'side_questions' ? used(f) : ''}</td></tr>`)
   .join('')}</tbody></table>
-<p>Most of the gain is recalibration, not new questions. With every output recalibrated and no side questions, those emails score ${pct(c.reanchor_only)}, against ${pct(c.student)} for plain answers and ${pct(c.side_questions)} with side questions on every output. Recalibration learns, from labeled emails, how to read Jev's probabilities: a cut-off per yes/no output and a weight per label. It is the same idea as the learned thresholds on the <a href="../intro/#thresh-h">intro page</a>, and DSPy ships it as the <code>ReAnchor</code> optimizer. It needs no LLM, only Jev's answers on the labeled emails and a regression fitted in code. cmpnd's <a href="https://www.cmpnd.ai/blog/building-jev-programs-with-dspy.html">write-up</a> also found calibration to be the most effective lever.</p>
+<p>Most of the gain is recalibration, not new questions. With every output recalibrated and no side questions, those emails score ${pct(c.reanchor_only)}, against ${pct(c.student)} for plain answers and ${pct(c.side_questions)} with side questions on every output. Recalibration learns, from labeled emails, how to read Jev's probabilities: a cut-off per yes/no output and a weight per label. It is the same idea as the learned thresholds on the <a href="../intro/#thresh-h">intro page</a>, and DSPy ships it as the <code>ReAnchor</code> optimizer. It needs no LLM, only Jev's answers on the labeled emails and a regression fitted in code. cmpnd's <a href="https://www.cmpnd.ai/blog/building-jev-programs-with-dspy.html">write-up</a> also found calibration to be the most effective lever.${byKey.sq_reanchor ? ` On the 68 test emails, calibration alone (ReAnchor, below) scores ${pct(byKey.sq_reanchor.score)} and side questions ${pct(p.score)}.` : ""}</p>
 <p class="note">Score on those ${c.examples} emails with every output on the same setting: plain ${pct(c.student)}, recalibrated ${pct(c.reanchor_only)}${c.side_questions != null ? `, side questions ${pct(c.side_questions)}` : ''}. With each output on its own pick: ${pct(c.selected)}. These emails also chose the picks, so this number is optimistic; the test results above are the fair ones.</p>`;
 
 // --- The side questions ---
@@ -93,3 +94,13 @@ $('method').innerHTML = `<p>The starting program is <code>dspy.Predict</code> on
 <p>Learning cost ${usd(opt.cost_usd)} and took ${Math.round(opt.wall_s / 60)} minutes: ${opt.jev.calls.toLocaleString()} Jev requests (${usd(opt.jev.cost_usd)}; each asks only the questions not yet answered for that email, since answers are cached per question) and ${opt.reflection_lm.calls} reflection calls to DeepSeek (${usd(opt.reflection_lm.cost_usd)}).</p>`;
 
 $('footer').innerHTML = `Built ${esc(data.generated)}. Code and per-email results: <a href="https://github.com/Rhys-Lindmark/dspy-vs-jev">Rhys-Lindmark/dspy-vs-jev</a> (<code>run_side_questions.py</code>). Optimizer: <a href="https://github.com/cmpnd-ai/dspy-side-questions">cmpnd-ai/dspy-side-questions</a> (MIT). Jev: <a href="https://docs.typesafe.ai">docs.typesafe.ai</a>.`;
+
+// --- Calibration alone: ReAnchor ---
+const ra = data.reanchor;
+if (ra) {
+  const fit = ra.report.fitted;
+  const show = (f) => (f.skipped ? 'Unchanged: a fitted value did not beat the original' : f.parameter === 'threshold' ? `Yes at ${f.value}` : Object.entries(f.value).map(([k, v]) => `${k} ×${v}`).join(', '));
+  $('reanchor').innerHTML = `<p>DSPy's <code>ReAnchor</code> optimizer, run on the same starting program with the same 132 labeled emails. It asks Jev nothing new. It reads Jev's answers on those emails and, one output at a time, picks the cut-off (for a yes/no output) or the label weights (for urgency and sentiment) that most raise the score, keeping a change only if it also holds up across folds of the data. On those 132 emails the score went from ${pct(ra.report.train_score_before)} to ${pct(ra.report.train_score)}; on the 68 test emails it is ${pct(byKey.sq_reanchor.score)}.</p>
+  <table><thead><tr><th>Output</th><th>Fitted</th></tr></thead><tbody>${fit.map((f) => `<tr><td>${esc(label(f.field))}</td><td>${esc(show(f))}</td></tr>`).join('')}</tbody></table>
+  <p class="note">Label weights multiply Jev's probability for each label before taking the highest. A cut-off of 0.94 means Jev's answer to that question, as worded, is broader than the dataset's label. SideQuestions' own recalibration, in the previous table, is a small regression rather than a cut-off, but it does the same job.</p>`;
+}
