@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSPy vs Jev</title>
+<meta name="description" content="Kevin Madura's DSPy workshop classifier, before and after GEPA, against TypeSafe's Jev on the same 68 held-out emails.">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main>
+<h1>DSPy vs Jev</h1>
+<p>Kevin Madura's workshop <a href="https://www.youtube.com/watch?v=-cKUW6n8hBU">DSPy is All You Need</a> (<a href="https://github.com/kmad/aie">code</a>) ends by optimizing a support-email classifier with GEPA. Here is that program next to TypeSafe's Jev: the same 68 held-out emails, the same metric, and for the optimized lanes the same 132 labeled emails to learn from.</p>
+
+<div class="scroll"><table id="results" class="num"></table></div>
+<p class="note" id="resultsnote"></p>
+
+<h2>Per category</h2>
+<p class="note">Share of the 68 emails where each lane marked the category correctly (in or out). In parentheses: how many emails actually have it.</p>
+<div class="scroll"><table id="percat" class="num"></table></div>
+
+<h2>What each lane learned</h2>
+<div id="learned"></div>
+
+<h2>Emails</h2>
+<p class="controls">
+  <label>Email <select id="email"></select></label>
+  <label><input type="checkbox" id="disagree"> Only where lanes disagree</label>
+</p>
+<div id="emailview"></div>
+
+<h2>How it's built</h2>
+<div id="method"></div>
+
+<h2>The rest of the workshop</h2>
+<p class="note">The workshop's other examples, and where a typed-judgment model could fit in each. Not run here.</p>
+<table id="rest">
+<thead><tr><th>Example</th><th>What DSPy does</th><th>Where Jev could fit</th></tr></thead>
+<tbody>
+<tr><td>Sentiment classifier</td><td><code>text -&gt; sentiment: int</code></td><td>A Score question with described levels returns the level and its probabilities.</td></tr>
+<tr><td>Shares sold, from a Form 4 PDF</td><td>Reads the PDF and extracts numbers into a Pydantic model</td><td>Jev doesn't generate text. Code can parse candidate values and ask Jev which one answers the question.</td></tr>
+<tr><td>Schema from a document</td><td>Generates a schema for whatever the document contains</td><td>Open-ended generation: an LLM's job.</td></tr>
+<tr><td>Can I park here now?</td><td>A photo of a parking sign and the time to <code>can_park_now: bool, time_to_leave: str</code></td><td><code>can_park_now</code> is a Noul over the image (Jev's image support is still opt-in). <code>time_to_leave</code> is text an LLM or code produces.</td></tr>
+<tr><td>Bio agent with search tools</td><td>ReAct agent that searches and writes a bio</td><td>The agent stays an LLM. Jev can make the small calls inside it, such as whether a source is about the right person.</td></tr>
+<tr><td>Document boundaries, recursive summaries</td><td>Modules that split a long document and summarize the parts</td><td>Whether a page starts a new document is a yes/no judgment. The summaries stay with an LLM.</td></tr>
+<tr><td>Facility-support classifier with GEPA</td><td>Optimizes 3 prompts against a labeled metric</td><td>This page.</td></tr>
+</tbody>
+</table>
+
+<p class="note" id="footer"></p>
+</main>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
