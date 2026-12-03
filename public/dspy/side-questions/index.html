@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Side questions</title>
+<meta name="description" content="cmpnd's SideQuestions optimizer on the DSPy workshop's support-email classifier, with Jev answering the questions.">
+<link rel="stylesheet" href="../style.css?v=1">
+</head>
+<body>
+<main>
+<p class="note crumbs"><a href="../">DSPy</a> / Side questions · before this: <a href="../intro/">Intro</a></p>
+<h1>Side questions</h1>
+<p><a href="https://github.com/cmpnd-ai/dspy-side-questions">SideQuestions</a>, from cmpnd, is a DSPy optimizer for programs whose outputs are typed judgments that Jev answers. GEPA, on the <a href="../intro/">intro page</a>, rewrites a prompt. SideQuestions leaves your questions alone and adds new ones next to them.</p>
+<p>It runs on the same task as the intro page: 12 typed questions about each support email (urgency, sentiment, and 10 categories), the same 132 labeled emails to learn from, and the same 68 held-out test emails.</p>
+
+<h2>How it works</h2>
+<p>The starting program is one <code>dspy.Predict</code> whose 12 outputs are Jev types: <code>Choice</code> for urgency and sentiment, <code>Noul</code> (the probability that a statement is true) for each category. DSPy sends all 12 to Jev in one request.</p>
+<ol>
+<li><b>Look at the mistakes.</b> Run the program on the training emails and collect the ones it gets wrong.</li>
+<li><b>Propose side questions.</b> An LLM (here DeepSeek V4.1 Flash, the same one GEPA used) reads those mistakes and writes yes/no questions that might separate them, such as whether the sender says something is unsafe.</li>
+<li><b>Ask Jev.</b> Jev answers the side questions in the same request as the original 12, so they add almost no time.</li>
+<li><b>Learn the weights.</b> For each output, a small L1-regularized logistic regression learns how much each side answer, and the original answer, should move the final answer. Most weights end at zero, which drops that question.</li>
+<li><b>Search.</b> GEPA runs steps 1 to 4 a few times and keeps the list of side questions that scores best on half of the 66 validation emails.</li>
+<li><b>Check.</b> On the other half, it picks per output whether to keep Jev's plain answer, use only the recalibration, or use the side questions. An output keeps the plain answer unless a change raises the score.</li>
+</ol>
+<p class="note">The learned weights are numbers in code, so the program stays one Jev request per email. Nothing generates text at run time.</p>
+
+<h2>Results</h2>
+<div class="scroll"><table id="results" class="num"></table></div>
+<p class="note" id="resultsnote"></p>
+
+<h2>What it chose for each output</h2>
+<div id="chosen"></div>
+
+<h2>The side questions it kept</h2>
+<div id="questions"></div>
+
+<h2>Per category</h2>
+<p class="note">Share of the 68 test emails where each lane marked the category correctly. In parentheses: how many emails actually have it.</p>
+<div class="scroll"><table id="percat" class="num"></table></div>
+
+<h2>Where the answer changed</h2>
+<div id="changes"></div>
+
+<h2>How it's built</h2>
+<div id="method"></div>
+
+<p class="note" id="footer"></p>
+</main>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
