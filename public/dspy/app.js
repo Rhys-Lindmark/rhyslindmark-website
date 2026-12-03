@@ -32,7 +32,8 @@ function learning(l) {
     const calls = (o.task_lm?.calls ?? 0) + (o.reflection_lm?.calls ?? 0);
     return `${usd(o.cost_usd)}, ${Math.round(o.wall_s / 60)} min, ${calls.toLocaleString()} LLM calls`;
   }
-  return `${usd(o.cost_usd)}, ${o.jev_calls} Jev calls, then under a second in code`;
+  if (l.key === 'jev_v2') return `7 questions rewritten after reading the 66 train emails; ${usd(o.cost_usd)} of Jev calls to check them`;
+  return `${l.key === 'jev_v2_tuned' ? 'The rewrite, plus ' : ''}${usd(o.cost_usd)}, ${o.jev_calls} Jev calls, then under a second in code`;
 }
 const best = Math.max(...lanes.map((l) => l.score));
 $('results').innerHTML = `<thead><tr><th>Lane</th><th>Score</th><th>Urgency</th><th>Sentiment</th><th>Categories</th><th>Calls per email</th><th>Median time per email</th><th>Cost per 1,000 emails</th><th>Learning from 132 emails</th></tr></thead><tbody>${lanes
@@ -69,6 +70,17 @@ if (data.jev_thresholds) {
   learned += `<h3>Jev + learned thresholds: numbers in code</h3><p class="note">The questions stay as written. From Jev's answers on the 132 train and validation emails, code picked the probability cut-off for each category, and a weight per label for urgency and sentiment, that best matched those emails' labels. A cut-off near 0.95 means the question, as worded, reads broader than the dataset's label.</p>`;
   learned += `<table class="num"><thead><tr><th>Category</th><th>Yes when Jev's probability is at least</th></tr></thead><tbody>${Object.entries(data.jev_thresholds).map(([c, t]) => `<tr><td>${esc(label(c))}</td><td>${t.toFixed(2)}</td></tr>`).join('')}</tbody></table>`;
   learned += `<table class="num"><thead><tr><th>Choice</th><th>Label weights (pick the highest probability × weight)</th></tr></thead><tbody>${Object.entries(data.jev_weights).map(([f, w]) => `<tr><td>${esc(f)}</td><td>${Object.entries(w).map(([k, v]) => `${esc(k)} ${v}`).join(', ')}</td></tr>`).join('')}</tbody></table>`;
+}
+if (data.jev_v2_rewritten && byKey.jev_v2) {
+  const fmt = (q) => `${q.instructions}\n${Object.entries(q.criteria).map(([k, v]) => `    ${k}: ${v}`).join('\n')}`;
+  learned += `<h3>Jev, 7 questions rewritten: better definitions</h3><p class="note">The thresholds above pointed at questions that read broader or narrower than the labels. Any question wrong on 8 or more of the 66 train emails was rewritten after reading those emails, and only those. The validation emails were checked once afterwards, with no further edits, and the test emails last. What the train emails showed: urgency follows what the sender says ("urgent", "immediate attention"), not how serious the problem is; most emails open with praise, so the feedback, facility-management and maintenance questions fired on ordinary requests; and specialized cleaning includes concerns about cleaning products.</p>`;
+  for (const [k, { v1, v2 }] of Object.entries(data.jev_v2_rewritten)) {
+    learned += `<details><summary>${esc(label(k))}</summary><div class="msg-role">Before</div><pre>${esc(fmt(v1))}</pre><div class="msg-role">After</div><pre>${esc(fmt(v2))}</pre></details>`;
+  }
+  if (data.jev_v2_thresholds) {
+    const far = Object.entries(data.jev_v2_thresholds).filter(([, t]) => t >= 0.85).map(([c, t]) => `${label(c)} (${t.toFixed(2)})`);
+    learned += `<p class="note">Learning thresholds again over the rewritten questions moves most cut-offs back toward 0.5. The ones still at 0.85 or higher: ${esc(far.join(', '))}. Specialized cleaning was too narrow before and is now too broad: the rewrite overshot.</p>`;
+  }
 }
 $('learned').innerHTML = learned || '<p class="note">Pending.</p>';
 
