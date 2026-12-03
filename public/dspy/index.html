@@ -3,106 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DSPy vs Jev</title>
-<meta name="description" content="Kevin Madura's DSPy workshop classifier, before and after GEPA, against TypeSafe's Jev on the same 68 held-out emails.">
+<title>DSPy and Jev</title>
+<meta name="description" content="Experiments with DSPy and TypeSafe's Jev on one support-email classifier.">
 <link rel="stylesheet" href="style.css?v=1">
 </head>
 <body>
 <main>
-<h1>DSPy vs Jev</h1>
-<p>Kevin Madura's workshop <a href="https://www.youtube.com/watch?v=-cKUW6n8hBU">DSPy is All You Need</a> (<a href="https://github.com/kmad/aie">code</a>) ends by optimizing a support-email classifier with GEPA. Here is that program next to TypeSafe's Jev: the same 68 held-out emails, the same metric, and for the optimized lanes the same 132 labeled emails to learn from.</p>
-
-<h2>Signatures</h2>
-<p>In DSPy you don't write a prompt. You write a <b>signature</b>: what goes in, what comes out, and the type of each. DSPy turns it into a prompt, sends it, parses the reply and checks the types. Because DSPy owns the prompt, an optimizer like GEPA can rewrite it without touching your code.</p>
-<p>This is the urgency signature from the workshop's classifier:</p>
-<pre>class FacilitySupportAnalyzerUrgency(dspy.Signature):
-    """Read the provided message and determine the urgency."""      <span class="c"># instructions</span>
-    message: str = dspy.InputField()                                 <span class="c"># an input, by name and type</span>
-    urgency: Literal['low', 'medium', 'high'] = dspy.OutputField()   <span class="c"># an output, by name and type</span></pre>
-<p>The same thing as one line: <code>dspy.Signature("message: str -&gt; urgency: Literal['low', 'medium', 'high']", "Read the provided message and determine the urgency.")</code>. The workshop's first example is just <code>"text: str -&gt; sentiment: int"</code>. Field names matter: the model sees them. An optional <code>desc=</code> on a field adds a description.</p>
-<p>A signature doesn't run by itself. A <b>module</b> runs it: <code>dspy.Predict(sig)</code> asks for the outputs directly, and <code>dspy.ChainOfThought(sig)</code>, which the workshop uses, adds a free-text field before them. Calling the module returns a <code>Prediction</code> with one attribute per output field.</p>
-
-<h3>One real call</h3>
-<div id="sigdemo"></div>
-
-<h3>What GEPA changes</h3>
-<p>Only the instructions: the docstring. The fields and their types stay fixed, so your code keeps getting the same <code>Prediction</code>. The rewritten instructions are under <a href="#learned-h">What each lane learned</a>.</p>
-
-<h3>The same signature as Jev questions</h3>
-<p>Jev takes the same ingredients, but each typed output becomes a question that comes back as probabilities instead of generated text.</p>
-<div class="scroll"><table>
-<thead><tr><th>In a signature</th><th>DSPy sends it to an LLM as</th><th>Jev's version</th></tr></thead>
+<h1>DSPy and Jev</h1>
+<p>Experiments with <a href="https://dspy.ai">DSPy</a> and TypeSafe's <a href="https://docs.typesafe.ai">Jev</a> on one task: Kevin Madura's support-email classifier from the workshop <a href="https://www.youtube.com/watch?v=-cKUW6n8hBU">DSPy is All You Need</a>. Every page uses the same 68 held-out emails and the same metric, so the numbers compare across pages.</p>
+<table>
 <tbody>
-<tr><td>Instructions (docstring, <code>desc=</code>)</td><td>Part of the system prompt</td><td>Each question's <code>instructions</code>, plus <code>criteria</code> describing each answer</td></tr>
-<tr><td><code>InputField</code></td><td>Text in the user message, inside a tag named after the field</td><td>The <code>state</code>, a JSON object; questions refer to it by path, like <code>`message`</code></td></tr>
-<tr><td><code>Literal['low', 'medium', 'high']</code></td><td>The model writes one word; DSPy checks it is one of the options</td><td><code>choice</code>: a probability for every option</td></tr>
-<tr><td><code>bool</code></td><td>The model writes true or false</td><td><code>noul</code>: the probability that it is true</td></tr>
-<tr><td><code>list[Literal[...]]</code></td><td>The model writes a list</td><td>One <code>noul</code> per option, since several can be true</td></tr>
-<tr><td>A number on a scale</td><td>The model writes a number</td><td><code>score</code>, with each level described</td></tr>
-<tr><td><code>str</code></td><td>The model writes text</td><td>Nothing: Jev doesn't generate text</td></tr>
-<tr><td>ChainOfThought's extra field</td><td>Text the model writes before answering</td><td>Nothing: Jev answers directly</td></tr>
-</tbody>
-</table></div>
-<p class="note">The <a href="https://github.com/typesafeainate/dspy-typesafeify">dspy-typesafeify</a> fork applies this mapping with a decorator: the typed outputs of a signature go to Jev in one request, and only the <code>str</code> outputs go to the LLM.</p>
-
-<h2>Results</h2>
-<div class="scroll"><table id="results" class="num"></table></div>
-<p class="note" id="resultsnote"></p>
-
-<h2>Per category</h2>
-<p class="note">Share of the 68 emails where each lane marked the category correctly (in or out). In parentheses: how many emails actually have it.</p>
-<div class="scroll"><table id="percat" class="num"></table></div>
-
-<h2 id="thresh-h">Learning a threshold</h2>
-<p>Jev answers each category with a probability, and a cut-off turns it into yes or no. Plain Jev uses 0.5. To learn a better one, code tries 19 cut-offs, from 0.05 to 0.95, on the 132 train and validation emails, and keeps the one that gets the most of them right (ties go to the cut-off nearest 0.5). Then it uses that cut-off, unchanged, on the 68 test emails. Drag the cut-off to try it yourself.</p>
-<div class="viz-root">
-<p class="controls">
-  <label>Category <select id="tcat"></select></label>
-  <label>Questions <select id="tver"><option value="v1">Original</option><option value="v2">Rewritten</option></select></label>
-  <label>Emails <select id="tset"><option value="learn">132 train + validation (learned from)</option><option value="test">68 test (held out)</option></select></label>
-</p>
-<p class="controls">
-  <label>Cut-off <input type="range" id="tcut" min="0.05" max="0.95" step="0.05"> <output id="tcutv"></output></label>
-  <button type="button" id="tdefault">0.5</button>
-  <button type="button" id="tlearned">Learned</button>
-</p>
-<div class="chart" id="tstrip"></div>
-<div class="scroll"><table id="tcounts" class="num"></table></div>
-<h3 id="tcurve-h">Accuracy at every cut-off tried</h3>
-<div class="chart" id="tcurve"></div>
-<div class="tip" id="ttip" hidden></div>
-</div>
-
-<h2 id="learned-h">What each lane learned</h2>
-<div id="learned"></div>
-
-<h2>Emails</h2>
-<p class="controls">
-  <label>Email <select id="email"></select></label>
-  <label><input type="checkbox" id="disagree"> Only where lanes disagree</label>
-</p>
-<div id="emailview"></div>
-
-<h2>How it's built</h2>
-<div id="method"></div>
-
-<h2>The rest of the workshop</h2>
-<p class="note">The workshop's other examples, and where a typed-judgment model could fit in each. Not run here.</p>
-<table id="rest">
-<thead><tr><th>Example</th><th>What DSPy does</th><th>Where Jev could fit</th></tr></thead>
-<tbody>
-<tr><td>Sentiment classifier</td><td><code>text -&gt; sentiment: int</code></td><td>A Score question with described levels returns the level and its probabilities.</td></tr>
-<tr><td>Shares sold, from a Form 4 PDF</td><td>Reads the PDF and extracts numbers into a Pydantic model</td><td>Jev doesn't generate text. Code can parse candidate values and ask Jev which one answers the question.</td></tr>
-<tr><td>Schema from a document</td><td>Generates a schema for whatever the document contains</td><td>Open-ended generation: an LLM's job.</td></tr>
-<tr><td>Can I park here now?</td><td>A photo of a parking sign and the time to <code>can_park_now: bool, time_to_leave: str</code></td><td><code>can_park_now</code> is a Noul over the image (Jev's image support is still opt-in). <code>time_to_leave</code> is text an LLM or code produces.</td></tr>
-<tr><td>Bio agent with search tools</td><td>ReAct agent that searches and writes a bio</td><td>The agent stays an LLM. Jev can make the small calls inside it, such as whether a source is about the right person.</td></tr>
-<tr><td>Document boundaries, recursive summaries</td><td>Modules that split a long document and summarize the parts</td><td>Whether a page starts a new document is a yes/no judgment. The summaries stay with an LLM.</td></tr>
-<tr><td>Facility-support classifier with GEPA</td><td>Optimizes 3 prompts against a labeled metric</td><td>This page.</td></tr>
+<tr><td><a href="intro/">Intro: DSPy vs Jev</a></td><td>What a signature is, the workshop's GEPA-optimized classifier, and Jev answering the same questions, with learned thresholds and rewritten questions.</td></tr>
+<tr><td><a href="side-questions/">Side questions</a></td><td>cmpnd's <a href="https://github.com/cmpnd-ai/dspy-side-questions">SideQuestions</a> optimizer: an LLM proposes extra yes/no questions, Jev answers them in the same request, and a small regression learns how much each one should count.</td></tr>
 </tbody>
 </table>
-
-<p class="note" id="footer"></p>
+<p class="note">Code and per-email results: <a href="https://github.com/Rhys-Lindmark/dspy-vs-jev">Rhys-Lindmark/dspy-vs-jev</a>.</p>
 </main>
-<script type="module" src="app.js?v=1"></script>
 </body>
 </html>
