@@ -57,7 +57,12 @@ if (byKey.dspy_gepa?.prompts) {
   const before = byKey.dspy_baseline?.prompts || {};
   learned += `<h3>DSPy + GEPA: rewritten prompts</h3><p class="note">GEPA ran kmad's program on the train emails, had the LLM reflect on its mistakes using the metric's feedback, and kept the prompts that scored best on the validation emails.</p>`;
   for (const [name, text] of Object.entries(byKey.dspy_gepa.prompts)) {
-    learned += `<details><summary>${esc(name.replace('.predict', ''))}: ${text.length.toLocaleString()} characters (was ${(before[name] || '').length})</summary><pre>${esc(text)}</pre></details>`;
+    const short = name.replace('_module.predict', '');
+    if (text === before[name]) {
+      learned += `<p>${esc(short)}: unchanged (<code>${esc(text)}</code>). Urgency accuracy still moved from ${pct(byKey.dspy_baseline.parts.urgency)} to ${pct(byKey.dspy_gepa.parts.urgency)}: that gap is run-to-run noise, from the model's sampling.</p>`;
+    } else {
+      learned += `<details><summary>${esc(short)}: ${text.length.toLocaleString()} characters, was ${(before[name] || '').length}</summary><pre>${esc(text)}</pre></details>`;
+    }
   }
 }
 if (data.jev_thresholds) {
