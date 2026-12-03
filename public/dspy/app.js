@@ -36,7 +36,7 @@ function learning(l) {
   return `${l.key === 'jev_v2_tuned' ? 'The rewrite, plus ' : ''}${usd(o.cost_usd)}, ${o.jev_calls} Jev calls, then under a second in code`;
 }
 const best = Math.max(...lanes.map((l) => l.score));
-$('results').innerHTML = `<thead><tr><th>Lane</th><th>Score</th><th>Urgency</th><th>Sentiment</th><th>Categories</th><th>Calls per email</th><th>Median time per email</th><th>Cost per 1,000 emails</th><th>Learning from 132 emails</th></tr></thead><tbody>${lanes
+$('results').innerHTML = `<thead><tr><th>Lane</th><th>Score</th><th>Urgency</th><th>Sentiment</th><th>Categories</th><th>Calls per email</th><th>Median time per email</th><th>Cost per 1,000 emails</th><th>Learning from labeled emails</th></tr></thead><tbody>${lanes
   .map((l) => `<tr class="${l.score === best ? 'best' : ''}"><td class="lane-name">${esc(l.name)}<small>${esc(l.model)}</small></td><td>${pct(l.score)}</td><td>${pct(l.parts.urgency)}</td><td>${pct(l.parts.sentiment)}</td><td>${pct(l.parts.categories)}</td><td>${l.calls_per_email}</td><td>${secs(l.median_latency_s)}</td><td>${usd(l.cost_per_1k_usd)}</td><td>${esc(learning(l))}</td></tr>`)
   .join('')}</tbody>`;
 
@@ -73,7 +73,7 @@ if (data.jev_thresholds) {
 }
 if (data.jev_v2_rewritten && byKey.jev_v2) {
   const fmt = (q) => `${q.instructions}\n${Object.entries(q.criteria).map(([k, v]) => `    ${k}: ${v}`).join('\n')}`;
-  learned += `<h3>Jev, 7 questions rewritten: better definitions</h3><p class="note">The thresholds above pointed at questions that read broader or narrower than the labels. Any question wrong on 8 or more of the 66 train emails was rewritten after reading those emails, and only those. The validation emails were checked once afterwards, with no further edits, and the test emails last. What the train emails showed: urgency follows what the sender says ("urgent", "immediate attention"), not how serious the problem is; most emails open with praise, so the feedback, facility-management and maintenance questions fired on ordinary requests; and specialized cleaning includes concerns about cleaning products.</p>`;
+  learned += `<h3>Jev, 7 questions rewritten: better definitions</h3><p class="note">The thresholds above pointed at questions that read broader or narrower than the labels. Any question wrong on 8 or more of the 66 train emails was rewritten after reading those emails, and only those. Claude, the coding agent that built this page, did the rewriting; GEPA's rewriting used DeepSeek V4.1 Flash, a much cheaper model. The validation emails were checked once afterwards, with no further edits, and the test emails last. What the train emails showed: urgency follows what the sender says ("urgent", "immediate attention"), not how serious the problem is; most emails open with praise, so the feedback, facility-management and maintenance questions fired on ordinary requests; and specialized cleaning includes concerns about cleaning products.</p>`;
   for (const [k, { v1, v2 }] of Object.entries(data.jev_v2_rewritten)) {
     learned += `<details><summary>${esc(label(k))}</summary><div class="msg-role">Before</div><pre>${esc(fmt(v1))}</pre><div class="msg-role">After</div><pre>${esc(fmt(v2))}</pre></details>`;
   }
