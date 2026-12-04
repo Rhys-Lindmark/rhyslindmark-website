@@ -120,6 +120,9 @@ button.chip.rand { background: #20382a; color: var(--jev); }
 .mtg-credit { text-align: center; font-size: 12px; margin-top: 8px; }
 .mtg-credit a { color: inherit; }
 .mk-wrap { display: flex; justify-content: center; margin: 2px 0 6px; }
+.mk-real { width: 172px; height: auto; border-radius: 9px; box-shadow: 0 2px 10px #0006; display: block; }
+.mk-end { text-align: center; font-size: 13px; color: var(--jev); margin-bottom: 4px; }
+.mk-end.mk-miss { color: var(--muted); }
 .mk { width: 172px; aspect-ratio: 63 / 88; border-radius: 9px; padding: 7px; background: var(--frame); box-shadow: 0 2px 10px #0006, inset 0 0 0 1px #0003;
   display: flex; flex-direction: column; gap: 4px; color: #1d1f24; font: 11px/1.25 ui-sans-serif, system-ui, sans-serif; transition: background .4s; }
 .mk-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #f3efe4; border-radius: 4px; padding: 2px 6px; min-height: 19px; box-shadow: 0 1px 0 #0002; }
@@ -144,9 +147,68 @@ button.chip.rand { background: #20382a; color: var(--jev); }
 .mk-k { color: #0f5132; font-weight: 700; }
 .mk-q { color: #9a958a; }
 .mk-short { margin-top: 2px; }
-/* 20 Questions (WordNet tree): each lane's path as breadcrumbs, crossed-off options, the reveal. */
-.tw-path { color: var(--jev); font-size: 13px; margin: 2px 0; }
-.chip.tw-out { text-decoration: line-through; color: var(--muted); font-size: 11px; padding: 0 6px; }
+/* 20 Questions (WordNet tree): the secret and its true path above the lanes; in each lane the
+   tree as that lane has explored it (rows of options fanning down, live options hanging from
+   where it is), in the lane's own color; the reveal. Only page tokens, so it follows the theme. */
+.tw-top { text-align: center; }
+.tw-top-h { font-size: 15px; }
+.tw-secret { font-size: 26px; color: var(--you); margin: 0 4px; display: inline-block; transition: filter .3s; }
+.tw-hide { transition: filter .3s; }
+.tw-spoil .tw-secret, .tw-spoil .tw-hide { filter: blur(9px); user-select: none; }
+.tw-spoil:has(.tw-peek input:checked) .tw-secret, .tw-spoil:has(.tw-peek input:checked) .tw-hide { filter: none; user-select: auto; }
+.tw-peek { font-size: 12px; cursor: pointer; margin-left: 8px; white-space: nowrap; }
+.tw-peek input { padding: 0; margin: 0 4px 0 0; vertical-align: -1px; }
+.tw-trail { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; row-gap: 10px; margin: 10px 0 4px; padding: 0; }
+.tw-trail li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0 13px; font-size: 14px; }
+.tw-trail li i { position: relative; z-index: 1; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.tw-trail li::before { content: ""; position: absolute; top: 4px; right: 50%; width: 100%; border-top: 2px solid var(--line); }
+.tw-trail li:first-child::before { display: none; }
+.tw-trail li.tw-end i { width: 14px; height: 14px; margin-top: -2px; background: var(--you); box-shadow: 0 0 0 4px color-mix(in srgb, var(--you) 25%, transparent); }
+.tw-trail li.tw-end span { color: var(--you); font-weight: 700; }
+.tw-gloss { font-size: 13px; }
+.tw-tree { --tw-c: var(--llm); margin: 2px 0 4px; }
+.lane.jev .tw-tree { --tw-c: var(--jev); }
+.lane.you .tw-tree { --tw-c: var(--you); }
+.tw-svg { display: block; overflow: visible; font-size: 11.5px; }
+.tw-fan { stroke: var(--line); stroke-width: 1; }
+.tw-fan.on { stroke: var(--tw-c); stroke-width: 2.2; stroke-linecap: round; }
+.tw-stem { stroke: var(--tw-c); stroke-width: 1.5; opacity: .7; }
+.tw-pick { fill: var(--tw-c); }
+.tw-root { fill: var(--muted); }
+.tw-dim { fill: var(--muted); opacity: .4; }
+.tw-x { fill: none; stroke: var(--bad); stroke-width: 1.6; stroke-linecap: round; opacity: .65; }
+.tw-here { fill: none; stroke: var(--tw-c); stroke-width: 1.2; animation: twpulse 1.4s ease-in-out infinite alternate; }
+.tw-lab { fill: var(--fg); font-weight: 600; paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.tw-lab.here { fill: var(--tw-c); font-weight: 700; }
+.tw-rootlab { fill: var(--muted); font-weight: 400; font-size: 10.5px; }
+.tw-live { list-style: none; margin: 0; padding: 0; font-size: 12.5px; line-height: 18px; }
+.tw-live li { position: relative; padding-left: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tw-live li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px solid var(--tw-c); opacity: .7; }
+.tw-live li:last-child::before { bottom: 9px; }
+.tw-live li::after { content: ""; position: absolute; left: 0; top: 9px; width: 9px; border-top: 1.5px solid var(--tw-c); opacity: .7; }
+.tw-m { display: inline-block; box-sizing: border-box; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; border: 1.5px solid var(--fg); vertical-align: -0.5px; }
+.tw-o.out .tw-m { border: 0; border-radius: 0; opacity: .75;
+  background: linear-gradient(45deg, transparent 40%, var(--bad) 40% 60%, transparent 60%), linear-gradient(-45deg, transparent 40%, var(--bad) 40% 60%, transparent 60%); }
+.tw-o.out span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--bad); }
+.tw-o.won .tw-m { background: var(--tw-c); border-color: var(--tw-c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tw-c) 30%, transparent); }
+.tw-o.won span { color: var(--tw-c); font-weight: 700; }
+.tw-o.won span::after { content: " ✓"; }
+.tw-o.won { animation: twin .5s ease-out both; }
+.tw-o.gone span, .tw-o.gone .tw-m { animation: twgone .7s ease-out both; }
+.tw-new { animation: twin .45s ease-out both; }
+.tw-live.tw-new { animation-delay: .12s; }
+.tw-draw { stroke-dasharray: 1; animation: twdraw .5s ease-out both; }
+.tw-cap { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.tw-pips { display: inline-flex; align-items: center; gap: 3px; }
+.tw-pips i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--muted); opacity: .6; box-sizing: border-box; }
+.tw-pips i.on { background: var(--tw-c); border-color: var(--tw-c); opacity: 1; }
+.tw-pips i.next { border-color: var(--tw-c); opacity: 1; animation: twpulse 1.4s ease-in-out infinite alternate; }
+.tw-pips small { margin-left: 3px; font-size: 11px; font-variant-numeric: tabular-nums; }
+@keyframes twin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes twdraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes twgone { from { opacity: 1; color: var(--fg); text-decoration-color: transparent; } }
+@keyframes twpulse { from { opacity: .7; } to { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .tw-tree, .tw-tree * { animation: none !important; } }
 .tw-board { font-size: 15px; }
 .tw-reveal { text-align: center; padding: 6px 0; }
 .tw-noun { font-size: 34px; font-weight: 700; color: var(--you); }

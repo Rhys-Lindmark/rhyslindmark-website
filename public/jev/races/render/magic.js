@@ -138,6 +138,16 @@ export function laneView({ data, s, turn }) {
     ${st.shortlist ? `<div class="mk-short">${shortlist(st.shortlist)}</div>` : ''}`;
 }
 
+// Once a lane is done, its card turns into the real one: found (the final guess) or missed.
+export function laneEnd({ data, s }) {
+  const r = s?.results?.at(-1);
+  if (!r) return '';
+  const c = cardFor(data, r.secret, s.custom ? { card: s.custom } : null);
+  const img = c ? `<img class="mk-real" src="${esc(imageUrl(c.id))}" alt="${esc(c.name)}">` : '';
+  const note = r.solved ? `<b>Found it</b> in ${r.turns} turns` : `<b>Missed</b>: out of turns (counts as ${r.turns})`;
+  return `<div class="mk-wrap">${img}</div><div class="mk-end${r.solved ? '' : ' mk-miss'}">${note}</div>`;
+}
+
 const answerChip = a => `<span class="chip ${a === 'yes' ? 'yes' : 'no'}">${esc(a)}</span>`;
 export function youView({ data, s, turn }) {
   const st = turn.state;

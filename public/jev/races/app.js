@@ -8,6 +8,7 @@
 //   caseControls({ data, caseId }) and fullCase({ caseId, el }): an extra control next to the
 //   case dropdown, and the case id it makes (20 Questions: pick a secret, or type anything).
 //   finale({ data, caseId, extra }): replaces the board once every lane is done (Magic: the cards).
+//   laneEnd({ data, s, you }): what a lane shows once it is done (20 Questions: the tree with the winning guess).
 // A game module can also have resolve(data, caseId) (settle randomness once per race),
 // oracle(data, caseId) (one Jev request before the race; its move goes to init as extra.oracle)
 // and lookupFor(data, caseId) (a typed card or noun the server looks up; its answer is `extra`),
@@ -137,8 +138,8 @@ async function runLane(m, caseId, laneId, mode, myRun, extra) {
   const { game, data } = m;
   let s = game.init(data, caseId, extra);
   const totals = { steps: 0, ms: 0, cost: 0, replayed: 0 };
-  const show = (args) => {
-    const now = m.render.laneView?.({ data, ...args });
+  const show = (args, hook = m.render.laneView) => {
+    const now = hook?.({ data, ...args });
     if (now != null) { const el = document.querySelector(`#lane-${laneId} .now`); if (el && el.dataset.html !== now) { el.innerHTML = now; el.dataset.html = now; } }
   };
   let last = null; // the step just made: its probabilities and, at the end of a round, its result
@@ -168,6 +169,7 @@ async function runLane(m, caseId, laneId, mode, myRun, extra) {
         last = { ...last, round: null };
       }
     }
+    show({ s, last }, m.render.laneEnd);
     onEvent({ type: 'done', lane: laneId, result: game.result(s), totals }, m);
   } catch (e) {
     if (myRun === run) onEvent({ type: 'error', lane: laneId, message: e.message }, m);
@@ -383,7 +385,7 @@ function playHuman(m, caseId, extra) {
     if (game.done(s)) {
       clearInterval(lane.timer); lane.ms = elapsed(); stats(el, lane);
       lane.done = true; lane.result = game.result(s); checkGates();
-      el.querySelector('.play').innerHTML = '';
+      el.querySelector('.play').innerHTML = render.laneEnd?.({ data, s, you: true }) ?? '';
       const st = el.querySelector('.status'); st.className = 'status done'; st.textContent = lane.result.headline;
       return maybeScores();
     }
