@@ -110,3 +110,13 @@ button.chip.rand { background: #20382a; color: var(--jev); }
 #api pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 12px/1.45 ui-monospace, Menlo, monospace; max-height: 420px; overflow: auto; white-space: pre; }
 .asked { font-size: 18px; margin-bottom: 10px; }
 .asked .muted { font-size: 14px; display: block; margin-top: 2px; }
+/* Magic 20 Questions: the secret cards, face down during the race and turned over at the end.
+   Card images are shown whole (never cropped), with the artist's credit under each. */
+.mtg-row { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.mtg-card { margin: 0; width: 200px; text-align: center; }
+.mtg-card img { width: 100%; height: auto; display: block; box-shadow: 0 6px 30px #0008; }
+.mtg-back { aspect-ratio: 488 / 680; border-radius: 10px; border: 6px solid #1b1208; background: radial-gradient(ellipse at center, #6b4a2b 0%, #3b2614 55%, #1b1208 100%); display: flex; align-items: center; justify-content: center; }
+.mtg-back span { font: 700 64px/1 Georgia, serif; color: #e8c88e; opacity: .8; }
+.mtg-cap { font-size: 13px; margin-top: 6px; }
+.mtg-credit { text-align: center; font-size: 12px; margin-top: 8px; }
+.mtg-credit a { color: inherit; }

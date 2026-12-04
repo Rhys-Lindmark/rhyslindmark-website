@@ -7,6 +7,7 @@
 // pure game module the page runs, so the page can't send its own prompt, and returns the raw
 // response the page reads with lanes.mjs (the same shape as a recording).
 // Or { game: 'twenty', oracle: { category, thing } }: Jev's answers about a typed thing.
+// Or { game: 'magic', lookup: name }: a typed card's data from Scryfall.
 import { loadKey } from '../../_lib/jev-key.js';
 import { databaseFor } from '../../_lib/jev-database.js';
 import { LANES, moveRequest, withImage, keep, JEV_URL, JEV_MODEL } from '../../../public/jev/races/lanes.mjs';
@@ -14,8 +15,9 @@ import { loadPlus, plusRequest } from '../../../public/jev/races/games/geo-plus.
 import geo from '../../../public/jev/races/games/geo.mjs';
 import twenty from '../../../public/jev/races/games/twenty.mjs';
 import adventure from '../../../public/jev/races/games/adventure.mjs';
+import magic, { scryfallGetter } from '../../../public/jev/races/games/magic.mjs';
 
-const GAMES = { geo, twenty, adventure };
+const GAMES = { geo, twenty, adventure, magic };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store' } });
 const asset = (env, request, path) => env.ASSETS.fetch(new URL('/jev/races/data/' + path, request.url));
 
@@ -39,6 +41,18 @@ export async function onRequestPost({ request, env }) {
     try { o = GAMES[game].oracleFor?.(await load(), oracle.category, oracle.thing); } catch {}
     if (!o) return json({ error: 'Type a thing: letters and spaces, up to 40 characters' }, 400);
     return call(env, request, 'jev', o.turn);
+  }
+
+  // Body { game: 'magic', lookup: name }: Magic 20 Questions' typed card, from Scryfall's fuzzy
+  // name search (the same lookupCard the local server runs).
+  if (input.lookup != null) {
+    try {
+      const l = GAMES[game].lookupFor?.(await load(), 'type:' + input.lookup);
+      if (!l) return json({ error: 'Nothing to look up (that card is already in the pool)' }, 400);
+      const t0 = Date.now();
+      const card = await GAMES[game].lookupCard(scryfallGetter(fetch), l.name);
+      return json({ card, ms: Date.now() - t0 });
+    } catch (e) { return json({ error: String(e.message).slice(0, 120) }, 400); }
   }
 
   // Body { game: 'geo', lane: 'jevpp', part }: one of Jev++'s requests (games/geo-plus.mjs),

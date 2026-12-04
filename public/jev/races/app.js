@@ -7,8 +7,10 @@
 //   AI lane is looking at right now), stepHtml(e)  (all optional, HTML strings);
 //   caseControls({ data, caseId }) and fullCase({ caseId, el }): an extra control next to the
 //   case dropdown, and the case id it makes (20 Questions: pick a secret, or type anything).
-// A game module can also have resolve(data, caseId) (settle randomness once per race) and
-// oracle(data, caseId) (one Jev request before the race; its move goes to init as extra.oracle).
+//   finale({ data, caseId, extra }): replaces the board once every lane is done (Magic: the cards).
+// A game module can also have resolve(data, caseId) (settle randomness once per race),
+// oracle(data, caseId) (one Jev request before the race; its move goes to init as extra.oracle)
+// and lookupFor(data, caseId) (a typed card looked up on Scryfall by the server; extra.card).
 import { LANES, moveRequest, readMove, recordingName, readPlus, laneFor, JEV_MODEL } from './lanes.mjs';
 import { loadPlus, createPlusPlayer, plusRequest } from './games/geo-plus.mjs';
 
@@ -19,7 +21,7 @@ const secs = ms => (ms / 1000).toFixed(1) + 's';
 const times = x => (x < 10 ? x.toFixed(1) : x.toFixed(0)) + '×';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const GAME_IDS = ['geo', 'twenty', 'adventure'];
+const GAME_IDS = ['geo', 'twenty', 'adventure', 'magic'];
 let mods = {};
 async function load(id) {
   if (mods[id]) return mods[id];
@@ -76,6 +78,18 @@ async function plusPlayer(mode, laneId) {
   });
 }
 
+// Magic 20 Questions' typed card: its recording if there is one, else the server asks Scryfall.
+async function lookupCard(gameId, l, mode) {
+  if (mode !== 'live') {
+    const r = await fetch('recordings/' + await recordingName(l.key));
+    if (r.ok) return { ...(await r.json()), replayed: true };
+    if (mode === 'replay') throw new Error('No recording for this card. Pick Auto or Live to look it up.');
+  }
+  const r = await fetch('move', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: gameId, lookup: l.name, mode }) });
+  if (!r.ok) { const t = await r.text(); let msg; try { msg = JSON.parse(t).error; } catch {} throw new Error(msg || (r.status === 401 ? 'Log in to /jev to look up a card' : `Lookup failed (${r.status})`)); }
+  return r.json();
+}
+
 // The case as picked, with the game's own extra control (20 Questions: which secret, or a typed thing).
 const pickedCase = render => render.fullCase?.({ caseId: $('#case').value, el: $('#casex') }) ?? $('#case').value;
 
@@ -90,6 +104,12 @@ async function prepare(m, mode, picked = pickedCase(m.render)) {
     $('#prepnote').textContent = `Asking Jev about “${o.ask.thing}”…`;
     call = await aiMove('jev', o.turn, { game: game.id, oracle: o.ask }, mode, false);
     extra = { oracle: call.move };
+  }
+  const l = game.lookupFor?.(data, caseId);
+  if (l) {
+    $('#prepnote').textContent = `Looking up “${l.name}” on Scryfall…`;
+    call = await lookupCard(game.id, l, mode);
+    extra = { card: call.card };
   }
   game.init(data, caseId, extra); // throws on a bad case, before any lane starts
   return { caseId, extra, call };
@@ -393,6 +413,8 @@ function maybeScores() {
   const all = Object.values(lanes);
   if (!all.every(l => l.done)) return;
   $('#go').disabled = false;
+  const m = mods[gameId], fin = currentCase && m?.render.finale?.({ data: m.data, caseId: currentCase.caseId, extra: currentCase.extra });
+  if (fin) $('#board').innerHTML = fin;
   const ok = all.filter(l => l.result).sort((a, b) => b.result.score - a.result.score || a.ms - b.ms);
   const jev = lanes.jev?.result ? lanes.jev : null;
   const best = ok[0]?.result.score;
