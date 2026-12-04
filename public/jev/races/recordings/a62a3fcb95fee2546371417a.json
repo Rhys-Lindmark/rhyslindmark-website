@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"equipment","confidence":0.66,"probabilities":{"arms":0,"container":0,"device":0.18,"equipment":0.7,"furnishing":0,"implement":0.09,"medium":0,"system":0.01,"transport":0.02}}},"input_tokens":566,"ms":123,"recorded_at":"2026-12-04T02:19:16.404Z"}

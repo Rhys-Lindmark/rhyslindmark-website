@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"chair","confidence":0.89,"probabilities":{"bench":0.02,"chair":0.92,"sofa":0.04,"stool":0.02}}},"input_tokens":460,"ms":99,"recorded_at":"2026-12-04T02:20:33.232Z"}

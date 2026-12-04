@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"bird","confidence":0.29,"probabilities":{"amphibian":0.03,"bird":0.39,"fetus":0.01,"fish":0.35,"quadruped":0,"reptile":0.13,"vertebrate itself":0.09}}},"input_tokens":565,"ms":76,"recorded_at":"2026-12-04T02:18:43.263Z"}

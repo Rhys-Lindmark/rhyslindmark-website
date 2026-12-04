@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"herb","confidence":0.69,"probabilities":{"evergreen":0.01,"fern":0.05,"herb":0.73,"iris":0.01,"seed plant":0.05,"tulip":0.02,"vine":0.04,"weed":0.09}}},"input_tokens":555,"ms":76,"recorded_at":"2026-12-04T02:19:47.804Z"}

@@ -10,7 +10,8 @@
 //   finale({ data, caseId, extra }): replaces the board once every lane is done (Magic: the cards).
 // A game module can also have resolve(data, caseId) (settle randomness once per race),
 // oracle(data, caseId) (one Jev request before the race; its move goes to init as extra.oracle)
-// and lookupFor(data, caseId) (a typed card looked up on Scryfall by the server; extra.card).
+// and lookupFor(data, caseId) (a typed card or noun the server looks up; its answer is `extra`),
+// and placeTurn/placed (20 Questions: Jev walks a noun WordNet lacks down the tree).
 import { LANES, moveRequest, readMove, recordingName, readPlus, laneFor, JEV_MODEL } from './lanes.mjs';
 import { loadPlus, createPlusPlayer, plusRequest } from './games/geo-plus.mjs';
 
@@ -22,6 +23,7 @@ const times = x => (x < 10 ? x.toFixed(1) : x.toFixed(0)) + '×';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const GAME_IDS = ['geo', 'twenty', 'adventure', 'magic'];
+const ARCHIVE_IDS = ['twenty-pool']; // still playable at ?game=<id> (a link at the bottom), not a tab
 let mods = {};
 async function load(id) {
   if (mods[id]) return mods[id];
@@ -30,7 +32,7 @@ async function load(id) {
   const data = await game.load(p => fetch('data/' + p).then(r => r.json()));
   return (mods[id] = { game, render, data });
 }
-const meta = { games: await Promise.all(GAME_IDS.map(async id => { const { game, data } = await load(id); return { id, title: game.title, blurb: game.blurb, steps: game.steps, cases: game.cases(data) }; })) };
+const meta = { games: await Promise.all([...GAME_IDS, ...ARCHIVE_IDS].map(async id => { const { game, data } = await load(id); return { id, title: game.title, blurb: game.blurb, steps: game.steps, cases: game.cases(data) }; })) };
 let gameId = new URLSearchParams(location.search).get('game') || meta.games[0].id;
 const LANE_ORDER = ['you', ...Object.keys(LANES)];
 const laneInfo = id => id === 'you' ? { label: 'You', price: 'a human in the room' } : LANES[id];
@@ -42,9 +44,11 @@ function drawLanePick() {
   $('#lanepick').innerHTML = LANE_ORDER.filter(id => id === 'you' || laneFor(id, gameId))
     .map(id => `<label><input type="checkbox" value="${id}" ${(was[id] ?? id !== 'you') ? 'checked' : ''}> ${esc(laneInfo(id).label)}</label>`).join('');
 }
-$('#tabs').innerHTML = meta.games.map(g => `<button data-id="${g.id}">${esc(g.title)}</button>`).join('');
+$('#tabs').innerHTML = meta.games.filter(g => GAME_IDS.includes(g.id)).map(g => `<button data-id="${g.id}">${esc(g.title)}</button>`).join('');
 $('#tabs').onclick = e => e.target.dataset.id && selectGame(e.target.dataset.id);
 $('#go').onclick = () => start();
+// A button on the board can start a race too (20 Questions: another sense of a typed noun).
+$('#board').onclick = e => { const b = e.target.closest('[data-case]'); if (b) start(b.dataset.case); };
 
 // One AI move: the recording if there is one, else the server (body: what `move` needs to
 // rebuild this request itself).
@@ -78,14 +82,15 @@ async function plusPlayer(mode, laneId) {
   });
 }
 
-// Magic 20 Questions' typed card: its recording if there is one, else the server asks Scryfall.
+// A typed card (Magic) or noun (20 Questions): its recording if there is one, else the server
+// asks Scryfall or reads WordNet's index.
 async function lookupCard(gameId, l, mode) {
   if (mode !== 'live') {
     const r = await fetch('recordings/' + await recordingName(l.key));
     if (r.ok) return { ...(await r.json()), replayed: true };
     if (mode === 'replay') throw new Error('No recording for this card. Pick Auto or Live to look it up.');
   }
-  const r = await fetch('move', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: gameId, lookup: l.name, mode }) });
+  const r = await fetch('move', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: gameId, lookup: l.arg ?? l.name, mode }) });
   if (!r.ok) { const t = await r.text(); let msg; try { msg = JSON.parse(t).error; } catch {} throw new Error(msg || (r.status === 401 ? 'Log in to /jev to look up a card' : `Lookup failed (${r.status})`)); }
   return r.json();
 }
@@ -107,9 +112,22 @@ async function prepare(m, mode, picked = pickedCase(m.render)) {
   }
   const l = game.lookupFor?.(data, caseId);
   if (l) {
-    $('#prepnote').textContent = `Looking up “${l.name}” on Scryfall…`;
+    $('#prepnote').textContent = `Looking up “${l.name}” ${game.placeTurn ? 'in WordNet' : 'on Scryfall'}…`;
     call = await lookupCard(game.id, l, mode);
-    extra = { card: call.card };
+    const { ms, replayed, recorded_at, ...found } = call;
+    extra = found; // Magic: { card }; 20 Questions: { noun } (null if WordNet doesn't have it)
+  }
+  // 20 Questions, a noun WordNet doesn't have: Jev walks it down the tree, one Choice per level.
+  if (l && game.placeTurn && !extra.noun) {
+    const path = [];
+    call = { ms: 0, cost: 0, steps: 0, replayed: true, placed: true };
+    for (let o; (o = game.placeTurn(data, l.name, path));) {
+      $('#prepnote').textContent = `Jev is placing “${l.name}”: ${path.length ? path.join(' › ') + ' › ' : ''}…`;
+      const p = await aiMove('jev', o.turn, { game: game.id, oracle: o.ask }, mode, false);
+      path.push(p.move);
+      Object.assign(call, { ms: call.ms + p.ms, cost: call.cost + p.cost, steps: call.steps + 1, replayed: call.replayed && p.replayed, path });
+    }
+    extra = { noun: game.placed(data, l.name, path) };
   }
   game.init(data, caseId, extra); // throws on a bad case, before any lane starts
   return { caseId, extra, call };

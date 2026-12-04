@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"table","confidence":0.23,"probabilities":{"bed":0.12,"cabinet":0.06,"cradle":0.01,"crib":0.02,"seat":0.18,"table":0.34,"furniture itself":0.27}}},"input_tokens":528,"ms":73,"recorded_at":"2026-12-04T02:20:33.035Z"}

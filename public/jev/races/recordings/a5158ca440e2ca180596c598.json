@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"guitar","confidence":0.22,"probabilities":{"drum":0.11,"guitar":0.38,"piano":0.34,"violin":0.11,"wind":0.06}}},"input_tokens":478,"ms":84,"recorded_at":"2026-12-04T02:19:28.140Z"}

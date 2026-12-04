@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"mechanism","confidence":0.2,"probabilities":{"bell":0.12,"conductor":0.03,"holder":0.05,"horn":0.05,"instrument":0.01,"key":0.25,"machine":0.19,"mechanism":0.3}}},"input_tokens":564,"ms":77,"recorded_at":"2026-12-04T02:19:27.562Z"}

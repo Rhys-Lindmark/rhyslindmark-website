@@ -1,65 +1,69 @@
-// 20 Questions look for the race page. Any noun: one pool of 100 things and 35 general
-// questions. Every racer gets the same turn and is asked the same thing (askText); code answers
-// from the table, crosses off what no longer fits, and guesses when one thing is left.
-// Same game as github.com/Rhys-Lindmark/20-questions-workshop (games/twenty.mjs is its src/twenty.mjs).
-import { askText, cleanThing, parseCase, GUESS } from '../games/twenty.mjs';
+// 20 Questions look for the race page (games/twenty.mjs): one secret noun, found by walking
+// down WordNet's noun tree. Each lane shows its path as breadcrumbs and the options it has
+// crossed off where it stands. At the end the noun is revealed with its WordNet gloss.
+import { askText, parseCase, secretInfo } from '../games/twenty.mjs';
 
-const esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const EXAMPLES = ['frog', 'pizza', 'volcano', 'umbrella', 'guitar', 'moon', 'helicopter', 'cactus', 'light bulb', 'penguin'];
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// In place of the dropdown: the one question every racer answers, a box to type anything,
-// and ten example secrets, each a button that starts a race.
+// In place of the dropdown: the question every racer answers, one button per secret noun,
+// Random, and a box to type any noun.
 export function picker({ data }) {
-  const ex = EXAMPLES.filter(x => data.items.includes(x));
-  return `<div class="asked">Every racer is asked: <b>“${esc(askText)}”</b> <span class="muted">Code answers, crosses off what no longer fits, and guesses when one thing is left.</span></div>
-    <form class="typeany"><input type="text" maxlength="40" autocomplete="off" aria-label="Type anything"
-      placeholder="Type any noun: a hedgehog, lasagna, a teddy bear…"><button>Race</button></form>
-    <div class="pickcat"><b>Or try</b>
-      ${ex.map(x => `<button class="chip pick" data-case="one:${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  return `<div class="asked">Every racer is asked: <b>“${esc(askText)}”</b> <span class="muted">The options are the kinds of thing WordNet lists under where you are. Code answers yes (go in) or no (cross it off) from the tree. Nobody sees a list of nouns.</span></div>
+    <form class="typeany"><input type="text" maxlength="40" autocomplete="off" aria-label="Type any noun"
+      placeholder="Type any noun: a hedgehog, a bat, an air fryer…"><button>Race</button></form>
+    <div class="pickcat"><b>Or pick a secret</b>
+      ${data.picks.map(x => `<button class="chip pick" data-case="one:${esc(x)}">${esc(x)}</button>`).join('')}
+      <button class="chip pick rand" data-case="random">Random</button></div>`;
 }
 export const typedCase = text => `type:${text}`;
 
-// Above the lanes, only for a typed thing: Jev's answers about it, which every racer hears.
-export function board({ caseId, extra, call }) {
-  const o = extra?.oracle;
-  if (!o) return '';
+// Above the lanes, for a typed noun: the sense WordNet gave it (and buttons for its other
+// senses), or where Jev placed it.
+export function board({ data, caseId, extra, call }) {
   const { kind } = parseCase(caseId);
-  if (kind !== 'type' || cleanThing(o.thing) !== o.thing) return '';
-  const how = call ? ` (one request, ${Object.keys(o.row).length} yes/no questions; ${call.ms} ms, $${call.cost.toFixed(5)}${call.replayed ? ', recorded' : ''})` : '';
-  return `<details><summary class="muted">Jev's answers about <b>${esc(o.thing)}</b>${esc(how)}. It joins the pool, and every racer hears these.</summary>
-    <div style="margin-top:4px">${Object.entries(o.row).map(([q, a]) => `<span class="chip">${esc(q)} <span class="${a}">${a}</span></span>`).join('')}</div></details>`;
+  if (kind !== 'type' || !extra?.noun) return '';
+  const info = secretInfo(data, caseId, extra);
+  if (info.via === 'jev') {
+    const how = call?.placed ? ` (${call.steps} requests, ${call.ms} ms, $${call.cost.toFixed(5)}${call.replayed ? ', recorded' : ''})` : '';
+    return `<div class="tw-board">WordNet doesn't have <b>${esc(info.name)}</b>, so Jev placed it${esc(how)}: <span class="tw-path">${info.path.map(esc).join(' › ')}</span>. Every racer hears answers from that spot.</div>`;
+  }
+  const others = (info.senses ?? []).map((g, i) => i + 1 === info.sense ? '' :
+    `<button class="chip pick" data-case="type:${esc(info.name)}#${i + 1}" title="${esc(g)}">${i + 1}. ${esc(g.slice(0, 50))}</button>`).join('');
+  return `<div class="tw-board"><b>${esc(info.name)}</b>: ${esc(info.gloss)} <span class="muted">(WordNet sense ${info.sense} of ${info.senses?.length ?? 1})</span>
+    ${others ? `<div class="muted" style="margin-top:4px">Meant another one? ${others}</div>` : ''}</div>`;
 }
 
-const answerChip = a => `<span class="chip ${a === 'yes' ? 'yes' : 'no'}">${esc(a)}</span>`;
-const fits = turn => turn?.state?.still_possible ?? turn?.state?.stillPossible ?? null;
+// When every lane is done: the noun, its gloss and where it sits in the tree.
+export function finale({ data, caseId, extra }) {
+  const info = secretInfo(data, caseId, extra);
+  if (!info) return '';
+  return `<div class="tw-reveal"><div class="tw-noun">${esc(info.name)}</div>
+    <div>${esc(info.gloss)}</div>
+    <div class="tw-path muted">${info.path.map(esc).join(' › ')}</div>
+    <div class="muted tw-credit">${info.via === 'jev' ? 'Placed by Jev; the tree is' : 'From'} <a href="https://wordnet.princeton.edu" target="_blank" rel="noopener">Princeton WordNet 3.1</a>.</div></div>`;
+}
 
-// Above each AI lane: what's still possible for it right now.
+const crumbs = st => `<div class="tw-path">${esc(st.path)}</div>`;
+const ruled = st => st.ruled_out_here ? `<div>${st.ruled_out_here.map(x => `<span class="chip tw-out">${esc(x)}</span>`).join('')}</div>` : '';
+
+// Above each AI lane: where it is, and what it has crossed off here.
 export function laneView({ turn }) {
-  const left = fits(turn);
-  if (!left) return '';
-  return `<div class="muted" style="font-size:12px;margin-bottom:2px">${left.length} still fit</div>
-    <div style="max-height:84px;overflow:hidden">${left.map(x => `<span class="chip" style="font-size:11px;padding:0 6px">${esc(x)}</span>`).join('')}</div>`;
+  const st = turn?.state;
+  return st ? `<div style="font-size:12px">${crumbs(st)}${ruled(st)}</div>` : '';
 }
 
-export function youView({ s, turn }) {
-  const answers = s.answers.map(a => `<div>${esc(a.question)} → ${answerChip(a.answer)}</div>`).join('');
-  const left = fits(turn);
-  return `<div class="muted">Secret ${s.r + 1} of ${s.secrets.length} · ${turn.state.turns_left ?? ''} turns left</div>
-    ${answers || '<div class="muted">No answers yet.</div>'}
-    ${left ? `<div class="muted" style="margin-top:4px">${left.length} still fit: ${left.map(esc).join(', ')}</div>` : ''}`;
+export function youView({ turn }) {
+  const st = turn.state;
+  return `<div class="muted">${st.turns_left} turns left</div>${crumbs(st)}${ruled(st)}`;
 }
 
 export function stepHtml(e) {
-  const out = /Out of turns/.test(e.note) ? ` <span class="no">${esc(e.note.slice(e.note.indexOf('Out of turns')))}</span>` : '';
+  const m = String(e.note ?? '').match(/^(.*\?) (yes|no|Yes! \(\d+ turns\))(.*)$/);
   let body;
-  if (e.move?.startsWith(GUESS)) {
-    const hit = /Yes!/.test(e.note);
-    body = `Guess <b>${esc(e.move.slice(GUESS.length))}</b> → <span class="chip ${hit ? 'yes' : 'no'}">${hit ? esc(e.note.replace(/^.*?\? /, '')) : 'no'}</span>${out}`;
-  } else if (e.move && e.note?.startsWith(e.move)) {
-    body = `${esc(e.move)} → ${answerChip(e.note.slice(e.move.length).trim())}`;
-  } else {
-    body = (e.move ? esc(e.move) : '') + (out || ` ${esc(e.note)}`);
-  }
+  if (m) {
+    const hit = m[2].startsWith('Yes!');
+    body = `${esc(m[1])} <span class="chip ${m[2] === 'no' ? 'no' : 'yes'}">${esc(hit ? m[2] : m[2])}</span>${m[3] ? `<span class="muted">${esc(m[3])}</span>` : ''}`;
+  } else body = esc(e.note);
   const probs = e.probs ? `<div class="probs">${e.probs.map(([k, p]) => `${esc(k)} ${(p * 100).toFixed(0)}%`).join(' · ')}</div>` : '';
   return `<span class="n">${e.n}</span> ${body}${e.why ? `<div class="why">${esc(e.why)}</div>` : ''}${probs}`;
 }

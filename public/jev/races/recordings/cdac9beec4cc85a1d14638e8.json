@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"beverage","confidence":0.23,"probabilities":{"baked goods":0.04,"beverage":0.33,"fare":0.15,"foodstuff":0.11,"fruit or vegetable":0.09,"hay":0.15,"meal or dish":0.11,"meat":0.02}}},"input_tokens":556,"ms":73,"recorded_at":"2026-12-04T02:19:10.540Z"}

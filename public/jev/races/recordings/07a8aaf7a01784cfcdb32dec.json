@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"raptor","confidence":0.39,"probabilities":{"goose":0.05,"penguin":0.31,"pigeon":0.06,"raptor":0.51,"swan":0.07}}},"input_tokens":514,"ms":64,"recorded_at":"2026-12-04T02:20:22.016Z"}

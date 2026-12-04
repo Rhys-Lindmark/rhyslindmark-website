@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"vehicle","confidence":0.82,"probabilities":{"bus":0.11,"commuter":0.01,"vehicle":0.88}}},"input_tokens":428,"ms":76,"recorded_at":"2026-12-04T02:19:16.704Z"}

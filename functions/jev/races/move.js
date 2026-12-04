@@ -6,18 +6,21 @@
 // Body: { game, lane, s } (the game's state). The function rebuilds the turn with the same
 // pure game module the page runs, so the page can't send its own prompt, and returns the raw
 // response the page reads with lanes.mjs (the same shape as a recording).
-// Or { game: 'twenty', oracle: { category, thing } }: Jev's answers about a typed thing.
+// Or { game: 'twenty-pool', oracle: { category, thing } }: Jev's answers about a typed thing.
+// Or { game: 'twenty', oracle: { thing, path } }: one step of Jev placing a noun WordNet lacks.
 // Or { game: 'magic', lookup: name }: a typed card's data from Scryfall.
+// Or { game: 'twenty', lookup: 'bat#2' }: a typed noun's place, from WordNet's index.
 import { loadKey } from '../../_lib/jev-key.js';
 import { databaseFor } from '../../_lib/jev-database.js';
 import { LANES, moveRequest, withImage, keep, JEV_URL, JEV_MODEL } from '../../../public/jev/races/lanes.mjs';
 import { loadPlus, plusRequest } from '../../../public/jev/races/games/geo-plus.mjs';
 import geo from '../../../public/jev/races/games/geo.mjs';
 import twenty from '../../../public/jev/races/games/twenty.mjs';
+import twentyPool from '../../../public/jev/races/games/twenty-pool.mjs';
 import adventure from '../../../public/jev/races/games/adventure.mjs';
 import magic, { scryfallGetter } from '../../../public/jev/races/games/magic.mjs';
 
-const GAMES = { geo, twenty, adventure, magic };
+const GAMES = { geo, twenty, adventure, magic, 'twenty-pool': twentyPool };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store' } });
 const asset = (env, request, path) => env.ASSETS.fetch(new URL('/jev/races/data/' + path, request.url));
 
@@ -34,11 +37,12 @@ export async function onRequestPost({ request, env }) {
   if (!Object.hasOwn(GAMES, game)) return json({ error: 'bad move' }, 400);
   const load = () => GAMES[game].load(p => asset(env, request, p).then(r => r.json()));
 
-  // Body { game: 'twenty', oracle: { category, thing } }: 20 Questions' "Type anything". Jev
-  // answers the category's questions about the thing (one Noul each), once per race.
+  // Body { game: 'twenty-pool', oracle: { category, thing } }: the archived 20 Questions' "Type
+  // anything" (Jev answers its questions about the thing, one Noul each), or { game: 'twenty',
+  // oracle: { thing, path } }: one step of Jev placing a noun in 20 Questions' tree.
   if (oracle) {
     let o;
-    try { o = GAMES[game].oracleFor?.(await load(), oracle.category, oracle.thing); } catch {}
+    try { o = GAMES[game].oracleFor?.(await load(), oracle.category, oracle.thing, oracle.path); } catch {}
     if (!o) return json({ error: 'Type a thing: letters and spaces, up to 40 characters' }, 400);
     return call(env, request, 'jev', o.turn);
   }
@@ -48,10 +52,12 @@ export async function onRequestPost({ request, env }) {
   if (input.lookup != null) {
     try {
       const l = GAMES[game].lookupFor?.(await load(), 'type:' + input.lookup);
-      if (!l) return json({ error: 'Nothing to look up (that card is already in the pool)' }, 400);
+      if (!l) return json({ error: 'Nothing to look up' }, 400);
       const t0 = Date.now();
-      const card = await GAMES[game].lookupCard(scryfallGetter(fetch), l.name);
-      return json({ card, ms: Date.now() - t0 });
+      // 20 Questions reads WordNet's index (a site asset); Magic asks Scryfall.
+      const found = GAMES[game].lookup ? await GAMES[game].lookup({ readJson: p => asset(env, request, p).then(r => r.json()) }, l, await load())
+        : { card: await GAMES[game].lookupCard(scryfallGetter(fetch), l.name) };
+      return json({ ...found, ms: Date.now() - t0 });
     } catch (e) { return json({ error: String(e.message).slice(0, 120) }, 400); }
   }
 

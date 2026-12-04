@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"helicopter","confidence":0.53,"probabilities":{"balloon":0.17,"helicopter":0.69,"aircraft itself":0.14}}},"input_tokens":458,"ms":56,"recorded_at":"2026-12-04T02:19:17.073Z"}

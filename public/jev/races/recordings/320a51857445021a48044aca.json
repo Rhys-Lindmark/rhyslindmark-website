@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"material","confidence":0.22,"probabilities":{"animal":0.08,"body part":0.05,"food or drink":0.1,"material":0.33,"person":0.14,"place":0.28,"plant":0.02}}},"input_tokens":537,"ms":77,"recorded_at":"2026-12-04T02:18:42.809Z"}

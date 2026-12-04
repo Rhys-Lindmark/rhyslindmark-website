@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"furnishing","confidence":0.29,"probabilities":{"arms":0.15,"furnishing":0.47,"medium":0.05,"system":0.33}}},"input_tokens":485,"ms":77,"recorded_at":"2026-12-04T02:20:32.892Z"}

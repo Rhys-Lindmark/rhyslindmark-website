@@ -1,128 +1,201 @@
-// 20 Questions over any noun. A secret thing from one pool of ~100 concrete nouns (animals,
-// plants, foods, household objects, tools, vehicles, buildings, materials, body parts, natural
-// things…), and one bank of general yes/no questions that work for any of them ("Is it
-// alive?", "Is it bigger than a breadbox?"). The answers are a lookup table, built once by Jev
-// offline and spot-checked (scripts/build-table.js -> data/twenty/nouns.json). Code answers
-// from the table, so every player hears the same truth. Fewest turns wins.
+// 20 Questions down WordNet's noun tree. One secret noun per race, the same for every lane.
+// The world supplies the moves, the way WikiRace's links do: each turn the options are the
+// kinds of thing under where you are ("animal", "plant", "made by people"…), and nobody sees a
+// pool. Code asks "Is it a <option>?" and answers from the tree: yes moves you down into it,
+// no crosses it off. When you're at a noun that has kinds under it (dog: hound, terrier), one
+// option is the noun itself. At the bottom the options are nouns, so picking one is the guess.
+// The tree: Princeton WordNet 3.1, cut down to ~1,200 familiar nouns (data/wordnet/build.mjs).
 //
-// Type anything: a thing that isn't in the pool ("hedgehog") gets its row of the table from
-// Jev before the race (oracleTurn: one request, one Noul per question, yes at 0.5 or more).
-// Then it's a lookup like any other. The thing and its row live in the game state
-// (`s.custom`), so any turn can be rebuilt from `s` alone, and every player hears the same answers.
+// Who decides what:
+//   racer  (one Choice) Which of these kinds of thing is the secret most likely to be? A common-
+//          sense prior, not "split evenly": each question only confirms or rules out one branch.
+//   code   answers from the tree; crosses off; if one option is left, steps into it (no turn)
+//          or, if it's a noun, guesses it (`forced`, a turn, like 20 Questions' last guess)
 //
-// Who decides what. Jev makes one judgment per turn; code does the rest:
-//   code   crosses off things that don't fit the answers (`still_possible`, in every player's state)
-//   code   guesses when exactly one thing is left (or, out of questions, the first still possible)
-//   Jev    (one Choice) Which question splits what's left most evenly? (askText)
-// When code decides alone, turn() returns `forced`: the move, with no model call.
+// Type a noun: the server looks it up in WordNet (data/wordnet/index.json) and takes its most
+// common sense (or the one You pick), hung from its nearest ancestor in the tree. A noun that
+// isn't in WordNet is placed by Jev, one Choice per level ("Which of these is a <noun> a kind
+// of?"), the only time a model answers. Either way the noun goes in the game state (`s.custom`),
+// so `move` can rebuild any turn from `s` alone.
 //
-// Pure module: no Node or browser APIs. The workshop's server, CLI and browser all run it, and
-// it has the same shape as the race page's game modules (ai.rhyslindmark.com/jev/races).
+// Pure module: no Node or browser APIs. The server, CLI, Pages function and browser all run it.
 
 export const MAX_TURNS = 20;
 export const MISS_TURNS = MAX_TURNS + 5;
-export const GUESS = 'Guess: ';
+export const ITSELF = ' itself';
+export const HERE = 'none of these: right here';
 
-// The table as stored: { items: [...], questions: { 'Is it alive?': [things where yes] }, sets }.
-export const prep = t => ({ ...t, yes: Object.fromEntries(Object.entries(t.questions).map(([q, list]) => [q, new Set(list)])) });
+// ---------- the tree ----------
 
-// A typed thing: trimmed, lower case, at most 40 characters, letters/digits/spaces and a
-// little punctuation. null if it isn't usable.
+// tree.json: nodes [name, parent, noun (1 = a guess), gloss]; node 0 is the root.
+export function prep(t) {
+  const kids = t.nodes.map(() => []);
+  t.nodes.forEach(([, p], i) => { if (p >= 0) kids[p].push(i); });
+  const nounByName = {};
+  t.nodes.forEach(([name, , noun], i) => { if (noun) nounByName[name] ??= i; });
+  return { ...t, kids, nounByName };
+}
+
+// The tree this game plays: with a typed noun hung in it. custom: { name, gloss, parent, via }
+// (a new leaf under `parent`) or { node, name, gloss, via } (an existing kind, now a guess too).
+const CUSTOM = -2;
+const name = (t, i) => (i === CUSTOM ? t.custom.name : t.nodes[i][0]);
+const gloss = (t, i) => (i === CUSTOM ? t.custom.gloss : t.nodes[i][3]);
+const isNoun = (t, i) => i === CUSTOM || !!t.nodes[i][2] || t.custom?.node === i;
+const kidsOf = (t, i) => (i === CUSTOM ? [] : t.custom?.parent === i ? [...t.kids[i], CUSTOM] : t.kids[i]);
+export function treeFor(data, s) {
+  if (!s.custom) return data;
+  return { ...data, custom: checkCustom(data, s.custom) };
+}
+
+// A typed noun: trimmed, lower case, at most 40 characters. null if it isn't usable.
 export function cleanThing(x) {
   if (typeof x !== 'string') return null;
   const t = x.trim().toLowerCase().replace(/\s+/g, ' ');
   return t.length && t.length <= 40 && /^[\p{L}\p{N}][\p{L}\p{N} '’.&-]*$/u.test(t) ? t : null;
 }
-
-// The table this game plays: with a typed thing sorted into the pool.
-export function tableFor(data, s) {
-  if (!s.custom || data.items.includes(s.custom.thing)) return data;
-  const { thing, row } = s.custom;
-  const qs = Object.keys(data.questions);
-  if (cleanThing(thing) !== thing || !row || typeof row !== 'object' || qs.some(q => row[q] !== 'yes' && row[q] !== 'no')) throw new Error('Bad answers for the typed thing');
-  return { ...data, items: [...data.items, thing].sort((a, b) => a.localeCompare(b)), custom: { thing, row } };
+// A typed noun's place, as it came back from a browser: only sane values.
+export function checkCustom(data, c) {
+  const okNode = i => Number.isInteger(i) && i >= 0 && i < data.nodes.length;
+  const ok = c && typeof c === 'object' && cleanThing(c.name) === c.name && typeof c.gloss === 'string' && c.gloss.length <= 200 &&
+    ['wordnet', 'jev'].includes(c.via) && (c.node !== undefined ? okNode(c.node) && c.parent === undefined : okNode(c.parent));
+  if (!ok) throw new Error('Bad typed noun');
+  return c.node !== undefined ? { node: c.node, name: c.name, gloss: c.gloss, via: c.via } : { parent: c.parent, name: c.name, gloss: c.gloss, via: c.via };
 }
 
-export const answer = (t, thing, q) => (t.custom?.thing === thing ? t.custom.row[q] === 'yes' : t.yes[q].has(thing)) ? 'yes' : 'no';
+// Is node `i` (or the typed noun) inside node `a`'s branch?
+function within(t, i, a) {
+  if (i === CUSTOM) return a === CUSTOM || within(t, t.custom.parent, a);
+  for (let x = i; x >= 0; x = t.nodes[x][1]) if (x === a) return true;
+  return false;
+}
+// The secret's node: a tree noun, a kind made a guess, or the typed leaf.
+const secretOf = (t, s) => (s.custom ? (s.custom.node ?? CUSTOM) : s.secret);
 
-// The things that fit every answer so far and haven't been guessed: crossing off on paper.
-export const stillPossible = (t, s) => t.items.filter(x => !s.guessed.includes(x) && s.answers.every(a => answer(t, x, a.question) === a.answer));
+// ---------- a turn ----------
 
-// Two things with the same answers to every question can never be told apart.
-export function clashes(t) {
-  const qs = Object.keys(t.questions), sig = {};
-  for (const x of t.items) (sig[qs.map(q => answer(t, x, q)[0]).join('')] ??= []).push(x);
-  return Object.values(sig).filter(v => v.length > 1);
+// The options where you stand: the kinds under it that aren't crossed off, and the noun itself
+// if it's a noun. Each option: { name (unique at this node), node, self }.
+export function optionsAt(t, s) {
+  const opts = kidsOf(t, s.at).filter(k => !s.ruled.includes(k)).map(k => ({ node: k, self: false, name: name(t, k) }));
+  if (s.at > 0 && isNoun(t, s.at) && !s.ruled.includes('self')) opts.push({ node: s.at, self: true, name: name(t, s.at) + ITSELF });
+  const seen = {};
+  for (const o of opts) if ((seen[o.name] = (seen[o.name] ?? 0) + 1) > 1) o.name += ` (${gloss(t, o.node).slice(0, 40)})`;
+  return opts;
+}
+const isGuess = (t, o) => o.self || !kidsOf(t, o.node).length;
+
+// What code asks for an option: a guess ("Is it a frog?"), a kind ("Is it a kind of bird?"), a
+// noun with kinds under it ("Is it a dog, or a kind of dog?"), or the noun itself.
+const TOP_ASK = { 'made by people': 'something made by people', 'food or drink': 'food or drink', 'body part': 'a part of a body', person: 'a person' };
+const an = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+export function question(t, o) {
+  const n = name(t, o.node);
+  if (o.self) return `Is it ${an(n)} itself (not a kind of ${n})?`;
+  if (t.nodes[o.node]?.[1] === 0) return `Is it ${TOP_ASK[n] ?? an(n)}?`;
+  if (!kidsOf(t, o.node).length) return `Is it ${an(n)}?`;
+  return isNoun(t, o.node) ? `Is it ${an(n)}, or a kind of ${n}?` : `Is it a kind of ${n}?`;
 }
 
-// Everything code knows on a turn. Players in the workshop get this as `game`.
-export function view(data, s) {
-  const t = tableFor(data, s);
-  const asked = new Set(s.answers.map(a => a.question));
-  const unasked = Object.keys(t.questions).filter(q => !asked.has(q));
-  const unguessed = t.items.filter(x => !s.guessed.includes(x));
+export const pathNames = (t, s) => s.path.map(i => name(t, i));
+export function stateFor(t, s) {
   return {
-    things: t.items,                    // the whole pool
-    answers: s.answers,                 // [{ question, answer: 'yes' | 'no' }] so far
-    wrongGuesses: s.guessed,
-    unasked,                            // questions not asked yet
-    unguessed,                          // things not guessed yet
-    stillPossible: stillPossible(t, s), // things that fit every answer and weren't guessed
-    turnsLeft: MAX_TURNS - s.turns,
-    secretNumber: s.r + 1,
-    secretCount: s.secrets.length,
-    moves: [...unasked, ...unguessed.map(x => GUESS + x)], // every legal move, as text
+    game: 'I am thinking of one common thing (a noun). Each turn, pick which kind of thing it is; I answer yes or no. Yes takes you into that kind, no crosses it off. Find it in as few turns as possible.',
+    path: pathNames(t, s).length ? pathNames(t, s).join(' > ') : '(start)',
+    ...(s.ruled.length ? { ruled_out_here: s.ruled.map(k => (k === 'self' ? name(t, s.at) + ITSELF : name(t, k))) } : {}),
+    turns_left: MAX_TURNS - s.turns,
   };
 }
+// The one judgment, the same for every racer (Jev, the LLMs, You).
+export const askText = 'Which of these kinds of thing is the secret most likely to be?';
+const shortGloss = g => (g.length > 60 ? g.slice(0, 57).replace(/\s+\S*$/, '') + '…' : g);
 
-// The state my player gives Jev, and the LLM lanes see.
-export function stateFor(game) {
-  return {
-    game: 'I am thinking of one thing from `things`. Find it in as few turns as possible.',
-    things: game.things,
-    answers: game.answers.map(a => `${a.question} ${a.answer}`),
-    ...(game.wrongGuesses.length ? { wrong_guesses: game.wrongGuesses } : {}),
-    still_possible: game.stillPossible,
-    turns_left: game.turnsLeft,
-  };
+// ---------- Jev places a noun that isn't in WordNet ----------
+
+// One step of the walk down: the Choice at the node `path` leads to, or null when it's done
+// (Jev picked "right here", or the node has nothing under it). path: the option names so far.
+function walk(data, path) {
+  let at = 0;
+  for (const p of path) {
+    if (p === HERE) return { at, done: true };
+    const k = data.kids[at].find(k => data.nodes[k][0] === p);
+    if (k === undefined) throw new Error('Bad placement path');
+    at = k;
+  }
+  return { at, done: !data.kids[at].length };
 }
-// The one judgment, and the same turn for every racer (Jev, the LLMs, You): this question, the
-// state above, and the unasked questions as the options.
-export const askText = "Which question splits what's left most evenly?";
-
-// Code's move, when code can decide alone: one thing left, or no questions left.
-export function codeMove(game) {
-  if (game.stillPossible.length === 1 || !game.unasked.length) return GUESS + game.stillPossible[0];
-  return null;
-}
-
-// Jev as the oracle for a typed thing: one request, one Noul per question.
-// (scripts/build-table.js builds the whole table with the same request, one per noun.)
-export function oracleTurn(data, thing) {
-  const qs = Object.keys(data.questions);
+export function placeTurn(data, thing, path = []) {
+  const t = cleanThing(thing);
+  if (!t || !Array.isArray(path) || path.length > 12) return null;
+  const { at, done } = walk(data, path);
+  if (done) return null;
+  const names = data.kids[at].map(k => data.nodes[k][0]);
+  const opts = [...new Set(names)].map(n => ({ name: n, about: shortGloss(data.nodes[data.kids[at][names.indexOf(n)]][3]) }));
+  if (at > 0) opts.push({ name: HERE, about: `a ${t} is a kind of ${data.nodes[at][0]}, but none of these` });
+  const question = `Which of these is a ${t} a kind of?`;
+  const state = { thing: t, ...(at > 0 ? { so_far: walkNames(data, path).join(' > ') } : {}) };
   return {
-    jev: {
-      state: { thing },
-      questions: Object.fromEntries(qs.map((q, i) => ['q' + (i + 1), { type: 'noul', instructions: `About ${thing}: ${q}`,
-        criteria: { true: `Yes, this is usually true of ${thing}.`, false: `No, this is usually not true of ${thing}.` } }])),
-      // The "move" is the thing and its row, which init takes as extra.oracle.
-      decide: a => ({ move: { thing, row: Object.fromEntries(qs.map((q, i) => [q, a['q' + (i + 1)].noul >= 0.5 ? 'yes' : 'no'])) },
-        probs: Object.fromEntries(qs.map((q, i) => [q, a['q' + (i + 1)].noul])) }),
+    ask: { thing: t, path },
+    turn: {
+      state, question, options: opts,
+      jev: { state, questions: { kind: { type: 'choice', instructions: question, criteria: Object.fromEntries(opts.map(o => [o.name, o.about])) } },
+        decide: a => ({ move: a.kind.choice, probs: a.kind.probabilities }) },
     },
   };
 }
+const walkNames = (data, path) => path.filter(p => p !== HERE);
+// Where the walk ended: the typed noun, hung from that node.
+export function placed(data, thing, path) {
+  const { at } = walk(data, path);
+  return { name: cleanThing(thing), gloss: `placed by Jev: a kind of ${data.nodes[at][0]}`, parent: at, via: 'jev' };
+}
+// The server's move endpoint calls this with { oracle: { thing, path } }.
+export const oracleFor = (data, _category, thing, path) => placeTurn(data, thing, path ?? []);
 
-// The oracle request for a typed thing, or null if it needs none (it's in the pool) or isn't
-// valid. The race page's move endpoint calls this with { oracle: { thing } }; the category
-// argument is there for that page's older signature and is ignored.
-export function oracleFor(data, _category, thing) {
-  const t = cleanThing(thing);
-  if (!t || data.items.includes(t)) return null;
-  return { ask: { thing: t }, turn: oracleTurn(data, t) };
+// ---------- WordNet lookup for a typed noun ----------
+
+// A typed noun needs a lookup before the race: its name, sense (1 = the most common) and
+// the key its recording is filed under. 'type:bat' or 'type:bat#2'.
+export function lookupFor(data, caseId) {
+  const { kind, arg } = parseCase(caseId);
+  if (kind !== 'type') return null;
+  const [text, n] = arg.split('#');
+  const thing = cleanThing(text);
+  if (!thing) throw new Error('Type a noun (letters and spaces, up to 40 characters)');
+  const sense = Math.max(1, Math.min(30, parseInt(n, 10) || 1));
+  return { name: thing, sense, arg: `${thing}#${sense}`, key: { lookup: 'wordnet', name: thing, sense } };
+}
+// The lookup: { noun: { name, gloss, parent | node, via, sense, senses } } from the index, or
+// { noun: null } when WordNet has no concrete sense of it (then Jev places it).
+let indexCache = null;
+export async function lookup({ readJson }, l, data) {
+  indexCache ??= await readJson('wordnet/index.json');
+  const ids = indexCache.words[l.name];
+  if (!ids) return { noun: null };
+  const senses = ids.map(i => indexCache.senses[i][0]);
+  const k = Math.min(l.sense, ids.length) - 1;
+  const [g, at, self] = indexCache.senses[ids[k]];
+  const base = { name: l.name, gloss: g, via: 'wordnet', sense: k + 1, senses };
+  if (self) return { noun: { ...base, node: at, inTree: !!data.nodes[at][2] } };
+  return { noun: { ...base, parent: at } };
 }
 
-// Case ids: 'a' | 'b' | 'c' (three fixed secrets), 'random' (three random, settled by
-// resolve()), 'one:<thing>', 'set:<x>|<y>|<z>', 'type:<anything>'.
+// The secret, for the page's reveal: its name, gloss, path down the tree and (typed) how it
+// got there. extra: the race's { noun } for a typed noun.
+export function secretInfo(data, caseId, extra) {
+  const { kind, arg } = parseCase(caseId);
+  const n = extra?.noun;
+  let at, nm, gl;
+  if (kind === 'type' && n) { at = n.node ?? n.parent; nm = n.name; gl = n.gloss; }
+  else { at = data.nounByName[arg]; if (at === undefined) return null; nm = data.nodes[at][0]; gl = data.nodes[at][3]; }
+  const path = [];
+  for (let x = at; x > 0; x = data.nodes[x][1]) path.unshift(data.nodes[x][0]);
+  if (n?.node === undefined && kind === 'type') path.push(nm);
+  return { name: nm, gloss: gl, path, via: n?.via, sense: n?.sense, senses: n?.senses };
+}
+
+// ---------- the game ----------
+
 export function parseCase(caseId) {
   const [kind, ...rest] = String(caseId).split(':');
   return { kind, arg: rest.join(':') };
@@ -131,86 +204,89 @@ export function parseCase(caseId) {
 export default {
   id: 'twenty',
   title: '20 Questions',
-  blurb: 'A secret thing from 100 nouns, or anything you type. Ask yes/no questions; code crosses off what no longer fits and guesses when one is left. Fewest turns wins.',
+  blurb: "One secret noun. Each turn, pick which kind of thing it is from the kinds WordNet lists under where you are; code answers yes (go in) or no (cross it off). Nobody sees a list of nouns. Fewest turns wins.",
   steps: 'turns',
 
-  async load(readJson) { return prep(await readJson('twenty/nouns.json')); },
+  async load(readJson) { return prep(await readJson('wordnet/tree.json')); },
 
   cases: data => [
-    ...Object.keys(data.sets).map(k => ({ id: k, label: `Three secrets (set ${k.toUpperCase()})` })),
-    { id: 'random', label: '3 random secrets' },
-    { id: 'one', label: 'Pick one secret…' },
-    { id: 'type', label: 'Type anything…' },
+    ...data.picks.map(x => ({ id: 'one:' + x, label: x })),
+    { id: 'random', label: 'Random' },
   ],
 
   resolve(data, caseId) {
     if (caseId !== 'random') return caseId;
-    const pool = [...data.items];
-    return 'set:' + Array.from({ length: 3 }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]).join('|');
+    const nouns = data.nodes.map((n, i) => i).filter(i => data.nodes[i][2]);
+    return 'one:' + data.nodes[nouns[Math.floor(Math.random() * nouns.length)]][0];
   },
 
-  oracle(data, caseId) {
-    const { kind, arg } = parseCase(caseId);
-    return kind === 'type' ? oracleFor(data, null, arg) : null;
-  },
+  lookupFor,
+  lookup,
   oracleFor,
+  placeTurn,
+  placed,
 
-  // extra: { oracle: { thing, row } } for a typed thing (oracleTurn's move).
+  // extra: { noun } from lookup (or placed()), for a typed noun.
   init(data, caseId, extra) {
     const { kind, arg } = parseCase(caseId);
-    const base = { r: 0, answers: [], guessed: [], turns: 0, results: [] };
+    const base = { at: 0, path: [], ruled: [], turns: 0, log: [], result: null };
     if (kind === 'type') {
-      const thing = cleanThing(arg);
-      if (!thing) throw new Error('Type a thing (letters and spaces, up to 40 characters)');
-      if (data.items.includes(thing)) return { ...base, secrets: [thing] };
-      if (extra?.oracle?.thing !== thing) throw new Error(`No answers yet for "${thing}"`);
-      return { ...base, secrets: [thing], custom: { thing, row: extra.oracle.row } };
+      const n = extra?.noun;
+      if (!n) throw new Error(`No place yet for “${arg}”`);
+      if (n.node !== undefined && data.nodes[n.node][2]) return { ...base, secret: n.node, typed: { name: n.name, gloss: n.gloss, via: n.via, sense: n.sense, senses: n.senses } };
+      const custom = checkCustom(data, n.node !== undefined ? { node: n.node, name: n.name, gloss: n.gloss, via: n.via } : { parent: n.parent, name: n.name, gloss: n.gloss, via: n.via });
+      return { ...base, custom, typed: { name: n.name, gloss: n.gloss, via: n.via, sense: n.sense, senses: n.senses } };
     }
-    const secrets = kind === 'one' ? [arg] : kind === 'set' ? arg.split('|') : data.sets[kind];
-    if (!secrets?.length || secrets.some(x => !data.items.includes(x))) throw new Error(`Unknown case "${caseId}"`);
-    return { ...base, secrets };
+    const i = kind === 'one' ? data.nounByName[arg] : undefined;
+    if (i === undefined) throw new Error(`Unknown case "${caseId}"`);
+    return { ...base, secret: i };
   },
 
-  done: s => s.r >= s.secrets.length,
+  done: s => !!s.result,
 
-  // A turn: the state, the question and the legal options every racer gets, my Jev request
-  // (one Choice) and, when code decides alone, `forced` (play it with no model call).
   turn(data, s) {
-    const game = view(data, s);
-    const state = stateFor(game);
-    const options = game.unasked.map(q => ({ name: q }));
-    const forced = codeMove(game);
+    const t = treeFor(data, s);
+    const opts = optionsAt(t, s);
+    const state = stateFor(t, s);
+    const options = opts.map(o => ({ name: o.name, about: shortGloss(gloss(t, o.node)) }));
     const jev = {
       state,
-      questions: { ask: { type: 'choice', instructions: askText, criteria: Object.fromEntries(game.unasked.map(q => [q, null])) } },
-      decide: a => ({ move: a.ask.choice, probs: a.ask.probabilities, why: `${game.stillPossible.length} left → ask` }),
+      questions: { pick: { type: 'choice', instructions: askText, criteria: Object.fromEntries(options.map(o => [o.name, o.about])) } },
+      decide: a => ({ move: a.pick.choice, probs: a.pick.probabilities, why: `${options.length} options` }),
     };
-    return { state, question: askText, options, jev, ...(forced ? { forced, why: game.stillPossible.length === 1 ? '1 left → code guesses' : 'no questions left → code guesses' } : {}) };
+    const forced = opts.length === 1 && isGuess(t, opts[0]) ? opts[0].name : null;
+    return { state, question: askText, options, jev, level: pathNames(t, s).at(-1) ?? 'start',
+      ...(forced ? { forced, why: 'one left → code guesses' } : {}) };
   },
 
   apply(data, s, move) {
-    const t = tableFor(data, s);
-    const secret = s.secrets[s.r];
+    const t = treeFor(data, s);
+    const secret = secretOf(t, s);
     const turns = s.turns + 1;
-    const next = (res, note) => ({ s: { ...s, r: s.r + 1, answers: [], guessed: [], turns: 0, results: [...s.results, res] }, note, round: res });
+    const o = optionsAt(t, s).find(o => o.name === move);
+    const finish = (solved, note) => ({ s: { ...s, turns, result: { secret: name(t, secret), gloss: gloss(t, secret), turns: solved ? turns : MISS_TURNS, solved } }, note, round: { solved } });
     let out;
-    if (typeof move === 'string' && move.startsWith(GUESS)) {
-      const g = move.slice(GUESS.length);
-      if (g === secret) return next({ secret, turns, solved: true }, `${g}? Yes! (${turns} turns)`);
-      out = { s: { ...s, turns, guessed: [...s.guessed, g] }, note: `${g}? No.` };
-    } else if (typeof move === 'string' && Object.hasOwn(t.questions, move) && !s.answers.some(a => a.question === move)) {
-      const a = answer(t, secret, move);
-      out = { s: { ...s, turns, answers: [...s.answers, { question: move, answer: a }] }, note: `${move} ${a}` };
-    } else {
+    if (!o) {
       out = { s: { ...s, turns }, note: `not a legal move: ${String(move).slice(0, 60)}` };
+    } else if (isGuess(t, o)) {
+      if (o.node === secret) return finish(true, `${question(t, o)} Yes! (${turns} turns)`);
+      out = { s: { ...s, turns, ruled: [...s.ruled, o.self ? 'self' : o.node], log: [...s.log, { q: o.name, a: 'no' }] }, note: `${question(t, o)} no` };
+    } else if (within(t, secret, o.node)) {
+      out = { s: { ...s, turns, at: o.node, path: [...s.path, o.node], ruled: [], log: [...s.log, { q: o.name, a: 'yes' }] }, note: `${question(t, o)} yes` };
+    } else {
+      out = { s: { ...s, turns, ruled: [...s.ruled, o.node], log: [...s.log, { q: o.name, a: 'no' }] }, note: `${question(t, o)} no` };
     }
-    if (turns >= MAX_TURNS) return next({ secret, turns: MISS_TURNS, solved: false }, `Out of turns. It was ${secret}. (counts as ${MISS_TURNS})`);
+    // One kind left after a no: it must be that, so step in without spending a turn.
+    for (let left = optionsAt(t, out.s); left.length === 1 && !isGuess(t, left[0]); left = optionsAt(t, out.s)) {
+      out.s = { ...out.s, at: left[0].node, path: [...out.s.path, left[0].node], ruled: [] };
+      out.note += ` · only ${left[0].name} left, so in`;
+    }
+    if (turns >= MAX_TURNS) return finish(false, `Out of turns. It was ${name(t, secret)}. (counts as ${MISS_TURNS})`);
     return out;
   },
 
   result(s) {
-    const turns = s.results.reduce((a, r) => a + r.turns, 0);
-    return { score: -turns, turns, solved: s.results.filter(r => r.solved).length, headline: `${turns} turns`,
-      detail: s.results.map(r => `${r.secret}: ${r.solved ? r.turns : 'missed'}`).join(' · ') };
+    const r = s.result ?? { turns: MISS_TURNS, solved: false, secret: '?' };
+    return { score: -r.turns, turns: r.turns, solved: r.solved ? 1 : 0, headline: `${r.turns} turns`, detail: `${r.secret}: ${r.solved ? r.turns : 'missed'}` };
   },
 };

@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"vehicle itself","confidence":0.65,"probabilities":{"aircraft or boat":0.25,"bomber":0.01,"rocket":0.01,"tank":0.02,"warship":0,"vehicle itself":0.71}}},"input_tokens":499,"ms":74,"recorded_at":"2026-12-04T02:19:16.780Z"}

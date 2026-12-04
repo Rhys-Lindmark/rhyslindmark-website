@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"hammer","confidence":0.04,"probabilities":{"clip":0.25,"hammer":0.28,"machine":0.24,"robot":0.23}}},"input_tokens":480,"ms":76,"recorded_at":"2026-12-04T02:20:06.869Z"}

@@ -120,3 +120,11 @@ button.chip.rand { background: #20382a; color: var(--jev); }
 .mtg-cap { font-size: 13px; margin-top: 6px; }
 .mtg-credit { text-align: center; font-size: 12px; margin-top: 8px; }
 .mtg-credit a { color: inherit; }
+/* 20 Questions (WordNet tree): each lane's path as breadcrumbs, crossed-off options, the reveal. */
+.tw-path { color: var(--jev); font-size: 13px; margin: 2px 0; }
+.chip.tw-out { text-decoration: line-through; color: var(--muted); font-size: 11px; padding: 0 6px; }
+.tw-board { font-size: 15px; }
+.tw-reveal { text-align: center; padding: 6px 0; }
+.tw-noun { font-size: 34px; font-weight: 700; color: var(--you); }
+.tw-credit { font-size: 12px; margin-top: 4px; }
+.tw-credit a, #archive a { color: inherit; }

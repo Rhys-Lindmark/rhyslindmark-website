@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"rodent","confidence":0.32,"probabilities":{"elephant":0.05,"leporid":0.05,"livestock":0.05,"marsupial":0.06,"primate":0.36,"rodent":0.43}}},"input_tokens":537,"ms":65,"recorded_at":"2026-12-04T02:19:32.877Z"}

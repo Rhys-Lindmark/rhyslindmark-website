@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"livestock","confidence":0.2,"probabilities":{"elephant":0.41,"leporid":0.12,"livestock":0.47}}},"input_tokens":475,"ms":72,"recorded_at":"2026-12-04T02:19:33.106Z"}

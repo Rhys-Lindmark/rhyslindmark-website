@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"propeller","confidence":0.18,"probabilities":{"clip":0.17,"hammer":0.22,"machine":0.15,"propeller":0.34,"robot":0.12}}},"input_tokens":498,"ms":81,"recorded_at":"2026-12-04T02:20:06.790Z"}

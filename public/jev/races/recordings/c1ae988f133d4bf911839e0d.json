@@ -1,0 +1,1 @@
+{"answers":{"pick":{"type":"choice","choice":"canine","confidence":0.15,"probabilities":{"canine":0.24,"elephant":0.04,"feline":0.12,"hoofed animal":0.16,"leporid":0.01,"livestock":0.22,"marsupial":0.02,"primate":0.11,"rodent":0.08}}},"input_tokens":597,"ms":77,"recorded_at":"2026-12-04T02:19:32.652Z"}
