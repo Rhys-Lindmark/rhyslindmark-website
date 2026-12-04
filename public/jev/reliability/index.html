@@ -1,8 +1,14 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="How sure Jev says it is, and how often it's right, on tool calls, support tickets, coding bugs and irony: 1,228 public, human-labeled examples."><title>Jev's reliability curve</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/reliability/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/reliability/reliability.css?v=rel-1"><meta name="robots" content="noindex"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="How sure Jev says it is, and how often it's right, on tool calls, support tickets, coding bugs and irony: 1,228 public, human-labeled examples."><title>Jev's reliability curve</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/reliability/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/reliability/reliability.css?v=rel-2"><meta name="robots" content="noindex"></head>
 <body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><h1>Reliability curve</h1></header>
 <main>
 <p class="rel-lede">How sure Jev says it is, and how often it’s right, on four kinds of real work: 1,228 public, human-labeled examples. Each answer is one Jev call (jev-1.14.0) with one question and no tuning.</p>
+
+<section class="demo" aria-labelledby="hist-title">
+<div class="demo-heading"><h2 id="hist-title">How often Jev says 10%, 50%, 90%</h2><p>Every answer, bucketed by the probability Jev returned. For a yes/no question that’s its probability of yes; for a pick from a list, the probability of its top pick. The dark part of each bar is how many turned out yes (or right). If Jev is honest, the dark part of the 10% bar is about a tenth of it, and of the 90% bar about nine tenths.</p></div>
+<div class="rel-hists" id="rel-hists"></div>
+<div class="rel-legend"><span><i class="rel-sw dark"></i>Turned out yes (or right)</span><span><i class="rel-sw light"></i>Turned out no (or wrong)</span></div>
+</section>
 
 <section class="demo" aria-labelledby="curve-title">
 <div class="demo-heading"><h2 id="curve-title">Let Jev handle only what it’s surest about</h2><p>Sort each task’s answers from most to least confident. If Jev handles the top share and a person takes the rest, the line shows how often Jev is right on the share it handles. Further right means Jev handles more; higher means it’s right more often.</p></div>
@@ -23,4 +29,4 @@
 
 <p class="note">Data: <a href="https://github.com/ShishirPatil/gorilla/tree/main/berkeley-function-call-leaderboard">Berkeley Function-Calling Leaderboard</a> v4 live_multiple (200 sampled), <a href="https://huggingface.co/datasets/PolyAI/banking77">Banking77</a> (400 sampled), <a href="https://huggingface.co/datasets/bigcode/humanevalpack">HumanEvalPack</a> Python (all 164 tasks, correct and buggy: 328), <a href="https://huggingface.co/datasets/cardiffnlp/tweet_eval">TweetEval irony</a> (300 sampled). For a yes/no question, Jev’s answer is whichever side is above 50%, and its confidence is the probability of that side. Brier score is the average of (confidence − 1 if right, else 0)², lower is better. These are public benchmarks, so some may have been seen in training. Run it on your own data with <a href="/jev/docs/takehome/demos/a2-trust-meter/">Trust Meter</a>, or pick a threshold in the <a href="/jev/threshold/">Threshold Explorer</a>.</p>
 </main><footer><a href="https://docs.typesafe.ai/">Jev documentation</a></footer></div>
-<script type="module" src="/jev/reliability/reliability.js?v=rel-1"></script></body></html>
+<script type="module" src="/jev/reliability/reliability.js?v=rel-2"></script></body></html>

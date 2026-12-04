@@ -1,4 +1,4 @@
-import { DATA } from './data.js?v=rel-1';
+import { DATA } from './data.js?v=rel-2';
 
 const NS = 'http://www.w3.org/2000/svg';
 const pct = x => Math.round(100 * x) + '%';
@@ -33,6 +33,51 @@ function curve(d) {
 const el = (tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
 const lineStyle = s => ({ fill: 'none', style: `stroke:${s.stroke}`, 'stroke-width': s.width, 'stroke-dasharray': s.dash, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+
+// How often Jev says 10%, 50%, 90%: the raw probabilities, bucketed.
+const HIST = {
+  tools: { axis: 'Jev’s probability for its top pick', yes: 'top pick right',
+    take: 'Says 90%+ on 187 of 200, and never under 50%. With 2–10 tools on offer, one usually clearly fits.' },
+  banking77: { axis: 'Jev’s probability for its top pick', yes: 'top pick right',
+    take: 'Mostly 90%+ (274 of 400), then a long tail from 20% to 90%. The tail is where intents overlap.' },
+  bugs: { axis: 'Jev’s probability that the code has a bug', yes: 'had a bug',
+    take: 'Two piles: “surely fine” at 0–30% (96 answers) and “surely buggy” at 90%+ (104), with fewer in between.' },
+  irony: { axis: 'Jev’s probability that the tweet is ironic', yes: 'was ironic',
+    take: 'Spread across the whole range. Jev rarely goes past 90% (40 of 300) or under 10% (26): irony is a judgment call.' },
+};
+{
+  const host = document.getElementById('rel-hists');
+  for (const d of DATA) {
+    const h = HIST[d.key], W = 340, L = 14, R = 14, T = 22, HH = 170, B = 44, H = T + HH + B, bw = (W - L - R) / 10;
+    const b = Array.from({ length: 10 }, () => ({ n: 0, y: 0 }));
+    for (const [p, y] of d.raw) { const k = b[Math.min(9, Math.floor(p * 10))]; k.n++; k.y += y; }
+    const max = Math.max(...b.map(x => x.n));
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${d.label}: how many answers Jev gave at each probability, from 0–10% to 90–100%` });
+    b.forEach((x, i) => {
+      const x0 = L + i * bw + 3, w = bw - 6, base = T + HH;
+      if (x.n) {
+        const full = HH * x.n / max, dark = full * x.y / x.n;
+        const g = el('g');
+        g.append(el('rect', { x: x0, y: base - full, width: w, height: full - dark, style: 'fill:var(--jev-silver)' }));
+        g.append(el('rect', { x: x0, y: base - dark, width: w, height: dark, style: 'fill:var(--jev-ink)' }));
+        g.append(el('title', {}, `Jev said ${i * 10}–${i * 10 + 10}%: ${x.n} answers, ${x.y} ${h.yes} (${pct(x.y / x.n)})`));
+        svg.append(g);
+        svg.append(el('text', { x: x0 + w / 2, y: base - full - 6, 'text-anchor': 'middle', class: 'rel-count' }, x.n));
+      }
+    });
+    for (let i = 0; i <= 10; i++) {
+      svg.append(el('line', { x1: L + i * bw, x2: L + i * bw, y1: T + HH, y2: T + HH + 5, stroke: 'var(--jev-ink)' }));
+      svg.append(el('text', { x: L + i * bw, y: T + HH + 18, 'text-anchor': 'middle', class: 'rel-axis' }, i * 10));
+    }
+    svg.append(el('line', { x1: L, x2: W - R, y1: T + HH, y2: T + HH, stroke: 'var(--jev-ink)' }));
+    svg.append(el('text', { x: W / 2, y: H - 6, 'text-anchor': 'middle', class: 'rel-axis' }, `${h.axis} (%)`));
+    const panel = document.createElement('div'); panel.className = 'rel-hist';
+    panel.innerHTML = `<h3>${esc(d.label)}</h3><span class="rel-k">${esc(d.sub)} · ${d.raw.length} answers</span>`;
+    panel.append(svg);
+    panel.insertAdjacentHTML('beforeend', `<p>${esc(h.take)}</p>`);
+    host.append(panel);
+  }
+}
 
 // The reliability curve.
 {

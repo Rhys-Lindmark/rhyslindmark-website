@@ -34,3 +34,13 @@
 .rel-says .ok { color: var(--jev-signal); }
 .rel-says .bad { color: var(--jev-alert); }
 .rel-card .note { margin: 0; }
+.rel-hists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 700px) { .rel-hists { grid-template-columns: minmax(0, 1fr); } }
+.rel-hist { border: 1px solid var(--bone); padding: 14px; background: var(--jev-paper); display: flex; flex-direction: column; gap: 6px; }
+.rel-hist h3 { margin: 0; font-size: 17px; }
+.rel-hist svg { width: 100%; height: auto; display: block; }
+.rel-hist p { margin: 0; font-size: 13px; line-height: 1.45; }
+.rel-count { font: 500 12px var(--jev-font-mono); fill: var(--jev-ink); }
+.rel-sw { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+.rel-sw.dark { background: var(--jev-ink); }
+.rel-sw.light { background: var(--jev-silver); }
