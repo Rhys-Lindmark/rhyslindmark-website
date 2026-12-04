@@ -110,16 +110,40 @@ button.chip.rand { background: #20382a; color: var(--jev); }
 #api pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 12px/1.45 ui-monospace, Menlo, monospace; max-height: 420px; overflow: auto; white-space: pre; }
 .asked { font-size: 18px; margin-bottom: 10px; }
 .asked .muted { font-size: 14px; display: block; margin-top: 2px; }
-/* Magic 20 Questions: the secret cards, face down during the race and turned over at the end.
-   Card images are shown whole (never cropped), with the artist's credit under each. */
+/* Magic 20 Questions: the secret card above the lanes, shown whole (never cropped) with the
+   artist's credit; and in each lane, a card of what that lane knows so far. The lane card is
+   an original shape with its own light panels, so it reads the same on a dark or light page. */
 .mtg-row { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
 .mtg-card { margin: 0; width: 200px; text-align: center; }
 .mtg-card img { width: 100%; height: auto; display: block; box-shadow: 0 6px 30px #0008; }
-.mtg-back { aspect-ratio: 488 / 680; border-radius: 10px; border: 6px solid #1b1208; background: radial-gradient(ellipse at center, #6b4a2b 0%, #3b2614 55%, #1b1208 100%); display: flex; align-items: center; justify-content: center; }
-.mtg-back span { font: 700 64px/1 Georgia, serif; color: #e8c88e; opacity: .8; }
 .mtg-cap { font-size: 13px; margin-top: 6px; }
 .mtg-credit { text-align: center; font-size: 12px; margin-top: 8px; }
 .mtg-credit a { color: inherit; }
+.mk-wrap { display: flex; justify-content: center; margin: 2px 0 6px; }
+.mk { width: 172px; aspect-ratio: 63 / 88; border-radius: 9px; padding: 7px; background: var(--frame); box-shadow: 0 2px 10px #0006, inset 0 0 0 1px #0003;
+  display: flex; flex-direction: column; gap: 4px; color: #1d1f24; font: 11px/1.25 ui-sans-serif, system-ui, sans-serif; transition: background .4s; }
+.mk-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #f3efe4; border-radius: 4px; padding: 2px 6px; min-height: 19px; box-shadow: 0 1px 0 #0002; }
+.mk-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-mv { flex: none; min-width: 20px; text-align: center; border-radius: 9px; background: #dcd6c6; padding: 0 5px; font-weight: 700; }
+.mk-art { flex: 1; min-height: 0; border-radius: 3px; background: linear-gradient(160deg, #3a3f4c, #262a33); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; color: #e9ebf0; }
+.mk-pips { display: flex; gap: 5px; }
+.mk-pip { width: 15px; height: 15px; border-radius: 50%; display: block; box-sizing: border-box; }
+.mk-pip.mk-in { box-shadow: 0 0 0 2px #fff, 0 0 8px #fff8; }
+.mk-pip.mk-out { opacity: .18; }
+.mk-pip.mk-unk { opacity: .45; outline: 1px dashed #fff8; outline-offset: 1px; }
+.mk-W { background: #f2ead0; } .mk-U { background: #3a78b8; } .mk-B { background: #2b2523; border: 1px solid #777; } .mk-R { background: #d6533a; } .mk-G { background: #3d8f58; }
+.mk-fit { text-align: center; font-size: 11px; color: #c4c8d2; }
+.mk-fit b { font-size: 17px; color: #fff; }
+.mk-type { font-size: 10.5px; }
+.mk-type > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-gem { flex: none; width: 10px; height: 10px; border-radius: 50%; display: block; box-shadow: 0 0 0 1px #0004; }
+.mk-text { height: 31%; background: #f3efe4; border-radius: 3px; padding: 4px 6px; font-size: 10.5px; overflow: hidden; }
+.mk-not { color: #6a5d4d; font-size: 9.5px; margin-top: 3px; font-style: italic; }
+.mk-foot { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10px; background: #f3efe4; border-radius: 4px; padding: 1px 6px; }
+.mk-pt { font-weight: 700; font-size: 11px; }
+.mk-k { color: #0f5132; font-weight: 700; }
+.mk-q { color: #9a958a; }
+.mk-short { margin-top: 2px; }
 /* 20 Questions (WordNet tree): each lane's path as breadcrumbs, crossed-off options, the reveal. */
 .tw-path { color: var(--jev); font-size: 13px; margin: 2px 0; }
 .chip.tw-out { text-decoration: line-through; color: var(--muted); font-size: 11px; padding: 0 6px; }
