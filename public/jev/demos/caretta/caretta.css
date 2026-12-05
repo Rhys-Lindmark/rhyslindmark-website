@@ -6,9 +6,9 @@
 .ct-grid { display: grid; gap: 18px; margin-top: 8px; }
 @media (min-width: 760px) { .ct-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
 .ct-grid h4, .ct-chart-h { margin: 0 0 8px; }
-.ct-transcript, .ct-cards { list-style: none; margin: 0; padding: 0; min-height: 180px; border: 1px solid var(--jev-rule, var(--bone)); background: var(--jev-wash); padding: 10px 12px; }
+.ct-transcript, .ct-cards { list-style: none; margin: 0; padding: 0; min-height: 180px; border: var(--jev-rule-quiet); background: var(--jev-mist); padding: 10px 12px; }
 .ct-empty { color: var(--steel); font-size: 14px; }
-.ct-line { padding: 5px 0; font-size: 15px; color: var(--steel); border-bottom: 1px solid var(--jev-rule-quiet, transparent); }
+.ct-line { padding: 5px 0; font-size: 15px; color: var(--steel); border-bottom: var(--jev-rule-quiet); }
 .ct-line.asked { color: var(--ink); }
 .ct-line.asked::before { content: "?"; display: inline-block; width: 18px; font-weight: 600; color: var(--jev-signal); }
 .ct-now { color: var(--ink); font-weight: 535; font-size: 17px; border-bottom: 0; }
@@ -21,19 +21,19 @@
 .ct-chart-h { margin-top: 22px !important; }
 .ct-chart { display: block; width: 100%; height: 160px; }
 .ct-chart .zone.yes { fill: var(--jev-signal-soft); }
-.ct-chart .zone.no { fill: var(--jev-wash); }
-.ct-chart .grid { stroke: var(--jev-rule, #e5e5e5); stroke-width: 1; }
+.ct-chart .zone.no { fill: var(--jev-mist); }
+.ct-chart .grid { stroke: var(--jev-silver); stroke-width: 1; }
 .ct-chart .tick { font: 10px var(--jev-font-mono); fill: var(--steel); }
 .ct-chart .gap { stroke: var(--jev-silver); stroke-dasharray: 3 3; }
-.ct-chart .line { fill: none; stroke: var(--jev-ash, #999); stroke-width: 1.25; }
+.ct-chart .line { fill: none; stroke: var(--jev-ash); stroke-width: 1.25; }
 .ct-chart .pt { stroke: var(--jev-paper); stroke-width: 1; }
 .ct-chart .pt.yes { fill: var(--jev-signal); }
-.ct-chart .pt.unsure { fill: var(--jev-ash, #999); }
-.ct-chart .pt.no { fill: var(--jev-silver); }
+.ct-chart .pt.unsure { fill: #8f8f8f; }
+.ct-chart .pt.no { fill: var(--jev-ash); }
 .ct-chart .pt.fire { stroke: var(--ink); stroke-width: 2; }
 .ct-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; font-size: 12px; color: var(--steel); }
 .ct-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
-.sw.yes { background: var(--jev-signal); } .sw.unsure { background: var(--jev-ash, #999); } .sw.no { background: var(--jev-silver); }
+.sw.yes { background: var(--jev-signal); } .sw.unsure { background: #8f8f8f; } .sw.no { background: var(--jev-ash); }
 .sw.fire { background: var(--jev-signal); box-shadow: 0 0 0 2px var(--ink); }
 .sw.gap { border-radius: 0; width: 2px; background: var(--jev-silver); }
 
@@ -47,13 +47,13 @@
 pre.wb-v { font-family: var(--jev-font-mono); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .wb-arrow { align-self: center; justify-self: center; font-size: 22px; color: var(--steel); }
 @media (max-width: 899px) { .wb-arrow { transform: rotate(90deg); } }
-.wb-jev { background: var(--jev-wash); }
-.wb-p { margin: 0; display: flex; align-items: baseline; gap: 10px; }
-.wb-p strong { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wb-jev { background: var(--jev-mist); }
+.wb-p { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.wb-p strong { white-space: nowrap; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .wb-band { font-size: 13px; font-weight: 600; padding: 2px 8px; }
 .wb-band.yes { background: var(--jev-signal-soft); color: var(--jev-signal); }
-.wb-band.no { background: var(--jev-wash); color: var(--steel); border: 1px solid var(--bone); }
-.wb-band.unsure { background: var(--jev-wash); color: var(--jev-graphite); border: 1px dashed var(--jev-ash, #999); }
+.wb-band.no { background: var(--jev-mist); color: var(--steel); border: 1px solid var(--bone); }
+.wb-band.unsure { background: var(--jev-mist); color: var(--jev-graphite); border: 1px dashed #8f8f8f; }
 .wb-code { border-style: dashed; }
 .wb.fired .wb-code { border-style: solid; border-color: var(--jev-signal); box-shadow: inset 4px 0 0 var(--jev-signal); }
 .ct-code { margin-top: 14px; }
