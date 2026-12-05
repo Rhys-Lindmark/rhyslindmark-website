@@ -41,6 +41,25 @@ export function rpsQuestions() {
   };
 }
 const validRound = r => r && typeof r === 'object' && THROWS.includes(r.player) && THROWS.includes(r.jev);
+// Caretta (/jev/demos/caretta/). One Noul per partial transcript while the buyer
+// is still talking. Code decides when to fetch an answer card (the page's
+// question_triggers: N yeses in a row, re-arm after a no).
+export const CARETTA_MAX_NOW = 600, CARETTA_MAX_EARLIER = 4, CARETTA_MAX_LINE = 400;
+export function carettaState(now, earlier) {
+  const state = { buyer_speaking_now: now };
+  if (earlier.length) state.buyer_said_earlier = earlier;
+  return state;
+}
+export function carettaQuestions() {
+  return {
+    asking: { type: 'noul', instructions: '`buyer_speaking_now` is a live speech-to-text transcript of what a buyer on a sales call is saying right now, so it may stop mid-sentence and has no punctuation. In `buyer_speaking_now`, is the buyer asking the sales rep a question?', criteria: {
+      true: 'The buyer is asking for information or an answer, even if the sentence is cut off, such as “how much does the enterprise plan” or “do you integrate with Salesforce”.',
+      false: 'The buyer is telling the rep something, agreeing, or making small talk, such as “we use Salesforce today” or “yeah that makes sense”.'
+    } }
+  };
+}
+const validCaretta = b => typeof b?.now === 'string' && b.now.trim() && b.now.length <= CARETTA_MAX_NOW
+  && (b.earlier === undefined || (Array.isArray(b.earlier) && b.earlier.length <= CARETTA_MAX_EARLIER && b.earlier.every(s => typeof s === 'string' && s.trim() && s.length <= CARETTA_MAX_LINE)));
 // Model Router. Jev makes the judgments about a prompt; the page's truth table
 // (public/jev/router.js) turns them into a model level and a reasoning level.
 // Nothing here names a provider or a model: that mapping lives in code.
@@ -272,13 +291,15 @@ export function createHandler(fetcher = (...args) => fetch(...args)) {
     if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || '') || request.headers.has('Content-Encoding')) return json({ error: 'Send uncompressed JSON.' }, 415);
     let body;
     try { body = await readJSON(request); } catch (error) { return json({ error: error instanceof RangeError ? 'Input is too large.' : 'Invalid JSON.' }, error instanceof RangeError ? 413 : 400); }
-    const rps = body?.demo === 'rps', route = body?.demo === 'route', lint = body?.demo === 'lint';
+    const rps = body?.demo === 'rps', route = body?.demo === 'route', lint = body?.demo === 'lint', caretta = body?.demo === 'caretta';
     const lintQuestion = lint ? lintInput(body.question) : null;
     const p2j = P2J.includes(body?.demo) ? body.demo : null, p2jTry = p2j === 'p2j_try' ? tryInput(body) : null;
     if (p2j === 'p2j_try') {
       if (!p2jTry) return json({ error: 'Send up to 12 questions and an input: a JSON object of up to 8,000 characters.' }, 400);
     } else if (p2j) {
       if (typeof body.prompt !== 'string' || !body.prompt.trim() || body.prompt.length > MAX_PROMPT_CHARS) return json({ error: `Paste a prompt (up to ${MAX_PROMPT_CHARS.toLocaleString('en-US')} characters).` }, 400);
+    } else if (caretta) {
+      if (!validCaretta(body)) return json({ error: `Send what the buyer is saying now (up to ${CARETTA_MAX_NOW} characters) and up to ${CARETTA_MAX_EARLIER} earlier lines.` }, 400);
     } else if (lint) {
       if (!lintQuestion) return json({ error: 'Send a Jev question: a type (noul, choice or score), instructions up to 1,000 characters, and up to 16 options.' }, 400);
     } else if (route) {
@@ -332,7 +353,7 @@ export function createHandler(fetcher = (...args) => fetch(...args)) {
     }
     const started = Date.now();
     try {
-      const upstream = lint ? { model: MODEL, state: { question: lintQuestion }, questions: lintQuestions() } : route ? { model: MODEL, state: { prompt: body.prompt.trim() }, questions: { ...routerQuestions(), ...routerV2Questions(), ...antiQuestions() } } : rps ? { model: MODEL, state: rpsState(body.history), questions: rpsQuestions() } : { model: MODEL, state: { claim: body.claim.trim(), evidence: body.evidence.trim() }, questions: questions() };
+      const upstream = caretta ? { model: MODEL, state: carettaState(body.now.trim(), (body.earlier || []).map(s => s.trim())), questions: carettaQuestions() } : lint ? { model: MODEL, state: { question: lintQuestion }, questions: lintQuestions() } : route ? { model: MODEL, state: { prompt: body.prompt.trim() }, questions: { ...routerQuestions(), ...routerV2Questions(), ...antiQuestions() } } : rps ? { model: MODEL, state: rpsState(body.history), questions: rpsQuestions() } : { model: MODEL, state: { claim: body.claim.trim(), evidence: body.evidence.trim() }, questions: questions() };
       const response = await fetcher(ENDPOINT, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify(upstream), signal: AbortSignal.timeout(25000), redirect: 'manual' });
       if (!response.ok) {
         const messages = { 401: 'Claim Check is temporarily unavailable.', 402: 'Claim Check is paused: its usage allowance has been reached.', 403: 'Claim Check is temporarily unavailable.', 429: 'Jev is busy. Wait a moment and try again.' };
@@ -340,6 +361,13 @@ export function createHandler(fetcher = (...args) => fetch(...args)) {
         return out({ error: messages[response.status] || 'TypeSafe could not complete this check. Please try again.' }, response.status === 429 ? 429 : 502);
       }
       const data = await readJSON(response);
+      if (caretta) {
+        const p = data?.answers?.asking?.noul;
+        if (!probability(p)) return out({ error: 'Jev returned an unexpected response. Please try again.' }, 502);
+        const model = typeof data.model === 'string' ? data.model : MODEL;
+        // Echo the exact call (minus the key) so the page can show request → response → decision.
+        return out({ model, p, elapsed_ms: Date.now() - started, request: upstream, response: { model, answers: { asking: { type: 'noul', noul: p } } } });
+      }
       if (lint) {
         const judgments = lintAnswers(data?.answers);
         if (!judgments) return out({ error: 'Jev returned an unexpected response. Please try again.' }, 502);
