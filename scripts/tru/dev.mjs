@@ -19,7 +19,7 @@ const KEY = process.env.TYPESAFE_API_KEY;
 const raw = new DatabaseSync(':memory:');
 raw.exec(readFileSync(new URL('../../jev-schema.sql', import.meta.url), 'utf8'));
 const db = { prepare: sql => ({ first: async () => raw.prepare(sql).get() || null, bind: (...v) => ({ first: async () => raw.prepare(sql).get(...v) || null, run: async () => raw.prepare(sql).run(...v) }) }) };
-const env = { JEV_ENABLED: '1', JEV_API_KEY: KEY || 'fake-local-key', JEV_KEY_SECRET: 'local-dev-secret', JEV_DB: db };
+const env = { JEV_ENABLED: '1', JEV_API_KEY: KEY || 'fake-local-key', JEV_KEY_SECRET: 'local-dev-secret', JEV_TURNSTILE_SECRET: 'local', JEV_DB: db };
 
 // Made-up odds, the same every time for the same question.
 const seeded = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };

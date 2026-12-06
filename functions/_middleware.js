@@ -16,6 +16,33 @@ const AI_SITES = {
 	'/bubble': 'https://ai-bubble-observatory.rhyslindmark.chatgpt.site',
 };
 
+// Tru (/jev/demos/tru), Wiki Odds for any web page: public like Wiki Odds, so
+// a link can be shared. Its own files, plus the shared demo stylesheet it
+// uses; /jev/minimal.css and tokens.css are already outside the login.
+// Its API is /api/jev/tru, which asks for the human check.
+const TRU = '/jev/demos/tru';
+const TRU_FILES = new Set(['tru.js', 'tru.css']);
+export const TRU_PUBLIC_ASSETS = new Set(['/jev/demos/kit/kit.css']);
+const TRU_CSP = "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+export async function serveTru(context, url) {
+	if (!['GET', 'HEAD'].includes(context.request.method)) return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+	if (url.pathname === TRU) { url.pathname = `${TRU}/`; return Response.redirect(url.toString(), 308); }
+	const rest = url.pathname.slice(TRU.length + 1);
+	const file = TRU_FILES.has(rest) || TRU_PUBLIC_ASSETS.has(url.pathname);
+	if (!file && rest !== '' && rest !== 'index.html') return new Response('Not found', { status: 404 });
+	const asset = new URL(url);
+	asset.search = '';
+	asset.pathname = file ? url.pathname : `${TRU}/`;
+	const upstream = await context.env.ASSETS.fetch(new Request(asset, context.request));
+	const response = new Response(upstream.body, upstream);
+	if (!file) {
+		response.headers.set('Content-Security-Policy', TRU_CSP);
+		response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+	}
+	response.headers.set('X-Content-Type-Options', 'nosniff');
+	return response;
+}
+
 // Wiki Odds: its own files are served as they are; any other path under it is
 // an article title (/jev/demos/wiki/Ada_Lovelace), answered by the app's page.
 const WIKI_ODDS = '/jev/demos/wiki';
@@ -272,6 +299,7 @@ export async function onRequest(context) {
 	// Wiki Odds (/jev/demos/wiki) is public so a link to it can be shared;
 	// the rest of /jev stays behind the login. Its API is /api/jev/wiki.
 	if (url.pathname === WIKI_ODDS || url.pathname.startsWith(`${WIKI_ODDS}/`)) return serveWikiOdds(context, url);
+	if (url.pathname === TRU || url.pathname.startsWith(`${TRU}/`) || TRU_PUBLIC_ASSETS.has(url.pathname)) return serveTru(context, url);
 
 	// /jev/* sits behind one shared login on every host (see _lib/jev-view.js).
 	// /api/jev is outside it: it skips Turnstile for a logged-in viewer and asks everyone else.

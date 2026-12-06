@@ -3,6 +3,7 @@
 // page shows the reading copy it returns, colored by whichever question is
 // picked, and adds up the answers. Code, not Jev, picks the cutoffs.
 const API = '/api/jev/tru';
+const TURNSTILE_SITEKEY = '0x4AAAAAAFoxX_DwyD2--6xP';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -86,19 +87,64 @@ function busy(on, what) {
   }
 }
 
+// ---------- the human check, only when the server asks ----------
+// The same Turnstile widget and site key as Wiki Odds. A pass earns a signed
+// cookie, so it's asked about once a session.
+const human = {
+  widget: null, loaded: null,
+  load() {
+    this.loaded ||= new Promise((res, rej) => {
+      window.truTurnstile = res;
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=truTurnstile&render=explicit';
+      s.async = true; s.onerror = () => rej(new Error('The human check could not load.'));
+      document.head.append(s);
+    });
+    return this.loaded;
+  },
+  async get() {
+    await this.load();
+    const box = $('human-check');
+    box.hidden = false;
+    return new Promise((resolve, reject) => {
+      if (this.widget !== null) { try { window.turnstile.remove(this.widget); } catch {} }
+      this.widget = window.turnstile.render(box, {
+        sitekey: TURNSTILE_SITEKEY, action: 'jev_check', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+        callback: t => { box.hidden = true; resolve(t); },
+        'error-callback': () => reject(new Error('The human check failed. Reload to try again.')),
+      });
+    });
+  },
+};
+
+async function callApi(input) {
+  let payload = input;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), credentials: 'same-origin' });
+    const data = await r.json().catch(() => ({ error: `Tru answered HTTP ${r.status}.` }));
+    if (r.ok) return data;
+    if (data.needs_human && attempt === 0) {
+      $('head').innerHTML = '<p class="note">One quick check that you’re a person, then Jev reads the page.</p>';
+      payload = { ...input, verification_token: await human.get() };
+      $('head').innerHTML = `<p class="note">${input.text ? 'Jev is reading every sentence…' : 'Fetching the page, then Jev reads every sentence…'}</p>`;
+      continue;
+    }
+    throw Object.assign(new Error(data.error || `HTTP ${r.status}`), { data });
+  }
+}
+
 async function check(input) {
   showError('');
   if (input.url && !/^https?:\/\//i.test(input.url)) input.url = `https://${input.url}`;
   busy(true, input.text ? 'Jev is reading every sentence…' : 'Fetching the page, then Jev reads every sentence…');
   let data;
   try {
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input), credentials: 'same-origin' });
-    data = await r.json().catch(() => ({ error: `Tru answered HTTP ${r.status}.` }));
-    if (!r.ok) throw Object.assign(new Error(data.error || `HTTP ${r.status}`), { data });
+    data = await callApi(input);
   } catch (e) {
     busy(false);
     $('result').hidden = true;
-    showError(e.data?.needs_login ? 'Your /jev login has expired. Reload the page to log in again.' : e.message, e.data?.can_paste);
+    $('human-check').hidden = true;
+    showError(e.message, e.data?.can_paste);
     return;
   }
   busy(false);

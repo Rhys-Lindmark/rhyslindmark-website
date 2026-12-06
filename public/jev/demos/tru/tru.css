@@ -66,3 +66,4 @@
 .skel:nth-child(3n) { width: 70%; }
 @keyframes tru-shimmer { to { background-position: -200% 0; } }
 @media (max-width: 480px) { .tru-in { flex-direction: column; } .tru-title { font-size: 22px; } .reader { font-size: 15px; } }
+.human { margin-top: 12px; }

@@ -287,3 +287,23 @@ test('Wiki Odds is public: articles get the app page with its CSP, files are ser
 	assert.equal((await run('/jev/demos/caretta/')).status, 401);
 	assert.equal((await run('/jev/demos/wikipedia')).status, 401);
 });
+
+test('Tru is public: its page with its CSP, its files and the demo stylesheet; other paths under it 404, the rest of /jev still needs the login', async () => {
+	const fetched = [];
+	const env = { JEV_VIEW_PASSWORD: 'shared-password', ASSETS: { fetch: async req => { fetched.push(new URL(req.url).pathname); return new Response('ok', { headers: { 'content-type': 'text/html' } }); } } };
+	const run = (path, method = 'GET') => onRequest({ request: new Request(`https://ai.rhyslindmark.com${path}`, { method }), env, next: async () => new Response('next'), params: {} });
+
+	for (const [path, asset] of [['/jev/demos/tru/', '/jev/demos/tru/'], ['/jev/demos/tru/?url=https%3A%2F%2Fexample.com', '/jev/demos/tru/'], ['/jev/demos/tru/tru.js', '/jev/demos/tru/tru.js'], ['/jev/demos/tru/tru.css', '/jev/demos/tru/tru.css'], ['/jev/demos/kit/kit.css', '/jev/demos/kit/kit.css']]) {
+		fetched.length = 0;
+		const r = await run(path);
+		assert.equal(r.status, 200, path);
+		assert.deepEqual(fetched, [asset], path);
+		assert.equal(r.headers.has('Content-Security-Policy'), asset.endsWith('/'), path);
+	}
+	const bare = await run('/jev/demos/tru?url=x');
+	assert.equal(bare.status, 308); assert.equal(bare.headers.get('Location'), 'https://ai.rhyslindmark.com/jev/demos/tru/?url=x');
+	assert.equal((await run('/jev/demos/tru/secret.json')).status, 404);
+	assert.equal((await run('/jev/demos/tru/', 'POST')).status, 405);
+	assert.equal((await run('/jev/demos/kit/kit.js')).status, 401);
+	assert.equal((await run('/jev/demos/truth')).status, 401);
+});

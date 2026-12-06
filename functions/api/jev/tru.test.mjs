@@ -11,7 +11,7 @@ function database() {
   raw.exec(readFileSync(new URL('../../../jev-schema.sql', import.meta.url), 'utf8'));
   return { raw, prepare(sql) { return { async first() { return raw.prepare(sql).get() || null; }, bind(...v) { return { async first() { return raw.prepare(sql).get(...v) || null; }, async run() { return raw.prepare(sql).run(...v); } }; } }; } };
 }
-const env = db => ({ JEV_ENABLED: '1', JEV_API_KEY: 'server-only-test-key', JEV_KEY_SECRET: 'salt', JEV_DB: db });
+const env = db => ({ JEV_ENABLED: '1', JEV_API_KEY: 'server-only-test-key', JEV_KEY_SECRET: 'salt', JEV_TURNSTILE_SECRET: 'turnstile-secret', JEV_DB: db });
 const request = (body, cookie) => new Request('https://ai.rhyslindmark.com/api/jev/tru', { method: 'POST', headers: { Origin: 'https://ai.rhyslindmark.com', 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.1', ...(cookie ? { Cookie: cookie } : {}) }, body: JSON.stringify(body) });
 const human = async () => (await issueHumanCookie('salt')).header.split(';')[0];
 const reserved = db => db.raw.prepare('SELECT reserved_micros FROM jev_budget').get().reserved_micros;
@@ -40,6 +40,11 @@ const ARTICLE = `<!doctype html><html><head><title>Ignored tag title</title>
 function fakeWorld({ status = 200, html = ARTICLE, type = 'text/html; charset=utf-8', drop = null } = {}) {
   const calls = { site: 0, jev: 0, bodies: [] };
   const fetcher = async (url, init) => {
+    if (url.startsWith('https://challenges.cloudflare.com/')) {
+      calls.verify = (calls.verify || 0) + 1;
+      const ok = new URLSearchParams(init.body).get('response') === 'good-token';
+      return Response.json({ success: ok, hostname: 'ai.rhyslindmark.com', action: 'jev_check' });
+    }
     if (url.startsWith('https://api.typesafe.ai/')) {
       calls.jev++;
       assert.equal(init.headers.Authorization, 'Bearer server-only-test-key');
@@ -81,11 +86,25 @@ test('urls: public http(s) only; arXiv links read the full-text HTML first', () 
   assert.equal(plainToText('# Title\n\nFirst para.\r\n  Second   para. '), '== Title ==\nFirst para.\nSecond para.');
 });
 
-test('no login: nothing is fetched, asked or reserved', async () => {
+test('no human check: nothing is fetched, asked or reserved; a bad token is refused', async () => {
   const db = database(); const { fetcher, calls } = fakeWorld();
   const r = await createHandler(fetcher, () => null)({ request: request({ url: 'https://example.com/coffee' }), env: env(db) });
-  assert.equal(r.status, 403); assert.equal((await r.json()).needs_login, true);
+  assert.equal(r.status, 403); assert.equal((await r.json()).needs_human, true);
+  const bad = await createHandler(fetcher, () => null)({ request: request({ url: 'https://example.com/coffee', verification_token: 'bad-token' }), env: env(db) });
+  assert.equal(bad.status, 403); assert.equal((await bad.json()).needs_human, true);
   assert.equal(calls.site + calls.jev, 0); assert.equal(reserved(db), 0);
+  db.raw.close();
+});
+
+test('a good Turnstile token earns the human cookie, and the cookie is enough next time', async () => {
+  const db = database(); const { fetcher, calls } = fakeWorld();
+  const handler = createHandler(fetcher, () => null);
+  const r = await handler({ request: request({ url: 'https://example.com/coffee', verification_token: 'good-token' }), env: env(db) });
+  assert.equal(r.status, 200);
+  const cookie = r.headers.get('Set-Cookie');
+  assert.ok(cookie); assert.ok((await r.json()).human_until > Date.now());
+  const again = await handler({ request: request({ url: 'https://example.com/coffee' }, cookie.split(';')[0]), env: env(db) });
+  assert.equal(again.status, 200); assert.equal(calls.verify, 1);
   db.raw.close();
 });
 

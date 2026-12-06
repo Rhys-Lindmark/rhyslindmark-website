@@ -4,10 +4,11 @@
 //   { text, title?, url? }     -> pasted text (for pages servers can't fetch)
 // Answers are cached per page text for 30 days.
 //
-// The page sits behind the /jev login, so a call needs a logged-in /jev viewer
-// (or the signed human cookie another Jev demo issued), then a reservation
-// against the shared lifetime budget, like the other customer demos.
-import { reserve, clientIdentity, humanCookieExpiry } from '../../_lib/jev-access.js';
+// The page is public, like Wiki Odds. Before the server fetches or asks
+// anything, a call needs a logged-in /jev viewer, the signed human cookie, or
+// a fresh Turnstile token (which earns the cookie); then a reservation against
+// the shared lifetime budget.
+import { reserve, clientIdentity, humanCookieExpiry, issueHumanCookie } from '../../_lib/jev-access.js';
 import { loadKey } from '../../_lib/jev-key.js';
 import { databaseFor } from '../../_lib/jev-database.js';
 import { isJevViewer } from '../../_lib/jev-view.js';
@@ -19,8 +20,8 @@ import {
 
 const CACHE_SECONDS = 30 * 86400;
 
-function json(body, status = 200) {
-  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' } });
+function json(body, status = 200, extra = {}) {
+  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', ...extra } });
 }
 
 async function readJSON(request, limit) {
@@ -42,48 +43,65 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
 
     // Who may ask, checked before the server fetches anything for them.
     const ip = request.headers.get('CF-Connecting-IP');
-    if (!ip || ip.length > 45) return json({ error: 'Log in to /jev to run Tru.', needs_login: true }, 403);
-    if (env.JEV_ENABLED !== '1' || !env.JEV_KEY_SECRET || !env.JEV_DB) return json({ error: 'Tru is temporarily unavailable.' }, 503);
-    let allowed;
-    try { allowed = (await isJevViewer(request, env)) || (await humanCookieExpiry(request.headers.get('Cookie'), env.JEV_KEY_SECRET)); }
-    catch { allowed = false; }
-    if (!allowed) return json({ error: 'Log in to /jev to run Tru.', needs_login: true }, 403);
+    if (!ip || ip.length > 45) return json({ error: 'Human verification is required.' }, 403);
+    if (env.JEV_ENABLED !== '1' || !env.JEV_TURNSTILE_SECRET || !env.JEV_KEY_SECRET || !env.JEV_DB) return json({ error: 'Tru is temporarily unavailable.' }, 503);
+    let humanUntil = 0, setCookie = null;
+    try {
+      humanUntil = (await isJevViewer(request, env)) ? Date.now() + 3600000 : await humanCookieExpiry(request.headers.get('Cookie'), env.JEV_KEY_SECRET);
+      if (!humanUntil) {
+        if (typeof body?.verification_token !== 'string' || !body.verification_token || body.verification_token.length > 2048) return json({ error: 'Complete the human check.', needs_human: true }, 403);
+        const v = await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+          method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ secret: env.JEV_TURNSTILE_SECRET, response: body.verification_token, remoteip: ip }),
+          signal: AbortSignal.timeout(10000), redirect: 'manual',
+        });
+        const verified = v.ok ? await v.json().catch(() => null) : null;
+        if (verified?.success !== true || verified.hostname !== 'ai.rhyslindmark.com' || verified.action !== 'jev_check') return json({ error: 'Human check failed. Please try again.', needs_human: true }, 403);
+        setCookie = await issueHumanCookie(env.JEV_KEY_SECRET);
+        humanUntil = setCookie.expires;
+      }
+    } catch (e) {
+      console.error(JSON.stringify({ event: 'tru_human_failure', name: e?.name, message: String(e?.message || '').slice(0, 200) }));
+      return json({ error: 'The human check could not be verified. Please try again.' }, 503);
+    }
+    // Every answer from here on carries the cookie, if one was just earned.
+    const reply = (b, status = 200) => json(status === 200 ? { ...b, human_until: humanUntil } : b, status, setCookie ? { 'Set-Cookie': setCookie.header } : {});
 
     let page;
     if (typeof body?.text === 'string') {
-      if (body.text.length > MAX_PASTE) return json({ error: 'That’s too much text: Tru reads up to 80,000 characters.' }, 413);
+      if (body.text.length > MAX_PASTE) return reply({ error: 'That’s too much text: Tru reads up to 80,000 characters.' }, 413);
       page = await pastedPage(body);
     } else {
       const u = validUrl(body?.url);
-      if (!u) return json({ error: 'Send a link to a public web page (http or https).' }, 400);
+      if (!u) return reply({ error: 'Send a link to a public web page (http or https).' }, 400);
       try { page = await fetchPage(u, fetcher); }
       catch (e) {
-        if (e instanceof FetchError) return json({ error: e.message, can_paste: e.status === 422 || e.status === 415 }, e.status >= 400 && e.status < 600 ? e.status : 502);
-        return json({ error: 'The page could not be read.', can_paste: true }, 502);
+        if (e instanceof FetchError) return reply({ error: e.message, can_paste: e.status === 422 || e.status === 415 }, e.status >= 400 && e.status < 600 ? e.status : 502);
+        return reply({ error: 'The page could not be read.', can_paste: true }, 502);
       }
     }
-    if (page.text.length < MIN_TEXT) return json({ error: 'Tru found too little prose on that page to check. If it’s there in your browser, paste the text instead.', too_short: true, can_paste: true, title: page.title }, 422);
+    if (page.text.length < MIN_TEXT) return reply({ error: 'Tru found too little prose on that page to check. If it’s there in your browser, paste the text instead.', too_short: true, can_paste: true, title: page.title }, 422);
 
     const cache = getCache();
     const key = new Request(cacheKey(page));
     if (cache) {
       const hit = await cache.match(key).catch(() => null);
-      if (hit) return json({ ...(await hit.json()), cached: true });
+      if (hit) return reply({ ...(await hit.json()), cached: true });
     }
 
     const sentences = sentenceRequests(page, about(page));
-    if (!sentences.requests.length || !sentences.split.sentences.some(s => s.full)) return json({ error: 'Tru found no full sentences to check on that page.', too_short: true, can_paste: true }, 422);
+    if (!sentences.requests.length || !sentences.split.sentences.some(s => s.full)) return reply({ error: 'Tru found no full sentences to check on that page.', too_short: true, can_paste: true }, 422);
 
     let apiKey, stage = 'load_key';
     try {
       apiKey = await loadKey(env);
-      if (typeof apiKey !== 'string' || !/^[\x21-\x7e]{8,512}$/.test(apiKey)) return json({ error: 'Tru is temporarily unavailable.' }, 503);
+      if (typeof apiKey !== 'string' || !/^[\x21-\x7e]{8,512}$/.test(apiKey)) return reply({ error: 'Tru is temporarily unavailable.' }, 503);
       stage = 'reserve_allowance';
       const limited = await reserve(env.JEV_DB, await clientIdentity(ip, env.JEV_KEY_SECRET), Date.now(), sentenceReservation(sentences.requests) + PAGE_RESERVATION_MICROS);
-      if (limited) return json({ error: limited }, 429);
+      if (limited) return reply({ error: limited }, 429);
     } catch (e) {
       console.error(JSON.stringify({ event: 'tru_access_failure', stage, name: e?.name, message: String(e?.message || '').slice(0, 200) }));
-      return json({ error: 'Usage limits could not be checked. Please try again.' }, 503);
+      return reply({ error: 'Usage limits could not be checked. Please try again.' }, 503);
     }
 
     const messages = { 402: 'Jev is paused: its usage allowance has been reached.', 429: 'Jev is busy. Wait a moment and try again.' };
@@ -105,7 +123,7 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
       for (let i = 0; i < sentences.requests.length; i += 4) datas.push(...await Promise.all(sentences.requests.slice(i, i + 4).map(r => ask(r.body))));
       pageData = await whole;
     } catch (e) {
-      return json({ error: messages[e.status] || 'Jev could not read every sentence. Please try again.' }, e.status === 429 ? 429 : 502);
+      return reply({ error: messages[e.status] || 'Jev could not read every sentence. Please try again.' }, e.status === 429 ? 429 : 502);
     }
     let result;
     try {
@@ -123,10 +141,10 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
         usage: { tokens: read.usage.tokens + whole.usage.tokens, cost: read.usage.cost + whole.usage.cost },
       };
     } catch (e) {
-      return json({ error: `Jev returned an unexpected response (${e.message}). Please try again.` }, 502);
+      return reply({ error: `Jev returned an unexpected response (${e.message}). Please try again.` }, 502);
     }
     if (cache) await cache.put(key, new Response(JSON.stringify(result), { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CACHE_SECONDS}` } })).catch(() => {});
-    return json({ ...result, cached: false });
+    return reply({ ...result, cached: false });
   };
 }
 
