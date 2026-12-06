@@ -336,7 +336,7 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
         const head = src.status === 'checked'
           ? `<b class="vd ${v[1]}">${v[0]}</b> <span class="muted">${src.p}%</span>`
           : `<b class="vd na">${src.status === 'no_link' ? 'No link to read' : 'Couldn’t read'}</b>${src.reason ? ` <span class="muted">${esc(src.reason)}</span>` : ''}`;
-        const where = src.url ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">[${src.n}] ${esc(src.domain || domainOf(src.url))}</a>${src.archived ? ' <span class="muted">(archived copy)</span>' : ''}` : `[${src.n}]`;
+        const where = src.url ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">[${src.n}] ${esc(src.domain || domainOf(src.url))}</a>${src.archived ? ' <span class="muted">(archived copy)</span>' : ''}${src.document ? ` <span class="muted">and the <a href="${esc(src.document)}" target="_blank" rel="noopener">PDF it links to</a></span>` : src.pdf ? ' <span class="muted">(PDF)</span>' : ''}` : `[${src.n}]`;
         const quote = src.excerpt ? `<q class="sp-q">${esc(src.excerpt)}</q>` : '';
         return `<div class="sp-v"><div>${where}</div><div>${head}</div>${quote}</div>`;
       }).join('') + (checked.more ? `<p class="muted small">${checked.more} more footnote${checked.more > 1 ? 's' : ''} not checked.</p>` : '');

@@ -530,7 +530,7 @@ export const sentenceCacheKey = page => `https://wiki-odds.cache/${SENTENCES_VER
 // fetches the cited page (or its archive.org copy) and asks one Choice, as in
 // TypeSafe's citation-check cookbook: does the source support the sentence,
 // contradict it, or say nothing about it?
-export const SOURCE_VERSION = 'src-1';
+export const SOURCE_VERSION = 'src-2'; // src-2: reads PDFs
 export const SOURCE_QUESTION = {
   type: 'choice',
   instructions: 'How does `source.text` relate to `claim.sentence`?',
@@ -650,21 +650,85 @@ export function htmlToText(html) {
 }
 
 const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|0\.|10\.|127\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|\[)/i;
-// Fetch a cited page as text. Only http(s) pages on public hosts, HTML or
-// plain text, at most 5 MB. Returns { ok, url, title, text } or { ok: false, reason }.
-export async function fetchSource(url, fetcher = fetch) {
+const MAX_PDF = 25e6;
+const MAX_SOURCE_TEXT = 2e6;
+const LANDING_TEXT = 4000; // a page this short that links a PDF is probably a landing page
+
+// The site a host belongs to: who.int for iris.who.int, bbc.co.uk for www.bbc.co.uk.
+const SECOND_LEVEL = new Set(['co', 'com', 'ac', 'gov', 'org', 'net', 'edu', 'or', 'ne', 'go', 'gob', 'nic']);
+const siteOf = host => { const p = host.toLowerCase().split('.'); const cc = p.length >= 3 && p[p.length - 1].length === 2 && SECOND_LEVEL.has(p[p.length - 2]); return p.slice(cc ? -3 : -2).join('.'); };
+
+// A landing page's link to the document itself: a same-site link to a .pdf,
+// or one whose text says download, full text or PDF.
+export function documentLink(html, pageUrl) {
+  const base = new URL(pageUrl);
+  for (const m of html.matchAll(/<a\b((?:\s+[^\s=>\/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>"']+))?)*)\s*>([\s\S]{0,300}?)<\/a>/gi)) {
+    const href = attr(m[1], 'href');
+    if (!href || /^(#|javascript:|mailto:)/i.test(href)) continue;
+    let u;
+    try { u = new URL(decodeEntities(href), base); } catch { continue; }
+    if (!/^https?:$/.test(u.protocol) || siteOf(u.hostname) !== siteOf(base.hostname)) continue;
+    const text = normalize(decodeEntities(m[2].replace(/<[^>]+>/g, ' ')));
+    if (/\.pdf$/i.test(u.pathname) || /\b(download|full[- ]?text|pdf|full report|read the report)\b/i.test(text)) return u.toString();
+  }
+  return null;
+}
+
+// A PDF as text, by Workers AI's document conversion (env.AI.toMarkdown).
+async function pdfText(r, url, toMarkdown) {
+  if (!toMarkdown) { await r.body?.cancel().catch(() => {}); return { ok: false, url, reason: 'it is a PDF' }; }
+  if (Number(r.headers.get('Content-Length')) > MAX_PDF) { await r.body?.cancel().catch(() => {}); return { ok: false, url, reason: 'the PDF is too large' }; }
+  const buf = await r.arrayBuffer();
+  if (buf.byteLength > MAX_PDF) return { ok: false, url, reason: 'the PDF is too large' };
+  let out;
+  try { out = await toMarkdown({ name: 'source.pdf', blob: new Blob([buf], { type: 'application/pdf' }) }); }
+  catch { return { ok: false, url, reason: 'the PDF could not be converted' }; }
+  out = Array.isArray(out) ? out[0] : out;
+  if (!out || out.format === 'error' || typeof out.data !== 'string') return { ok: false, url, reason: 'the PDF could not be converted' };
+  const text = out.data.split('\n').map(l => l.replace(/^#+\s*/, '').replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n').slice(0, MAX_SOURCE_TEXT);
+  if (text.length < 400) return { ok: false, url, reason: 'the PDF has almost no text (a scan)' };
+  const title = normalize(text.split('\n')[0]).slice(0, 200);
+  return { ok: true, url: r.url || url, title, text, pdf: true };
+}
+
+async function get(u, fetcher, ms) {
+  return fetcher(u, { headers: { 'User-Agent': `${UA} source check`, Accept: 'text/html,application/pdf;q=0.9,text/plain;q=0.9,*/*;q=0.1' }, redirect: 'follow', signal: AbortSignal.timeout(ms) });
+}
+const isPdfResponse = (r, u) => /application\/pdf/i.test(r.headers.get('Content-Type') || '') || (/octet-stream/i.test(r.headers.get('Content-Type') || '') && /\.pdf$/i.test(new URL(r.url || u).pathname));
+
+// Fetch a cited page as text. Only http(s) on public hosts: HTML, plain text,
+// or a PDF (converted by `toMarkdown`, when given). A short landing page that
+// links its document also gets the document's text. Returns
+// { ok, url, title, text, pdf?, document? } or { ok: false, reason }.
+export async function fetchSource(url, fetcher = fetch, { toMarkdown = null } = {}) {
   let u;
   try { u = new URL(url); } catch { return { ok: false, url, reason: 'not a web address' }; }
   if (!/^https?:$/.test(u.protocol) || PRIVATE_HOST.test(u.hostname)) return { ok: false, url, reason: 'not a public web page' };
   let r;
-  try { r = await fetcher(u.toString(), { headers: { 'User-Agent': `${UA} source check`, Accept: 'text/html,text/plain;q=0.9,*/*;q=0.1' }, redirect: 'follow', signal: AbortSignal.timeout(8000) }); }
+  try { r = await get(u.toString(), fetcher, 12000); }
   catch { return { ok: false, url, reason: 'the site did not answer in time' }; }
   if (!r.ok) { await r.body?.cancel().catch(() => {}); return { ok: false, url, reason: r.status === 403 || r.status === 401 ? 'the site blocks automated readers' : `the site answered HTTP ${r.status}` }; }
   const type = r.headers.get('Content-Type') || '';
-  if (!/text\/html|text\/plain|application\/xhtml/i.test(type)) { await r.body?.cancel().catch(() => {}); return { ok: false, url, reason: /pdf/i.test(type) ? 'it is a PDF' : 'it is not a web page' }; }
+  if (isPdfResponse(r, url)) {
+    try { return await pdfText(r, url, toMarkdown); } catch { return { ok: false, url, reason: 'the PDF could not be downloaded in time' }; }
+  }
+  if (!/text\/html|text\/plain|application\/xhtml/i.test(type)) { await r.body?.cancel().catch(() => {}); return { ok: false, url, reason: 'it is not a web page' }; }
   if (Number(r.headers.get('Content-Length')) > 5e6) { await r.body?.cancel().catch(() => {}); return { ok: false, url, reason: 'the page is too large' }; }
   const raw = (await r.text()).slice(0, 5e6);
   const { title, text } = /text\/plain/i.test(type) ? { title: '', text: raw } : htmlToText(raw);
+  // A landing page (WHO, journals, agencies): read the document it links.
+  if (toMarkdown && text.length < LANDING_TEXT && !/text\/plain/i.test(type)) {
+    const doc = documentLink(raw, r.url || url);
+    if (doc) {
+      try {
+        const d = await get(doc, fetcher, 15000);
+        if (d.ok && isPdfResponse(d, doc)) {
+          const pdf = await pdfText(d, doc, toMarkdown);
+          if (pdf.ok) return { ok: true, url: r.url || url, title: title || pdf.title, text: `${text}\n\n[The document this page links to, ${pdf.url}:]\n${pdf.text}`, pdf: true, document: pdf.url };
+        } else await d.body?.cancel().catch(() => {});
+      } catch {}
+    }
+  }
   if (text.length < 400) return { ok: false, url, reason: 'there was almost no text (a paywall or an app page)' };
   return { ok: true, url: r.url || url, title, text };
 }

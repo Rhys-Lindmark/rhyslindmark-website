@@ -157,9 +157,11 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
       const started = Date.now();
       const linked = claim.refs.filter(r => r.original || r.archive).slice(0, MAX_SOURCES);
       // The original page first, then the archived copy if the original can't be read.
+      // PDFs go through Workers AI's document conversion (no model, no charge).
+      const opts = { toMarkdown: env.AI?.toMarkdown ? f => env.AI.toMarkdown(f) : null };
       const read = async r => {
-        let src = r.original ? await fetchSource(r.original, fetcher) : { ok: false, reason: 'no link to the original' };
-        if (!src.ok && r.archive) { const a = await fetchSource(r.archive, fetcher); if (a.ok) src = { ...a, archived: true }; }
+        let src = r.original ? await fetchSource(r.original, fetcher, opts) : { ok: false, reason: 'no link to the original' };
+        if (!src.ok && r.archive) { const a = await fetchSource(r.archive, fetcher, opts); if (a.ok) src = { ...a, archived: true }; }
         return src;
       };
       const srcs = await Promise.all(linked.map(read));
@@ -218,7 +220,7 @@ function sourceRow(ref, src, answer, sentence) {
   try { domain = new URL(ref.original || url).hostname.replace(/^www\./, ''); } catch {}
   const { tokens, ...rest } = answer;
   return {
-    n: ref.n, label: ref.label, url, domain, archived: !!src?.archived, ...rest,
+    n: ref.n, label: ref.label, url, domain, archived: !!src?.archived, pdf: !!src?.pdf, document: src?.document || null, ...rest,
     excerpt: src?.ok && sentence ? closestWording(src.text, sentence) : null,
   };
 }
