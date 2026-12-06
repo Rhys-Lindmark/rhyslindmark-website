@@ -435,7 +435,11 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func openScreenRec() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
     }
-    @objc func openLog() { NSWorkspace.shared.open(logURL) }
+    // macOS has no default app for .jsonl, so name one: TextEdit, on every Mac.
+    @objc func openLog() {
+        let textEdit = URL(fileURLWithPath: "/System/Applications/TextEdit.app")
+        NSWorkspace.shared.open([logURL], withApplicationAt: textEdit, configuration: NSWorkspace.OpenConfiguration())
+    }
     @objc func openAX() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
