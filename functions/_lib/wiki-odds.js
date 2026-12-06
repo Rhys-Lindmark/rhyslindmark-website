@@ -451,8 +451,9 @@ const sentenceQuestion = (q, heading, text) => `${q}\n\nThe sentence, from the "
 // just the sections its sentences come from, fragments included, so every
 // question has the text around it; only full sentences get questions.
 // Returns { split, requests: [{ body, from, to, tokens }] }, from/to indexing
-// split.sentences.
-export function sentenceRequests(page) {
+// split.sentences. `about` names the source in the state; Tru (/api/jev/tru)
+// passes its own for any web page.
+export function sentenceRequests(page, about = { wiki: 'Wikipedia', title: page.title }) {
   const split = splitArticle(page.text);
   const { sections, sentences } = split;
   const chunks = [];
@@ -484,7 +485,7 @@ export function sentenceRequests(page) {
       from: c.from, to: c.to, tokens: Math.round(c.tokens),
       body: {
         model: MODEL,
-        state: { article: { wiki: 'Wikipedia', title: page.title, sections: c.parts.map(p => ({ heading: p.heading, text: p.paragraphs.map(x => x.join(' ')).join('\n\n') })) } },
+        state: { article: { ...about, sections: c.parts.map(p => ({ heading: p.heading, text: p.paragraphs.map(x => x.join(' ')).join('\n\n') })) } },
         questions: c.questions,
       },
     })),
