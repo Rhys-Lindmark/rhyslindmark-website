@@ -63,8 +63,16 @@ a:hover { text-decoration: underline; }
 .mw .infobox ul { padding-left: 1.1em; margin: 0; }
 .mw .infobox img { display: inline-block; }
 .mw .infobox caption, .mw .infobox .infobox-above { font-weight: 700; font-size: 15px; text-align: center; padding: 4px; }
-.mw table { max-width: 100%; border-collapse: collapse; font-size: 14px; display: block; overflow-x: auto; }
-.mw .infobox { display: table; }
+.mw table { max-width: 100%; border-collapse: collapse; font-size: 14px; }
+/* Anything wider than the column scrolls sideways instead of spilling out. */
+.mw table:not(.infobox) { display: block; overflow-x: auto; }
+.mw pre, .mw .mw-highlight, .mw .clade, .mw [style*="width"] { max-width: 100% !important; overflow-x: auto; }
+.mw div { max-width: 100%; }
+.mw .thumb.tmulti { float: none; max-width: 100%; margin: .8em 0; }
+.mw .div-col { column-width: 18em; column-gap: 2em; }
+.mw .div-col li { break-inside: avoid; }
+/* Collapsed blocks stay collapsed, as on Wikipedia (no scripts here to open them). */
+.mw .mw-collapsed .mw-collapsible-content, .mw table.mw-collapsed > tbody > tr:not(:first-child), .mw .mw-collapsible-toggle { display: none; }
 .mw .wikitable th, .mw .wikitable td { border: 1px solid var(--border); padding: 3px 7px; }
 .mw .wikitable th { background: var(--soft); }
 .mw blockquote { margin: .8em 1.5em; color: var(--muted); }
@@ -118,8 +126,9 @@ section .row:last-child { border-bottom: 0; }
 /* footer */
 .foot { max-width: 1240px; margin: 0 auto; padding: 18px 20px 40px; border-top: 1px solid var(--line); font-size: 14px; }
 .foot p { margin: .4em 0; max-width: 820px; }
-/* Wikipedia's inline colours assume a light page: keep text dark on its light cells. */
+/* Wikipedia's inline cell colours assume a light page; in dark mode, repaint them. */
 @media (prefers-color-scheme: dark) {
-  .mw [style*="background"] { color: #202122; }
-  .mw [style*="background"] a { color: #3366cc; }
+  .mw [style*="background"] { background: var(--soft) !important; color: var(--fg) !important; }
+  .mw [style*="color"] { color: inherit !important; }
+  .mw .infobox th, .mw .infobox caption, .mw .infobox-above, .mw .infobox-header { background: var(--line) !important; }
 }

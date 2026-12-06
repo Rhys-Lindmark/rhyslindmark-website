@@ -119,7 +119,9 @@
     for (const h of doc.querySelectorAll('h2')) {
       if (DROP_SECTIONS.test(h.textContent.trim())) h.closest('section')?.remove();
     }
-    doc.querySelectorAll('.mw-editsection, .navbox, .navbox-styles, .metadata, .ambox, .reflist, .mw-references-wrap, .sistersitebox, .noprint, .mw-empty-elt, .shortdescription, .hatnote').forEach(el => el.remove());
+    // Navigation chrome (series sidebars, navboxes, portal boxes) needs Wikipedia's
+    // own scripts to stay collapsed, and isn't the article anyway.
+    doc.querySelectorAll('.mw-editsection, .navbox, .navbox-styles, .vertical-navbox, .navbox-vertical, .sidebar, .side-box, .portalbox, .portal-bar, .navbar, .metadata, .ambox, .ombox, .reflist, .mw-references-wrap, .sistersitebox, .noprint, .mw-empty-elt, .shortdescription, .hatnote, .toc, .mw-jump-link').forEach(el => el.remove());
   }
 
   // Parsoid writes links as "./Title". Articles stay in the app; everything else goes to Wikipedia.
