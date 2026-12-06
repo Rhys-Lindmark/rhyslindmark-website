@@ -2,7 +2,9 @@
 // /api/jev (demo: 'caretta'), which asks Jev one Noul (wording lives in
 // functions/api/jev.js, carettaQuestions). Everything here is plain code:
 // scheduling calls, and the rule that decides when to fetch an answer card.
+import { createFlow } from './flow.js?v=flow-1';
 const $ = id => document.getElementById(id);
+const flow = createFlow($('fl-svg'), $('fl-log'));
 const YES = 0.7, NO = 0.3;           // p >= YES reads as yes, p <= NO as no
 const MIN_WORDS = 2;                 // one word ("so", "how") isn't worth a call
 const EARLIER = 4;                   // finished lines sent as context
@@ -20,6 +22,15 @@ function decide(p) {
   return fired;
 }
 function newUtterance() { trigger.armed = true; trigger.run = 0; }
+// What code did with one answer, in words (shared by the diagram and the whiteboard).
+function decisionLabel(pt) {
+  if (pt.stale) return 'late: sentence ended';
+  if (pt.fired) return 'FIRE: fetch the card';
+  if (!trigger.armed) return 'fired already: wait';
+  if (pt.p >= YES) return `yes, ${trigger.run} of ${trigger.needed}: wait`;
+  if (pt.p <= NO) return 'no: re-armed';
+  return 'not sure: run reset';
+}
 
 // ---- State ------------------------------------------------------------------
 let lines = [];          // finished utterances [{text, cards}]
@@ -39,21 +50,26 @@ async function send(text, utt) {
   inflight = true; lastSent = text;
   const earlier = lines.slice(-EARLIER).map(l => l.text);
   const t = (performance.now() - started) / 1000;
+  flow.sent(text);
+  const t0 = performance.now();
   try {
     const r = await fetch('/api/jev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ demo: 'caretta', now: text, earlier: earlier.length ? earlier : undefined }), signal: AbortSignal.timeout(15000) });
     let data; try { data = await r.json(); } catch { throw new Error('The server returned an unreadable response.'); }
     if (!r.ok) throw new Error(data.needs_human ? 'Log in to /jev to run this demo.' : (data.error || 'Jev could not answer.'));
     calls++; showError('');
     // A partial from an utterance that has since finished still counts toward its own run only.
-    const fired = utt === utterance ? decide(data.p) : false;
-    const pt = { t, p: data.p, text, utt, fired, ms: data.elapsed_ms };
+    const stale = utt !== utterance;
+    const fired = stale ? false : decide(data.p);
+    const pt = { t, p: data.p, text, utt, fired, stale, ms: data.elapsed_ms, rtt: Math.round(performance.now() - t0) };
     points.push(pt);
     if (fired) addCard(pt);
+    flow.answered({ p: pt.p, band: band(pt.p), ms: pt.ms, rtt: pt.rtt, decision: decisionLabel(pt), fire: fired, text, t });
     renderCall(data, pt);
     renderChart();
   } catch (e) {
     failures++;
-    showError(e.name === 'TimeoutError' ? 'A call timed out. It is not counted as a no.' : e.message);
+    const msg = e.name === 'TimeoutError' ? 'A call timed out. It is not counted as a no.' : e.message;
+    showError(msg); flow.failed(msg);
   } finally {
     inflight = false;
     renderStats();
@@ -62,7 +78,7 @@ async function send(text, utt) {
 }
 
 // ---- Transcript events (from the mic or the sample) ------------------------
-function partial(text) { if (!started) started = performance.now(); now = text; renderTranscript(); schedule(); }
+function partial(text) { if (!started) started = performance.now(); now = text; flow.heard(); renderTranscript(); schedule(); }
 function final(text) {
   text = text.trim();
   if (text) lines.push({ text, utt: utterance });
@@ -88,7 +104,7 @@ function startMic() {
   };
   recognition.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') showError(e.error === 'not-allowed' ? 'Microphone access was blocked.' : `Speech recognition error: ${e.error}`); };
   recognition.onend = () => { if (listening) { try { recognition.start(); } catch {} } };
-  listening = true; recognition.start(); setRunning(true);
+  listening = true; recognition.start(); setRunning(true); flow.mode('listening');
 }
 
 // ---- Sample call: word-by-word partials, like a recognizer ------------------
@@ -102,7 +118,7 @@ const SCRIPT = [
   'what does pricing look like for the enterprise plan',
 ];
 function startSample() {
-  stopAll(); setRunning(true);
+  stopAll(); setRunning(true); flow.mode('sample call');
   let li = 0, wi = 0, cancelled = false;
   const step = () => {
     if (cancelled) return;
@@ -119,7 +135,7 @@ function stopAll() {
   if (recognition) { try { recognition.stop(); } catch {} recognition = null; }
   if (sample) { sample.cancel(); sample = null; }
   if (now.trim()) final(now);
-  setRunning(false);
+  setRunning(false); flow.mode('off');
 }
 function setRunning(on) { $('ct-stop').disabled = !on; $('ct-mic').disabled = on || !SR; $('ct-sample').disabled = on; }
 
@@ -154,7 +170,7 @@ function renderCall(data, pt) {
   $('wb-p').textContent = `p = ${pt.p.toFixed(2)}`;
   const b = band(pt.p); $('wb-band').textContent = b === 'unsure' ? 'not sure' : b; $('wb-band').className = `wb-band ${b}`;
   $('wb-ms').textContent = `${pt.ms} ms at the server`;
-  $('wb-decision').textContent = pt.fired ? 'Fire: fetch the answer card' : !trigger.armed ? 'Already fired: wait for a no' : pt.p >= YES ? `Yes, but ${trigger.run} of ${trigger.needed} in a row: wait` : 'No card';
+  $('wb-decision').textContent = decisionLabel(pt);
   $('wb').classList.toggle('fired', pt.fired);
   $('wb-run').textContent = `run = ${trigger.run} · armed = ${trigger.armed}`;
 }
@@ -195,7 +211,7 @@ $('ct-mic').onclick = startMic;
 $('ct-sample').onclick = startSample;
 $('ct-stop').onclick = stopAll;
 $('ct-clear').onclick = () => {
-  stopAll(); lines = []; now = ''; points = []; cards = []; calls = 0; failures = 0; started = 0; lastSent = ''; newUtterance();
+  stopAll(); lines = []; now = ''; points = []; cards = []; calls = 0; failures = 0; started = 0; lastSent = ''; newUtterance(); flow.reset();
   $('ct-transcript').replaceChildren(el('li', 'ct-empty', 'Cleared.')); $('ct-cards').replaceChildren(el('li', 'ct-empty', 'When code decides the buyer is asking, a card starts here.'));
   $('ct-fired-n').textContent = ''; renderStats(); renderChart();
 };

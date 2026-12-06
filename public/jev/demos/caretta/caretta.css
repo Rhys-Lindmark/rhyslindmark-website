@@ -59,3 +59,41 @@ pre.wb-v { font-family: var(--jev-font-mono); font-size: 12px; white-space: pre-
 .ct-code { margin-top: 14px; }
 .ct-how { margin: 0; padding-left: 18px; display: grid; gap: 10px; font-size: 15px; line-height: 1.5; color: var(--jev-graphite); }
 .ct-how strong { color: var(--ink); }
+
+/* Live system diagram (flow.js) */
+.fl { margin: 6px 0 22px; }
+.fl h4 { margin: 0 0 8px; }
+.fl-svg { display: block; width: 100%; height: auto; background: var(--jev-mist); border: var(--jev-rule-quiet); }
+.fl-node rect, .fl-node polygon { fill: var(--jev-paper); stroke: var(--ink); stroke-width: 1.5; transition: fill .3s; }
+.fl-jev rect { fill: var(--jev-signal-soft); stroke-width: 2.5; }
+.fl-title { font: 600 17px var(--jev-font-body); fill: var(--ink); }
+.fl-sub { font: 13px var(--jev-font-body); fill: var(--steel); }
+.fl-live { font: 13px var(--jev-font-mono); fill: var(--ink); }
+.fl-node.on rect { stroke: var(--jev-signal); stroke-width: 2.5; }
+.fl-edge polyline { fill: none; stroke: var(--jev-ash); stroke-width: 2; }
+.fl-head { fill: var(--jev-ash); }
+.fl-label { font: 12px var(--jev-font-mono); fill: var(--steel); }
+.fl-edge.live polyline { stroke: var(--ink); stroke-dasharray: 6 5; animation: fl-dash .5s linear infinite; }
+.fl-edge.flash polyline { animation: fl-flash .5s ease-out; }
+@keyframes fl-dash { to { stroke-dashoffset: -11; } }
+@keyframes fl-flash { from { stroke: var(--jev-signal); stroke-width: 4; } }
+.fl-divider { stroke: var(--jev-signal); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.fl-side { font: 600 12px var(--jev-font-body); fill: var(--jev-signal); letter-spacing: .04em; }
+.fl-dot { fill: var(--ink); }
+.fl-dot.yes, .fl-dot.fire { fill: var(--jev-signal); }
+.fl-dot.unsure { fill: #8f8f8f; }
+.fl-dot.no { fill: var(--jev-ash); }
+.fl-node[data-band="yes"] rect, .fl-decide[data-band="yes"] polygon { fill: var(--jev-signal-soft); }
+.fl-decide[data-band="fire"] polygon { fill: var(--jev-signal); }
+.fl-decide[data-band="fire"] .fl-live, .fl-decide[data-band="fire"] .fl-title { fill: var(--jev-paper); }
+.fl-node[data-band="error"] rect, .fl-decide[data-band="error"] polygon { fill: var(--jev-alert-soft, #fde8e8); }
+.fl-node.flash rect, .fl-decide.flash polygon { animation: fl-pop .6s ease-out; }
+@keyframes fl-pop { from { stroke: var(--jev-signal); stroke-width: 5; } }
+.fl-log { list-style: none; margin: 8px 0 0; padding: 0; font: 12px var(--jev-font-mono); min-height: 20px; }
+.fl-log li { display: grid; grid-template-columns: 52px minmax(0, 1fr) 40px 56px 170px; gap: 10px; padding: 3px 6px; border-bottom: var(--jev-rule-quiet); color: var(--jev-graphite); }
+.fl-log li:first-child { background: var(--jev-paper); color: var(--ink); }
+.fl-log li.fire { box-shadow: inset 3px 0 0 var(--jev-signal); }
+.fl-q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-p.yes { color: var(--jev-signal); font-weight: 600; }
+.fl-d { color: var(--steel); }
+@media (max-width: 640px) { .fl-log li { grid-template-columns: 44px minmax(0, 1fr) 36px; } .fl-ms, .fl-d { display: none; } }

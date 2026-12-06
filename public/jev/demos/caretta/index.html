@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Talk like a buyer on a sales call. Jev answers one yes/no question about every partial transcript, and code decides when to fetch an answer card."><title>Caretta demo: is the buyer asking a question?</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/caretta/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/caretta/caretta.css?v=caretta-2"><meta name="robots" content="noindex"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Talk like a buyer on a sales call. Jev answers one yes/no question about every partial transcript, and code decides when to fetch an answer card."><title>Caretta demo: is the buyer asking a question?</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/caretta/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/caretta/caretta.css?v=caretta-3"><meta name="robots" content="noindex"></head>
 <body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><h1>Is the buyer asking a question?</h1></header>
 <main>
 <p class="ct-lede">Caretta shows a sales rep the answer while the buyer is still asking. The first step is noticing the question before the sentence ends. Here, every partial transcript gets one Jev Noul, and plain code decides when to start fetching an answer card. Be the buyer.</p>
@@ -14,6 +14,12 @@
 <span class="ct-needed"><span class="note">Fire after</span><span class="seg" id="ct-needed" role="radiogroup" aria-label="Yeses in a row needed"><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button></span><span class="note">yes in a row</span></span>
 </div>
 <p id="ct-error" class="error" role="alert" hidden></p>
+
+<div class="fl">
+<h4>The system, live <span class="note">each dot is a real call: the request goes out to Jev, the answer comes back, code decides</span></h4>
+<svg id="fl-svg" class="fl-svg" role="img" aria-label="Live diagram: browser sends each partial to the server, which adds the API key and asks Jev; Jev's answer comes back and code decides whether to fire an answer card"></svg>
+<ol id="fl-log" class="fl-log" aria-live="off"></ol>
+</div>
 
 <div class="ct-grid">
 <div>
@@ -61,5 +67,5 @@ if (p &lt;= 0.3 || newUtterance) { armed = true; run = 0; }</pre>
 </main>
 <footer><a href="/jev">Back to Jev</a></footer>
 </div>
-<script type="module" src="/jev/demos/caretta/caretta.js?v=caretta-1"></script>
+<script type="module" src="/jev/demos/caretta/caretta.js?v=caretta-2"></script>
 </body></html>
