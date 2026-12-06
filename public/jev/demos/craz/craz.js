@@ -8,7 +8,7 @@ const DISTRACTIONS = { social_feed: 'A social feed', video: 'Video for fun', gam
 const CHROME = 'Google Chrome';
 // [label, app, title, url, what a typical blocklist says]
 const PRESETS = [
-  ['Your code', 'Cursor', 'craz.js — rhyslindmark-website', '', 'allowed'],
+  ['Your code', 'Cursor', 'JevFocus.swift — jev', '', 'allowed'],
   ['TypeSafe docs', CHROME, 'Patterns - TypeSafe Docs', 'https://docs.typesafe.ai/go/patterns', 'allowed'],
   ['X search', CHROME, '"typesafe jev" - Search / X', 'https://x.com/search?q=typesafe%20jev', 'blocked'],
   ['X home', CHROME, 'Home / X', 'https://x.com/home', 'blocked'],
