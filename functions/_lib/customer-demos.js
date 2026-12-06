@@ -12,8 +12,9 @@
 //   tools     Pydantic AI: which toolsets will this agent turn need?
 //   browser   Pydantic AI browser: is the target visible, and which element?
 //   calib     Any customer: one support message, one Noul (for a calibration table)
+//   focus     Jev Focus (/jev/demos/craz): is the front window work, or a distraction?
 
-export const DEMOS = ['elise', 'parallel', 'treg', 'treg_src', 'tools', 'browser', 'calib'];
+export const DEMOS = ['elise', 'parallel', 'treg', 'treg_src', 'tools', 'browser', 'calib', 'focus'];
 
 const str = (v, max, min = 1) => typeof v === 'string' && v.trim().length >= min && v.length <= max;
 const opt = (v, max) => v === undefined || v === '' || (typeof v === 'string' && v.length <= max);
@@ -164,7 +165,43 @@ function calib(b) {
   return { state: { support_message: b.text.trim() }, questions: { [b.question]: { type: 'noul', instructions: `In \`support_message\`: ${CALIB_QUESTIONS[b.question]} ${DATA}` } } };
 }
 
-const BUILD = { elise, parallel, treg, treg_src: tregSrc, tools, browser, calib };
+// ---- Jev Focus: am I procrastinating? ---------------------------------------
+// The same wording as the menu-bar app's questions.json (jev repo, focus/),
+// served at /jev/demos/craz/app/questions.json; a test checks they match.
+export const FOCUS_ON_TASK = {
+  instructions: 'Is the window in `screen` part of working on `goal`?',
+  true: 'A person working on `goal` would have this open for it: its code, docs, tools, messages, research or something about its subject.',
+  false: 'The window is about something other than `goal`, such as a feed, a video, a game or a site on another subject.',
+};
+export const FOCUS_DISTRACTIONS = {
+  social_feed: ['Is the window in `screen` a social media feed or timeline?',
+    'Scrolling a feed or front page: X home, Reddit, Instagram, TikTok, the LinkedIn feed, the Hacker News front page.',
+    'Any other app or page, including a search or a single post opened from a link.'],
+  video: ['Is the window in `screen` a video or stream being watched for fun?',
+    'Entertainment video: YouTube for fun, Netflix, Twitch, a show or a sports stream.',
+    'No video, or a talk, tutorial or meeting recording watched to learn or work.'],
+  game: ['Is the window in `screen` a game?',
+    'A video game, browser game, puzzle or quiz played for fun.',
+    'Any app or page that is not a game.'],
+  news: ['Is the window in `screen` a news site or a news article?',
+    'A newspaper, news site, live blog or news aggregator.',
+    'Docs, tools, mail, chat, a blog post on a technical subject or any other page.'],
+  shopping: ['Is the window in `screen` a shopping site?',
+    'A store, product page, cart or deals site.',
+    'Any page where nothing is for sale.'],
+};
+function focus(b) {
+  if (!str(b.goal, 200, 3) || !str(b.app, 60) || !opt(b.title, 300) || !opt(b.url, 500)) return null;
+  const screen = { app: b.app.trim() };
+  if (b.title?.trim()) screen.window_title = b.title.trim();
+  if (b.url?.trim()) screen.url = b.url.trim();
+  const noul = (instructions, t, f) => ({ type: 'noul', instructions, criteria: { true: t, false: f } });
+  const questions = { on_task: noul(FOCUS_ON_TASK.instructions, FOCUS_ON_TASK.true, FOCUS_ON_TASK.false) };
+  for (const [id, [q, t, f]] of Object.entries(FOCUS_DISTRACTIONS)) questions[id] = noul(q, t, f);
+  return { state: { goal: b.goal.trim(), screen }, questions };
+}
+
+const BUILD = { elise, parallel, treg, treg_src: tregSrc, tools, browser, calib, focus };
 export const ERRORS = {
   elise: 'Send one utterance (up to 400 characters), the speaker, and up to 3 earlier lines.',
   parallel: `Send a claim and 1 to ${PARALLEL_MAX_SOURCES} sources, each a URL and up to 1,200 characters of text.`,
@@ -173,6 +210,7 @@ export const ERRORS = {
   tools: 'Send the user\'s message (up to 500 characters).',
   browser: `Send the step and up to ${BROWSER_MAX_ELEMENTS} visible elements, each with an id, role and text.`,
   calib: 'Send a support message and one of the calibration questions.',
+  focus: 'Send a goal (3 to 200 characters), the app name, and optionally the window title and URL.',
 };
 
 // The Jev request for one demo call, or null if the input is invalid.

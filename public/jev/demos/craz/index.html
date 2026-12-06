@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="What would you ask your computer if every question came back with odds? Jev Focus reads your front window and shows the odds you're procrastinating, in your menu bar."><title>Jev Focus: am I procrastinating?</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/craz/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><link rel="stylesheet" href="/jev/demos/craz/craz.css?v=craz-1"><meta name="robots" content="noindex"></head>
+<body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><a href="/jev/demos/">Demos</a><h1>Am I procrastinating?</h1></header>
+<main>
+<div class="mb" aria-hidden="true"><span class="mb-apple"></span><span class="mb-fill"></span><span class="mb-item" id="mb-item">🔴 97%</span><span class="mb-clock">Fri 5:42 PM</span></div>
+<p class="k-lede"><b>What would you ask your computer if every question came back with odds?</b> Jev Focus is a menu-bar app. You tell it what you're working on. Every 5 seconds of your workday, Jev reads the front window (a screenshot, its title and the tab's URL) and answers six yes/no questions about it. Code turns the answers into one dot and one number: the odds this window isn't for your goal.</p>
+<p class="k-source">A blocklist says YouTube is bad. Jev reads what's on the screen: with the same title, “YouTube”, a 3Blue1Brown lecture is 9% off task for someone learning neural networks, and a music video is 97%. Searching X for your own product is work; the home feed isn't. Try it below with any window. The web demo sends the title and URL; the app adds the screenshot.</p>
+
+<section class="demo" aria-labelledby="live-title">
+<div class="demo-heading"><h2 id="live-title">Try a window</h2><p>Pick an example or type your own, then ask Jev. One request, six questions.</p></div>
+<label for="goal"><span>What you're working on</span></label>
+<input class="k-text" id="goal" type="text" maxlength="200">
+<div class="k-controls k-mt" id="presets"></div>
+<div class="win">
+<label><span>App</span><input class="k-text" id="app" type="text" maxlength="60"></label>
+<label><span>Window title</span><input class="k-text" id="title" type="text" maxlength="300"></label>
+<label><span>URL <span class="note">browsers only</span></span><input class="k-text" id="url" type="text" maxlength="500"></label>
+</div>
+<div class="k-controls k-mt">
+<button class="run" id="ask" type="button">Ask Jev</button>
+<button class="chip" id="all" type="button">Run every example</button>
+</div>
+<p id="error" class="error" role="alert" hidden></p>
+
+<div class="fl">
+<h4>The system, live <span class="note">each dot is a real call</span></h4>
+<svg id="fl-svg" class="fl-svg" role="img" aria-label="Live diagram: the app sends the front window to the server, which asks Jev; code picks the dot"></svg>
+<ol id="fl-log" class="fl-log"></ol>
+</div>
+
+<div class="k-grid">
+<div><h4>Your menu bar</h4><div id="verdict" class="k-verdict"><span class="note">Ask Jev to see the verdict.</span></div>
+<h4>The color <span class="note">code, not Jev</span></h4>
+<table class="tt" id="tt"><thead><tr><th>Odds it isn't for your goal</th><th>Shows</th></tr></thead><tbody>
+<tr data-v="working"><td>under 33%</td><td>🟢 Working</td></tr>
+<tr data-v="unclear"><td>33% to 66%</td><td>⚪️ Can't tell</td></tr>
+<tr data-v="procrastinating"><td>66% and up</td><td>🔴 Procrastinating</td></tr>
+</tbody></table></div>
+<div><h4>Jev's six answers</h4><ol id="answers" class="k-panel paper k-list"><li class="k-empty">None yet.</li></ol></div>
+</div>
+
+<div id="all-wrap" hidden>
+<h4>Every example <span class="note">what a blocklist would say, and what Jev and code say</span></h4>
+<table class="tt all" id="all-table"><thead><tr><th>Window</th><th>Blocklist</th><th><code>on_task</code></th><th>Top distraction</th><th>Shows</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="get-title">
+<div class="demo-heading"><h2 id="get-title">Get the app</h2><p>A small macOS app, one Swift file. Your own TypeSafe key; nothing goes through this site.</p></div>
+<ol class="k-how steps">
+<li><strong>Download</strong> <a href="/jev/demos/craz/app/JevFocus.zip" download>JevFocus.zip</a> (Apple silicon, about 80 KB) and unzip it. It isn't notarized: the first time, right-click <em>Jev Focus</em> and choose <em>Open</em>. Or build it yourself from <a href="/jev/demos/craz/app/JevFocus.swift">JevFocus.swift</a>, <a href="/jev/demos/craz/app/questions.json">questions.json</a> and <a href="/jev/demos/craz/app/build.sh">build.sh</a> with <code>./build.sh</code>.</li>
+<li><strong>Paste your TypeSafe API key</strong> when it asks. It's saved to <code>~/.config/jev-focus/.env</code>, readable only by you.</li>
+<li><strong>Say what you're working on.</strong> Be specific: “writing the launch post for Jev Focus” beats “work”.</li>
+<li><strong>Allow Screen Recording</strong> so Jev can read the window, <strong>Accessibility</strong> so it can read window titles, and <strong>Automation</strong> for your browser so it can read the tab's URL. Without them, Jev sees only the app's name. “Read the screen” in the menu turns screenshots off.</li>
+</ol>
+<p class="note">It asks every 5 seconds from 8 AM to 6 PM, and not when you've been away for 5 minutes. Only your goal and the front window (a 1280-pixel screenshot, its app, title and URL) go to TypeSafe. A call with a screenshot is about 3,500 tokens at $0.042 per million: about $1 for a 10-hour day, or about $0.23 with screenshots off. Each check is logged on your Mac in <code>~/Library/Application Support/JevFocus/log.jsonl</code>. More in the <a href="/jev/demos/craz/app/README.md">README</a>.</p>
+</section>
+
+<section class="demo" aria-labelledby="code-title">
+<div class="demo-heading"><h2 id="code-title">The code around the call</h2><p>Jev judges the window. The dot is code.</p></div>
+<pre class="code k-code">// Every 5 s, 8 AM to 6 PM: a screenshot of the front window, its title and URL.
+// Jev answers six Nouls about it, next to your goal:
+//   on_task, social_feed, video, game, news, shopping
+let off = 1 - on_task
+if off < 0.33       { dot = .working }          // even on YouTube, if it's for the goal
+else if off >= 0.66 { dot = .procrastinating }
+else                { dot = .unclear }          // a person couldn't tell either
+menuBar.title = "\(dot) \(Int(off * 100))%"
+// The menu says why: the distraction with the highest odds.
+// A failed call shows ⚠︎. It is never read as a "no".</pre>
+<details class="api"><summary>API call <span>the exact request and response</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="req" class="code">Ask Jev to see the request.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev's answer appears here.</pre></div></div></details>
+</section>
+
+<section class="demo" aria-labelledby="how-title">
+<div class="demo-heading"><h2 id="how-title">What to notice</h2></div>
+<ul class="k-how">
+<li><strong>The goal does the work.</strong> Change “What you're working on” and run every example again. The same Hacker News thread flips from work to procrastinating.</li>
+<li><strong>“Can't tell” is an answer.</strong> A Gmail inbox lands near 50%: the title doesn't say whether the email is about your goal. A person reading only the title couldn't tell either, so the app shows ⚪️, not red.</li>
+<li><strong>The screen beats the title.</strong> Many windows say nothing in their title (“YouTube”, an Electron app). With a screenshot, Jev sees the lecture or the music video itself.</li>
+<li><strong>One judgment per question.</strong> “Is this a feed?” and “is this a video?” are separate Nouls, because a page can be both, and “or” in a question blurs the answer.</li>
+</ul>
+</section>
+</main>
+<footer><a href="/jev/demos/">All demos</a> · <a href="/jev">Back to Jev</a></footer>
+</div>
+<script type="module" src="/jev/demos/craz/craz.js?v=craz-1"></script>
+</body></html>

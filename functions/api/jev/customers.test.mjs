@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { createHandler } from './customers.js';
 import { issueHumanCookie } from '../../_lib/jev-access.js';
-import { buildRequest, TREG_SOURCES, TOOLSETS } from '../../_lib/customer-demos.js';
+import { buildRequest, TREG_SOURCES, TOOLSETS, FOCUS_ON_TASK, FOCUS_DISTRACTIONS } from '../../_lib/customer-demos.js';
 
 function database() {
   const raw = new DatabaseSync(':memory:');
@@ -81,4 +81,15 @@ test('each demo builds one Noul per thing code needs to decide', () => {
   const br = buildRequest({ demo: 'browser', step: 'open the cart', page: 'shop', elements: [{ id: 'cart', role: 'link', text: 'Cart (2)' }] }, m);
   assert.deepEqual(Object.keys(br.questions), ['target_on_page', 'el_cart']);
   assert.deepEqual(Object.keys(buildRequest({ demo: 'calib', question: 'refund', text: 'I want my money back' }, m).questions), ['refund']);
+  const fo = buildRequest({ demo: 'focus', goal: 'write the Jev Focus README', app: 'Google Chrome', title: 'Home / X', url: 'https://x.com/home' }, m);
+  assert.deepEqual(Object.keys(fo.questions), ['on_task', 'social_feed', 'video', 'game', 'news', 'shopping']);
+  assert.deepEqual(fo.state, { goal: 'write the Jev Focus README', screen: { app: 'Google Chrome', window_title: 'Home / X', url: 'https://x.com/home' } });
+  assert.equal(buildRequest({ demo: 'focus', goal: 'x', app: 'Code' }, m), null);
+});
+
+test('focus questions match the menu-bar app\'s questions.json', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const app = JSON.parse(await readFile(new URL('../../../public/jev/demos/craz/app/questions.json', import.meta.url), 'utf8'));
+  assert.deepEqual(app.on_task, FOCUS_ON_TASK);
+  assert.deepEqual(app.distractions, FOCUS_DISTRACTIONS);
 });

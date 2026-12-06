@@ -1,0 +1,18 @@
+/* Jev Focus demo: the menu-bar mock, the window fields and the truth tables. */
+.mb { display: flex; align-items: center; gap: 18px; height: 30px; padding: 0 14px; margin: 8px 0 20px; background: #1d1d1f; color: #f5f5f7; font: 500 13px/1 -apple-system, system-ui, sans-serif; border-radius: 6px; }
+.mb-apple { width: 12px; height: 14px; background: #f5f5f7; border-radius: 50% 50% 45% 45%; opacity: .9; }
+.mb-fill { flex: 1; }
+.mb-item { padding: 4px 8px; border-radius: 4px; background: rgba(255,255,255,.14); font-variant-numeric: tabular-nums; }
+.mb-clock { opacity: .85; }
+.win { display: grid; grid-template-columns: 1fr 2fr 2fr; gap: 10px; margin-top: 12px; }
+.win label { display: block; }
+.win input { margin-top: 4px; }
+@media (max-width: 720px) { .win { grid-template-columns: 1fr; } }
+.tt { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tt th, .tt td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--bone); vertical-align: top; }
+.tt th { font-weight: 485; color: var(--steel); }
+.tt tr.on td { background: var(--magenta-soft, #f4e6ea); font-weight: 535; }
+.tt.all td:first-child { max-width: 320px; }
+.tt.all .k-sub { display: block; color: var(--steel); font-size: 12px; }
+.steps li { margin-bottom: 8px; }
+.k-verdict .big { font-size: 28px; font-weight: 535; font-variant-numeric: tabular-nums; }

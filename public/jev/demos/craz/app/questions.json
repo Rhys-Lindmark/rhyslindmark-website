@@ -1,0 +1,27 @@
+{
+  "_comment": "Every question Jev Focus asks, in one place. Read by the app (JevFocus.swift) and by probe.mjs, so the wording tested is the wording shipped. Jev makes these judgments; the truth table in JevFocus.swift decides the color.",
+  "model": "jev-1.14.0",
+  "endpoint": "https://api.typesafe.ai/v1/systemone",
+  "on_task": {
+    "instructions": "Is the window in `screen` part of working on `goal`?",
+    "true": "A person working on `goal` would have this open for it: its code, docs, tools, messages, research or something about its subject.",
+    "false": "The window is about something other than `goal`, such as a feed, a video, a game or a site on another subject."
+  },
+  "distractions": {
+    "social_feed": ["Is the window in `screen` a social media feed or timeline?",
+      "Scrolling a feed or front page: X home, Reddit, Instagram, TikTok, the LinkedIn feed, the Hacker News front page.",
+      "Any other app or page, including a search or a single post opened from a link."],
+    "video": ["Is the window in `screen` a video or stream being watched for fun?",
+      "Entertainment video: YouTube for fun, Netflix, Twitch, a show or a sports stream.",
+      "No video, or a talk, tutorial or meeting recording watched to learn or work."],
+    "game": ["Is the window in `screen` a game?",
+      "A video game, browser game, puzzle or quiz played for fun.",
+      "Any app or page that is not a game."],
+    "news": ["Is the window in `screen` a news site or a news article?",
+      "A newspaper, news site, live blog or news aggregator.",
+      "Docs, tools, mail, chat, a blog post on a technical subject or any other page."],
+    "shopping": ["Is the window in `screen` a shopping site?",
+      "A store, product page, cart or deals site.",
+      "Any page where nothing is for sale."]
+  }
+}
