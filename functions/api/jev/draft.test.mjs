@@ -39,7 +39,7 @@ function fakeWorld({ pack = ['Bolt Phaser', 'Tribble Swarm', 'Away Team'], pool 
     if (fail && calls.jev.length === fail.at) return new Response('nope', { status: fail.status });
     const answers = {};
     for (const [id, q] of Object.entries(body.questions)) {
-      if (q.type === 'box') answers[id] = { box: { top: 0.1, bottom: 0.4, left: 0.1, right: 0.2 } };
+      if (q.type === 'box') { const i = +id.slice(4); answers[id] = { box: { top: 0.1, bottom: 0.4, left: 0.1 + 0.15 * i, right: 0.2 + 0.15 * i } }; } // one spot per card
       else if (q.type === 'choice') answers[id] = { probabilities: Object.fromEntries(Object.keys(q.criteria).map((k, i) => [k, i === 0 ? 0.9 : 0.1 / (Object.keys(q.criteria).length - 1)])) };
       else if (id === 'is_draft') answers[id] = { noul: isDraft };
       else if (id === 'has_pool') answers[id] = { noul: pool.length ? 0.9 : 0.1 };
@@ -128,6 +128,43 @@ test('the pick table: off color and removal only count once colors settle', () =
   assert.equal(r.pick.card.name, 'Away Team');
   assert.ok(r.rows.find(x => x.card.name === 'Bolt Phaser').terms.some(t => t.name === 'off color'));
   assert.equal(r.data_top.card.name, 'Bolt Phaser', '17lands alone would still take the red card');
+});
+
+test('a card with no 17lands data scores as the average rated card of its rarity', () => {
+  const ratings = [
+    ...Array.from({ length: 5 }, (_, i) => ({ name: `Common ${i}`, color: 'G', rarity: 'common', types: [], ever_drawn_win_rate: 0.55, win_rate: null, avg_seen: 5 })),
+    ...Array.from({ length: 5 }, (_, i) => ({ name: `Rare ${i}`, color: 'G', rarity: 'rare', types: [], ever_drawn_win_rate: 0.60, win_rate: null, avg_seen: 3 })),
+    { name: 'New Mythic', color: 'G', rarity: 'mythic', types: [] },
+  ];
+  const set = normalizeSet('T', ratings);
+  const card = n => ({ card: set.cards.find(c => c.name === n), p: 0.95 });
+  // Set average 57.5%: rares +2.5. No mythic is rated, so the mythic borrows the rares'.
+  const r = pick(set, [card('Common 0'), card('New Mythic')], []);
+  assert.equal(r.pick.card.name, 'New Mythic');
+  assert.equal(r.pick.power.source, 'rarity');
+  assert.ok(Math.abs(r.pick.score - 2.5) < 1e-9);
+  assert.equal(r.pick.power.pp17, 0, '17lands alone scores no data as 0');
+});
+
+test('synergy counts from pick 2, before colors settle', () => {
+  const set = normalizeSet('T', RATINGS);
+  const card = n => ({ card: set.cards.find(c => c.name === n), p: 0.95 });
+  // Tribble Swarm -2 (GIH WR 56% vs 58%); Warp Core -2.75 (ALSA 8 vs 5.25), +1.5 synergy = -1.25.
+  const warp = set.cards.find(c => c.name === 'Warp Core').i;
+  const r = pick(set, [card('Tribble Swarm'), card('Warp Core')], [card('Away Team')], { synergy: { [warp]: 0.9 } });
+  assert.equal(r.commitment, 0);
+  assert.equal(r.pick.card.name, 'Warp Core');
+  assert.equal(r.data_top.card.name, 'Tribble Swarm');
+});
+
+test('two cards read for one card image: the stronger read stays', () => {
+  const set = normalizeSet('T', RATINGS);
+  const [bolt, away, tribble] = ['Bolt Phaser', 'Away Team', 'Tribble Swarm'].map(n => set.cards.find(c => c.name === n));
+  const pack = [{ card: bolt, p: 0.74 }, { card: away, p: 0.99 }, { card: tribble, p: 0.95 }];
+  const boxes = { [bolt.i]: { top: 0.15, bottom: 0.41, left: 0.13, right: 0.24 }, [away.i]: { top: 0.16, bottom: 0.41, left: 0.15, right: 0.25 }, [tribble.i]: { top: 0.17, bottom: 0.41, left: 0.22, right: 0.34 } };
+  const r = pick(set, pack, [], {}, boxes);
+  assert.deepEqual(r.rows.map(x => x.card.name).sort(), ['Away Team', 'Tribble Swarm'], 'a neighbor that overlaps a little stays');
+  assert.deepEqual(r.dropped, [{ name: 'Bolt Phaser', p: 0.74, same_image_as: 'Away Team' }]);
 });
 
 test('a missing answer is an error, not a no', () => {

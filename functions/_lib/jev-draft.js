@@ -61,19 +61,52 @@ export function normalizeSet(code, ratings, scryfall = {}) {
       img: c.url || '',
     };
   });
-  const mean = k => { const v = cards.map(c => c[k]).filter(x => typeof x === 'number'); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
-  return { code, cards, stats: { gih: mean('gih'), gp: mean('gp'), alsa: mean('alsa'), withGih: cards.filter(c => c.gih != null).length } };
+  const avg = v => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  const mean = k => avg(cards.map(c => c[k]).filter(x => typeof x === 'number'));
+  const stats = { gih: mean('gih'), gp: mean('gp'), alsa: mean('alsa'), withGih: cards.filter(c => c.gih != null).length };
+  stats.rarity = rarityPrior(cards, stats, avg);
+  return { code, cards, stats };
 }
+
+// What a card with no 17lands data is worth: the average win rate (GIH, else
+// GP, in points above the set's average) of the rated cards of its rarity. In
+// a set's first weeks most rares and nearly all mythics have no win rate yet,
+// and scoring them as an average card (0) undervalues them: rated rares sit
+// about 2.5 points above average. A rarity with fewer than RARITY_MIN rated
+// cards borrows from the rarity below it (mythic from rare, and so on).
+export const RARITY_MIN = 5;
+const RARITIES = ['common', 'uncommon', 'rare', 'mythic'];
+function rarityPrior(cards, stats, avg) {
+  const out = {};
+  let below = { pp: 0, n: 0, from: null };
+  for (const r of RARITIES) {
+    const v = cards.filter(c => c.rarity === r).map(c => winRate(c, stats)).filter(x => x != null);
+    below = v.length >= RARITY_MIN ? { pp: avg(v), n: v.length, from: r } : below;
+    out[r] = below;
+  }
+  return out;
+}
+const winRate = (card, stats) =>
+  card.gih != null && stats.gih != null ? (card.gih - stats.gih) * 100
+  : card.gp != null && stats.gp != null ? (card.gp - stats.gp) * 100 : null;
 
 // Power in percentage points of win rate above the set's average card.
 // GIH WR (games in hand) first; then GP WR (game in pool); then ALSA (how
-// early it's taken: one pick earlier is worth about a point); else no data.
+// early it's taken: one pick earlier is worth about a point); else the
+// average rated card of its rarity (above). `pp17` is what 17lands alone
+// says: the same, but 0 for a card with no data.
 export function power(card, stats) {
   if (card.gih != null && stats.gih != null) return { pp: (card.gih - stats.gih) * 100, source: 'GIH WR', value: card.gih };
   if (card.gp != null && stats.gp != null) return { pp: (card.gp - stats.gp) * 100, source: 'GP WR', value: card.gp };
   if (card.alsa != null && stats.alsa != null) return { pp: stats.alsa - card.alsa, source: 'ALSA', value: card.alsa };
-  return { pp: 0, source: 'no data', value: null };
+  const prior = stats.rarity?.[card.rarity];
+  return prior?.from ? { pp: prior.pp, pp17: 0, source: 'rarity', value: prior.from } : { pp: 0, source: 'no data', value: null };
 }
+
+const powerWhy = pw =>
+  pw.source === 'no data' ? 'no 17lands data yet'
+  : pw.source === 'rarity' ? `no 17lands data yet; the average rated ${pw.value}`
+  : `${pw.source} ${pw.source === 'ALSA' ? pw.value.toFixed(1) : (pw.value * 100).toFixed(1) + '%'}`;
 
 // ------------------------------------------------------------------ 1. read
 
@@ -96,7 +129,13 @@ export function buildRead(set, screenRef, asset) {
       'Only the pack on offer is visible, as on the first pick, or the picks are hidden.'),
   };
   for (const c of set.cards) {
-    questions[`pack_${c.i}`] = noul(`Is the card ${label(c)} one of the cards in the pack on offer in \`screen\`?`);
+    // "Card images in the grid", with the picked list named as the case that
+    // doesn't count: as a pick is confirmed, the grid empties while the list
+    // stays, and "one of the cards in the pack on offer?" said yes (0.86-0.96)
+    // to picked cards listed by name.
+    questions[`pack_${c.i}`] = noul(`Is the card ${label(c)} one of the full card images in the grid of cards on offer in \`screen\`?`,
+      'Its card image, with art and rules text, is in the grid of cards the drafter can pick from.',
+      'None of the card images in that grid is this card. A row with its name in the list of cards already picked does not count.');
     questions[`pool_${c.i}`] = noul(`Is the card ${label(c)} among the cards already picked in \`screen\`?`);
   }
   return { model: MODEL, state: { screen: screenRef }, assets: { [screenRef]: asset }, questions };
@@ -214,7 +253,10 @@ export function readBoxes(data, pack) {
 //   off color  -5 per color outside the picked pile's top two, times commitment
 //   removal    +1.5 when Jev says it's removal (>= 0.7) and the pile has fewer
 //              than 3 removal spells, times commitment
-//   synergy    +1.5 when Jev says it works with the pile (>= 0.7), times commitment
+//   synergy    +1.5 when Jev says it works with the pile (>= 0.7), from pick 2.
+//              Not scaled by commitment: a drafter's plan starts with the first
+//              cards, and the question already asks about the cards picked, so
+//              with one or two picked it is rarely a yes.
 //   commitment 0 for the first 3 picks, rising to 1 by pick 13 (the pile's
 //              size, counted in code from what Jev read)
 //
@@ -232,31 +274,54 @@ export function lane(pool, stats) {
   return { colors: order.slice(0, 2), weight };
 }
 
+// One card image, one card. Jev can say yes to two similar cards (two
+// Picards) for a single image; then both boxes land on it. Where two pack
+// cards' boxes overlap by at least SAME_IMAGE_IOU (neighbors in the grid
+// overlap about 0.15, the two Picards 0.7), code keeps the stronger read.
+export const SAME_IMAGE_IOU = 0.5;
+const iou = (a, b) => {
+  const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+  if (w <= 0 || h <= 0) return 0;
+  const area = r => (r.right - r.left) * (r.bottom - r.top);
+  return w * h / (area(a) + area(b) - w * h);
+};
+export function oneCardPerImage(pack, boxes = {}) {
+  const keep = [], dropped = [];
+  for (const x of [...pack].sort((a, b) => b.p - a.p)) {
+    const b = boxes[x.card.i];
+    const twin = b && keep.find(k => boxes[k.card.i] && iou(b, boxes[k.card.i]) >= SAME_IMAGE_IOU);
+    if (twin) dropped.push({ name: x.card.name, p: x.p, same_image_as: twin.card.name }); else keep.push(x);
+  }
+  return { pack: pack.filter(x => keep.includes(x)), dropped };
+}
+
 export const commitment = n => Math.max(0, Math.min(1, (n - TABLE.commitFrom) / (TABLE.commitFull - TABLE.commitFrom)));
 
-export function pick(set, pack, pool, judge = {}) {
+export function pick(set, packRead, pool, judge = {}, boxes) {
+  const { pack, dropped } = boxes ? oneCardPerImage(packRead, boxes) : { pack: packRead, dropped: [] };
   const n = pool.length;
   const k = commitment(n);
   const ln = lane(pool, set.stats);
   const removalInPile = Object.values(judge.pool_removal || {}).filter(p => p >= YES).length;
   const rows = pack.map(({ card: c, p }) => {
     const pw = power(c, set.stats);
-    const terms = [{ name: 'power', pp: pw.pp, why: pw.source === 'no data' ? 'no 17lands data yet' : `${pw.source} ${pw.source === 'ALSA' ? pw.value.toFixed(1) : (pw.value * 100).toFixed(1) + '%'}` }];
+    const terms = [{ name: 'power', pp: pw.pp, why: powerWhy(pw) }];
     const off = ln.colors.length === 2 ? [...c.colors].filter(x => !ln.colors.includes(x)) : [];
     if (off.length && k > 0) terms.push({ name: 'off color', pp: -TABLE.offColor * off.length * k, why: `${off.map(x => COLOR_NAMES[x]).join(' and ')}, outside ${ln.colors.map(x => COLOR_NAMES[x]).join('-')}` });
     const rem = judge.removal?.[c.i], syn = judge.synergy?.[c.i];
     if (rem >= YES && removalInPile < TABLE.removalTarget && k > 0) terms.push({ name: 'removal', pp: TABLE.removal * k, why: `removal, and the pile has ${removalInPile}` });
-    if (syn >= YES && k > 0) terms.push({ name: 'synergy', pp: TABLE.synergy * k, why: 'works with the picked cards' });
+    if (syn >= YES && n > 0) terms.push({ name: 'synergy', pp: TABLE.synergy, why: 'works with the picked cards' });
     const unsure = [];
     if (rem > NO && rem < YES) unsure.push('removal');
     if (syn > NO && syn < YES) unsure.push('synergy');
     return { card: c, read: p, power: pw, terms, unsure, removal: rem, synergy: syn, score: terms.reduce((s, t) => s + t.pp, 0) };
   }).sort((a, b) => b.score - a.score);
-  const byPower = [...rows].sort((a, b) => b.power.pp - a.power.pp);
+  const pp17 = r => r.power.pp17 ?? r.power.pp;
+  const byPower = [...rows].sort((a, b) => pp17(b) - pp17(a));
   return {
-    picks_made: n, commitment: k, lane: ln.colors, removal_in_pile: removalInPile,
+    picks_made: n, commitment: k, lane: ln.colors, removal_in_pile: removalInPile, dropped,
     rows, pick: rows[0] || null,
-    data_top: byPower[0] || null, // what raw 17lands win rate alone would take
+    data_top: byPower[0] || null, // what 17lands alone would take (no data = 0, no rarity)
   };
 }
 

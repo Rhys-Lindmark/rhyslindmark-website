@@ -110,14 +110,14 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
       const judgeBody = buildJudge(read.pack, read.pool), boxBody = buildBoxes(read.pack, ref, asset);
       const [r2, r3] = await Promise.all([ask(judgeBody), ask(boxBody)]);
       const judge = readJudge(r2.data, read.pack, read.pool), boxes = readBoxes(r3.data, read.pack);
-      const result = pick(set, read.pack, read.pool, judge);
+      const result = pick(set, read.pack, read.pool, judge, boxes.boxes);
       const slim = c => ({ name: c.name, colors: c.colors, rarity: c.rarity, types: c.types, cost: c.cost, img: c.img });
       return json({
         ...out, draft: true,
         pack: read.pack.map(x => ({ ...slim(x.card), p: x.p, box: boxes.boxes[x.card.i] || null })),
         pool: read.pool.map(x => ({ ...slim(x.card), p: x.p, removal: judge.pool_removal[x.card.i] })),
         pick: {
-          picks_made: result.picks_made, commitment: result.commitment, lane: result.lane, removal_in_pile: result.removal_in_pile,
+          picks_made: result.picks_made, commitment: result.commitment, lane: result.lane, removal_in_pile: result.removal_in_pile, dropped: result.dropped,
           rows: result.rows.map(r => ({ name: r.card.name, score: r.score, terms: r.terms, unsure: r.unsure, removal: r.removal, synergy: r.synergy, power_source: r.power.source })),
           choice: result.pick?.card.name, data_top: result.data_top?.card.name,
         },

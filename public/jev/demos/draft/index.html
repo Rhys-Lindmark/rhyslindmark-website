@@ -66,11 +66,13 @@ pool = has_pool &gt; 0.3 ? cards with pool_ ≥ 0.7 : []
 removal_&lt;card&gt;, synergy_&lt;card&gt;, pool_removal_&lt;card&gt;, box_&lt;card&gt;, any_selected, selected
 
 // 3. pick: points of win rate
-power      = GIH WR − set average  (else GP WR, else ALSA: one pick earlier ≈ 1 point)
+pack       = one card per card image: two reads whose boxes overlap ≥ 0.5 keep the stronger
+power      = GIH WR − set average  (else GP WR, else ALSA: one pick earlier ≈ 1 point,
+             else the average rated card of its rarity)
 commitment = 0 for picks 1–3, rising to 1 by pick 13
 off color  = −5 × colors outside the pile's top two × commitment
 removal    = +1.5 × commitment   if removal ≥ 0.7 and the pile has &lt; 3
-synergy    = +1.5 × commitment   if synergy ≥ 0.7
+synergy    = +1.5 from pick 2    if synergy ≥ 0.7
 pick       = the highest sum; answers between 0.3 and 0.7 add nothing and are shown as unsure</pre>
 <details class="api"><summary>API calls <span>the latest requests and answers</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code> × 3</h4><pre id="req" class="code">Read a screen to see the requests.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answers appear here.</pre></div></div></details>
 </section>
