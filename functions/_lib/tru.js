@@ -12,7 +12,7 @@ import { MODEL, ENDPOINT, PRICE_PER_MTOK, SENTENCE_QUESTIONS, sentenceRequests, 
 import { STOP, MAX_TEXT, splitArticle, isFull } from '../../public/jev/demos/wiki/split.js';
 
 export { MODEL, ENDPOINT, sentenceRequests, sentenceReservation, readSentenceAnswers };
-export const TRU_VERSION = 'tru-1';
+export const TRU_VERSION = 'tru-2';
 export const MIN_TEXT = 300;
 export const MAX_PASTE = MAX_TEXT;
 const MAX_BYTES = 4_000_000;
@@ -47,6 +47,17 @@ export const PAGE_QUESTIONS = [
   ['error', 'Would a careful fact-checker find a factual error in `page`?',
     'At least one claim is wrong.',
     'Every claim checks out.'],
+  // Probes (2026-12-05), not shown on the page: rewordings of `error` and
+  // `overclaims`, which came out high on every page.
+  ['error_main', 'Does `page` get a fact wrong that matters to its main point?',
+    'A claim central to its argument or story is false.',
+    'Its central claims are accurate, even if a minor detail might be off.'],
+  ['error_known', 'Does `page` state as fact something that is known to be false?',
+    'It asserts something that experts or the record show is false.',
+    'Everything it states as fact matches what is known.'],
+  ['overclaims_main', 'Is the main conclusion of `page` stronger than the evidence it gives?',
+    'Its main conclusion goes beyond what its evidence shows.',
+    'Its main conclusion is no stronger than its evidence.'],
   ['selling', 'Is `page` trying to sell a product, a service or an investment?',
     'It promotes something to buy or invest in.',
     'It does not sell anything.'],
