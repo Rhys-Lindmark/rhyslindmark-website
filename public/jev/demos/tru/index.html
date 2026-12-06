@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="What would you ask any web page if every question came back with odds? Tru reads every sentence of a paper, a news story or a blog post: true? disputed? evidence? opinion?"><title>Tru: is this page true?</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/tru/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><link rel="stylesheet" href="/jev/demos/tru/tru.css?v=tru-1"><meta name="robots" content="noindex"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="What would you ask any web page if every question came back with odds? Tru reads every sentence of a paper, a news story or a blog post: true? disputed? evidence? opinion?"><title>Tru: is this page true?</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/tru/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><link rel="stylesheet" href="/jev/demos/tru/tru.css?v=tru-2"><meta name="robots" content="noindex"></head>
 <body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><a href="/jev/demos/">Demos</a><h1>Is this page true?</h1></header>
 <main>
 <p class="k-lede"><b>What would you ask any web page if every question came back with odds?</b> Give Tru a link to a paper, a news story or a blog post. Jev answers four yes/no questions about every sentence (is it true, would informed people dispute it, does it give evidence, is it an opinion) and eight about the page as a whole. Code adds them up and colors the text.</p>
@@ -41,7 +41,7 @@
 <ul class="k-how">
 <li><strong>The server reads the page.</strong> It fetches the link, takes the page’s <code>&lt;article&gt;</code> (or <code>&lt;main&gt;</code>), cuts menus, captions and reference lists, and keeps headings and paragraphs that hold a full sentence. arXiv links read the paper’s full-text HTML. PDFs aren’t read yet.</li>
 <li><strong>Every sentence, four questions.</strong> The same wording as Wiki Odds: <em>Is this sentence true? Would informed people dispute what it says? Does it give specific evidence? Does it state an opinion rather than a fact?</em> Each question names the sentence and its section; the state holds the sections around it. Requests are packed to about 50k tokens and sent four at a time.</li>
-<li><strong>The page as a whole, one more call.</strong> What kind of page it is (a Choice), and eight yes/no questions: does the body support the title, does it name its sources, does it claim more than its evidence shows, is it one-sided, would a fact-checker find an error, is it selling something, is it peer-reviewed, did an AI write it.</li>
+<li><strong>The page as a whole, one more call.</strong> What kind of page it is (a Choice), and eight yes/no questions: does the body support the title, does it name its sources, is its main conclusion stronger than its evidence, is it one-sided, does it get a fact wrong that matters to its main point, is it selling something, is it peer-reviewed, did an AI write it.</li>
 <li><strong>Code decides what to show.</strong> A sentence under 70% true is “not clearly true”; 70% and up counts as disputed, as evidence, as opinion. A missing answer is an error, never a “no”. Answers are cached per page text for 30 days.</li>
 </ul>
 <p class="note">Questions and fetching: <code>functions/_lib/tru.js</code>, which reuses Wiki Odds’ <code>wiki-odds.js</code> and <code>split.js</code>. API: <code>POST /api/jev/tru</code>.</p>
@@ -49,5 +49,5 @@
 </main>
 <footer><p class="note">Odds by Jev 1.14 from <a href="https://typesafe.ai">TypeSafe</a>. The text Tru shows is a reading copy; follow the link for the original.</p></footer>
 </div>
-<script type="module" src="/jev/demos/tru/tru.js?v=tru-1"></script>
+<script type="module" src="/jev/demos/tru/tru.js?v=tru-2"></script>
 </body></html>

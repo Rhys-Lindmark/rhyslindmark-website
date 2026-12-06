@@ -29,9 +29,9 @@ const KIND_LABELS = {
 const PAGE_UI = [
   ['headline', 'The body supports the title'],
   ['sources', 'Names its sources'],
-  ['overclaims', 'Claims more than its evidence shows', true],
+  ['overclaims', 'Main conclusion outruns its evidence', true],
   ['one_sided', 'Gives only one side', true],
-  ['error', 'A fact-checker would find an error', true],
+  ['error', 'Gets a fact wrong that matters', true],
   ['selling', 'Selling something', true],
   ['peer_reviewed', 'Peer-reviewed paper'],
   ['ai_written', 'Written by an AI', true],
