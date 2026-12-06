@@ -97,3 +97,16 @@ pre.wb-v { font-family: var(--jev-font-mono); font-size: 12px; white-space: pre-
 .fl-p.yes { color: var(--jev-signal); font-weight: 600; }
 .fl-d { color: var(--steel); }
 @media (max-width: 640px) { .fl-log li { grid-template-columns: 44px minmax(0, 1fr) 36px; } .fl-ms, .fl-d { display: none; } }
+
+/* Two-step cards and the second answer */
+.ct-card.detected { border-color: var(--jev-ash); border-left-color: var(--jev-signal); border-style: dashed; border-left-style: solid; }
+.ct-card.dropped { opacity: .6; border-color: var(--jev-ash); }
+.ct-card-s { font-size: 13px; color: var(--jev-graphite); }
+.ct-card.fetching .ct-card-s { color: var(--jev-signal); font-weight: 600; }
+.ct-chart .pt2 { fill: none; stroke: var(--jev-graphite); stroke-width: 1.2; }
+.ct-chart .pt2.fetch { fill: var(--jev-signal); stroke: var(--ink); stroke-width: 2; }
+.sw.clear { background: none; border: 1.2px solid var(--jev-graphite); box-sizing: border-box; }
+.sw.fetch { background: var(--jev-signal); box-shadow: 0 0 0 2px var(--ink); border-radius: 50%; }
+.wb-pre { white-space: pre-line; }
+.fl-log li { grid-template-columns: 52px minmax(0, 1fr) 40px 40px 56px 170px; }
+@media (max-width: 640px) { .fl-log li { grid-template-columns: 44px minmax(0, 1fr) 36px 36px; } }

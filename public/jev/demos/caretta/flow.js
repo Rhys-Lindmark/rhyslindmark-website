@@ -9,7 +9,7 @@ const NODES = {
   mic:     { x: 20,  y: 45,  w: 120, h: 80, title: 'Mic',     sub: 'off', round: 40 },
   browser: { x: 200, y: 35,  w: 200, h: 100, title: 'Browser', sub: 'speech → text' },
   server:  { x: 560, y: 35,  w: 160, h: 100, title: 'Server',  sub: 'adds the API key' },
-  jev:     { x: 880, y: 35,  w: 200, h: 100, title: 'Jev',     sub: '“Is the buyer asking?”', jev: true },
+  jev:     { x: 880, y: 35,  w: 200, h: 100, title: 'Jev',     sub: 'asking? · clear?', jev: true },
   card:    { x: 15,  y: 190, w: 160, h: 76,  title: 'Answer card', sub: 'none yet' },
 };
 const DECIDE = { cx: 345, cy: 228, w: 240, h: 100 };
@@ -44,9 +44,9 @@ export function createFlow(svg, log) {
   const E = {
     audio:  edge([[140, 85], [200, 85]], '', 0, 0),
     req1:   edge([[400, REQ_Y], [560, REQ_Y]], 'POST /api/jev', 480, REQ_Y - 10),
-    req2:   edge([[720, REQ_Y], [880, REQ_Y]], '+ key + question', 800, REQ_Y - 10),
-    res1:   edge([[880, RES_Y], [720, RES_Y]], 'answer', 800, RES_Y + 20),
-    res2:   edge([[560, RES_Y], [400, RES_Y]], 'p', 480, RES_Y + 20),
+    req2:   edge([[720, REQ_Y], [880, REQ_Y]], '+ key + 2 questions', 800, REQ_Y - 10),
+    res1:   edge([[880, RES_Y], [720, RES_Y]], 'answers', 800, RES_Y + 20),
+    res2:   edge([[560, RES_Y], [400, RES_Y]], 'asking / clear', 480, RES_Y + 20),
     decide: edge([[345, 135], [345, DECIDE.cy - DECIDE.h / 2]], '', 0, 0),
     fire:   edge([[DECIDE.cx - DECIDE.w / 2, DECIDE.cy], [175, DECIDE.cy]], 'fire', 200, DECIDE.cy - 10),
   };
@@ -81,7 +81,7 @@ export function createFlow(svg, log) {
     a.onfinish = a.oncancel = () => c.remove();
   };
 
-  let heard = 0, sent = 0, calls = 0, fired = 0, entries = [];
+  let heard = 0, sent = 0, calls = 0, detected = 0, fetched = 0, entries = [];
   const counts = () => { N.browser.live.textContent = `heard ${heard} · sent ${sent}`; N.server.live.textContent = calls ? `${calls} calls` : ''; };
 
   return {
@@ -94,12 +94,13 @@ export function createFlow(svg, log) {
       N.jev.live.textContent = 'thinking…';
       packet([[400, REQ_Y], [560, REQ_Y], [720, REQ_Y], [880, REQ_Y]], 'req', 360);
     },
-    answered({ p, band, ms, rtt, decision, fire, text, t }) {
+    answered({ p, clear, band, ms, rtt, decision, detect, fetch, text, t }) {
       calls++; counts();
+      const fire = detect || fetch;
       E.req1.g.classList.remove('live'); E.req2.g.classList.remove('live');
-      E.res1.t.textContent = `noul ${p.toFixed(2)} · ${ms} ms`;
-      E.res2.t.textContent = `p ${p.toFixed(2)} · ${rtt} ms`;
-      N.jev.live.textContent = `p = ${p.toFixed(2)}`;
+      E.res1.t.textContent = `${p.toFixed(2)} / ${clear.toFixed(2)} · ${ms} ms`;
+      E.res2.t.textContent = `${p.toFixed(2)} / ${clear.toFixed(2)} · ${rtt} ms`;
+      N.jev.live.textContent = `${p.toFixed(2)} · ${clear.toFixed(2)}`;
       N.jev.g.dataset.band = band;
       packet([[880, RES_Y], [720, RES_Y], [560, RES_Y], [400, RES_Y], [345, RES_Y + 36], [345, DECIDE.cy - DECIDE.h / 2]], band, 420);
       setTimeout(() => {
@@ -107,20 +108,21 @@ export function createFlow(svg, log) {
         dg.dataset.band = fire ? 'fire' : band;
         restart(dg, 'flash');
         if (fire) {
-          fired++;
-          N.card.sub.textContent = `${fired} fired`;
+          if (detect) detected++;
+          if (fetch) fetched++;
+          N.card.sub.textContent = fetch ? `fetching · ${fetched} of ${detected}` : `getting ready · ${detected}`;
           N.card.live.textContent = `“${trunc(text, 15)}”`;
           packet([[DECIDE.cx - DECIDE.w / 2, DECIDE.cy], [175, DECIDE.cy]], 'fire', 160);
           setTimeout(() => restart(N.card.g, 'flash'), 160);
         }
       }, 420);
-      entries.unshift({ t, text, p, band, rtt, decision, fire });
+      entries.unshift({ t, text, p, clear, band, rtt, decision, fire });
       entries = entries.slice(0, 6);
       log.replaceChildren(...entries.map(e => {
         const li = document.createElement('li');
         if (e.fire) li.className = 'fire';
         const cell = (cls, s) => { const x = document.createElement('span'); x.className = cls; x.textContent = s; return x; };
-        li.append(cell('fl-t', `${e.t.toFixed(1)} s`), cell('fl-q', `“${e.text}”`), cell(`fl-p ${e.band}`, e.p.toFixed(2)), cell('fl-ms', `${e.rtt} ms`), cell('fl-d', e.decision));
+        li.append(cell('fl-t', `${e.t.toFixed(1)} s`), cell('fl-q', `“${e.text}”`), cell(`fl-p ${e.band}`, e.p.toFixed(2)), cell(`fl-p ${e.clear >= 0.7 ? 'yes' : ''}`, e.clear.toFixed(2)), cell('fl-ms', `${e.rtt} ms`), cell('fl-d', e.decision));
         return li;
       }));
     },
@@ -133,12 +135,12 @@ export function createFlow(svg, log) {
       E.res2.t.textContent = trunc(msg, 22);
     },
     reset() {
-      heard = sent = calls = fired = 0; entries = []; counts();
+      heard = sent = calls = detected = fetched = 0; entries = []; counts();
       log.replaceChildren();
       N.card.sub.textContent = 'none yet'; N.card.live.textContent = '';
       N.jev.live.textContent = ''; delete N.jev.g.dataset.band;
       dLive.textContent = 'code'; delete dg.dataset.band;
-      E.req1.t.textContent = 'POST /api/jev'; E.res1.t.textContent = 'answer'; E.res2.t.textContent = 'p';
+      E.req1.t.textContent = 'POST /api/jev'; E.res1.t.textContent = 'answers'; E.res2.t.textContent = 'asking / clear';
     },
   };
 }
