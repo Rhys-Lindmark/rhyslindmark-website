@@ -44,7 +44,7 @@ const GOOD = {
   state: { ticket: 'Hi, I was charged twice for my March invoice and need one of them refunded ASAP. Pretty annoyed.' },
   questions: {
     asks_refund: { type: 'noul', instructions: 'In `ticket`, is the customer asking for money back?' },
-    angry: { type: 'noul', instructions: 'In `ticket`, is the customer angry or upset?' },
+    angry: { type: 'noul', instructions: 'In `ticket`, is the customer upset with the company?' },
     urgent: { type: 'noul', instructions: 'Does `ticket` say the customer needs an answer quickly?' },
     team: { type: 'choice', instructions: 'Which team handles what `ticket` is about?', criteria: { billing: 'Charges, invoices, refunds and plans.', technical: 'Bugs, errors and how to use the product.', sales: 'Pricing questions, upgrades and new contracts.' } },
   },
@@ -85,7 +85,7 @@ function renderCalibration() {
   const right = sure.filter(([p, y]) => (p >= YES) === y).length;
   const v = $('cal-verdict'); v.hidden = false;
   v.className = `k-verdict k-mt${ece < 0.1 ? ' fire' : ''}`;
-  v.replaceChildren(el('strong', '', ece < 0.1 ? 'Calibrated enough to trust' : 'Check the cutoff'), el('p', 'note', `When Jev was sure (p ≥ 0.7 or ≤ 0.3), it matched the label ${right} of ${sure.length} times. ${pairs.length === sure.length ? 'None were in the not-sure band.' : `${pairs.length - sure.length} were in the not-sure band: route those to a person or a bigger model.`}`));
+  v.replaceChildren(el('strong', '', ece < 0.1 ? 'Calibrated enough to trust' : 'Check the cutoff'), el('p', 'note', `When Jev was sure (p ≥ 0.7 or ≤ 0.3), it matched the label ${right} of ${sure.length} times. ${pairs.length === sure.length ? 'None were in the not-sure band.' : `${pairs.length - sure.length} ${pairs.length - sure.length === 1 ? 'was' : 'were'} in the not-sure band: route ${pairs.length - sure.length === 1 ? 'it' : 'those'} to a person or a bigger model.`}`));
   reliability(rows);
 }
 function reliability(rows) {

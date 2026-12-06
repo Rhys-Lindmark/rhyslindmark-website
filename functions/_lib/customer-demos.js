@@ -156,7 +156,7 @@ function browser(b) {
 // ---- Any customer: calibration ---------------------------------------------
 export const CALIB_QUESTIONS = {
   refund: 'Is the customer asking for their money back?',
-  angry: 'Is the customer angry or upset?',
+  angry: 'Is the customer upset with the company?',
   bug: 'Is the customer reporting that something in the product is broken?',
 };
 function calib(b) {
