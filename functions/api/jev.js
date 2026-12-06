@@ -4,6 +4,7 @@ import { databaseFor } from '../_lib/jev-database.js';
 import { isJevViewer } from '../_lib/jev-view.js';
 import { lintQuestions, lintInput, lintAnswers, FLAG_AT, REWRITE_MODEL, rewriteMessages, parseRewrite, relintFeedback } from '../_lib/jev-lint.js';
 import { MAX_PROMPT_CHARS, OPENROUTER_MODEL, WORKERS_MODEL, draftModel, viaWorkers, fitQuestions, fitAnswers, fitVerdict, draftMessages, reviseMessage, parseDraft, tryInput, tryAnswers } from '../_lib/prompt2jev.js';
+import { exaInput, runExa, EXA_MAX_QUERY, EXA_MAX_QUESTIONS } from '../_lib/exa-decisions.js';
 const ENDPOINT = 'https://api.typesafe.ai/v1/systemone';
 const labels = ['supported', 'contradicted', 'insufficient'];
 const THROWS = ['rock', 'paper', 'scissors'];
@@ -329,12 +330,15 @@ export function createHandler(fetcher = (...args) => fetch(...args)) {
     let body;
     try { body = await readJSON(request); } catch (error) { return json({ error: error instanceof RangeError ? 'Input is too large.' : 'Invalid JSON.' }, error instanceof RangeError ? 413 : 400); }
     const rps = body?.demo === 'rps', route = body?.demo === 'route', lint = body?.demo === 'lint', caretta = body?.demo === 'caretta';
+    const exa = body?.demo === 'exa' ? exaInput(body) : null;
     const lintQuestion = lint ? lintInput(body.question) : null;
     const p2j = P2J.includes(body?.demo) ? body.demo : null, p2jTry = p2j === 'p2j_try' ? tryInput(body) : null;
     if (p2j === 'p2j_try') {
       if (!p2jTry) return json({ error: 'Send up to 12 questions and an input: a JSON object of up to 8,000 characters.' }, 400);
     } else if (p2j) {
       if (typeof body.prompt !== 'string' || !body.prompt.trim() || body.prompt.length > MAX_PROMPT_CHARS) return json({ error: `Paste a prompt (up to ${MAX_PROMPT_CHARS.toLocaleString('en-US')} characters).` }, 400);
+    } else if (body?.demo === 'exa') {
+      if (!exa) return json({ error: `Send a search (3 to ${EXA_MAX_QUERY} characters) and 1 to ${EXA_MAX_QUESTIONS} questions, each a Noul or a Choice with at least two options.` }, 400);
     } else if (caretta) {
       if (!validCaretta(body)) return json({ error: `Send what the buyer is saying now (up to ${CARETTA_MAX_NOW} characters) and up to ${CARETTA_MAX_EARLIER} earlier lines.` }, 400);
     } else if (lint) {
@@ -387,6 +391,15 @@ export function createHandler(fetcher = (...args) => fetch(...args)) {
         const messages = { 402: 'Jev is paused: its usage allowance has been reached.', 429: 'Jev is busy. Wait a moment and try again.' };
         return out({ error: messages[error?.status] || (error?.message === 'draft_deadline' ? 'The drafting model took too long. Please try again.' : 'Jev could not be reached or timed out. Please try again.') }, error?.status === 429 ? 429 : 502);
       }
+    }
+    if (exa) {
+      // Exa + Jev: search first, then one Jev call over the top results (_lib/exa-decisions.js).
+      const [b, status = 200] = await runExa(exa, { env, fetcher, model: MODEL, readJSON, callJev: async request => {
+        const r = await fetcher(ENDPOINT, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify(request), signal: AbortSignal.timeout(20000), redirect: 'manual' });
+        if (!r.ok) { await r.body?.cancel().catch(() => {}); throw Object.assign(new Error(`jev_${r.status}`), { status: r.status }); }
+        return readJSON(r);
+      } });
+      return out(b, status);
     }
     const started = Date.now();
     try {

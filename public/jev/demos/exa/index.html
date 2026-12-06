@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="A proxy in front of Exa search: Jev reads the top results and answers typed questions in one call, and code turns each answer into a verdict."><title>Exa + Jev: decisions on every search</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/exa/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/caretta/caretta.css?v=caretta-5"><link rel="stylesheet" href="/jev/demos/exa/exa.css?v=exa-1"><meta name="robots" content="noindex"></head>
+<body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><h1>Decisions on every Exa search</h1></header>
+<main>
+<p class="ex-lede">Exa now returns Jev’s answers with its search results (<a href="https://exa.ai/blog/exa-decisions">Exa Decisions</a>). This page builds the same thing as a small proxy: Exa runs the search, Jev reads the top results and answers your questions in <strong>one call</strong>, and plain code turns each answer into a verdict. If Jev fails, the results still come back, and the decisions say “error”, never “no”.</p>
+
+<section class="demo" aria-labelledby="ex-title">
+<div class="demo-heading"><h2 id="ex-title">Search, then ask</h2><p>Pick an example or write your own. Questions are Nouls (yes/no) or Choices, written as JSON.</p></div>
+<div class="chips" id="ex-presets" role="group" aria-label="Examples"></div>
+<form id="ex-form" class="ex-form">
+<label for="ex-query"><span>Search</span></label>
+<input id="ex-query" maxlength="300" autocomplete="off" spellcheck="false">
+<details class="ex-qs" open><summary>Questions <span id="ex-qcount"></span></summary>
+<textarea id="ex-questions" rows="8" spellcheck="false"></textarea>
+</details>
+<div class="ex-actions"><button class="run" id="ex-run" type="submit">Search with Exa + Jev</button><span class="note" id="ex-status"></span></div>
+</form>
+<p id="ex-error" class="error" role="alert" hidden></p>
+
+<div class="fl">
+<h4>The system, live <span class="note">each search is a real call: Browser → Proxy → Exa, then one Jev call over the top results, then code decides</span></h4>
+<svg id="fl-svg" class="fl-svg" role="img" aria-label="Live diagram: the browser sends the query and questions to the proxy, which searches Exa, sends the top results to Jev in one call, and turns Jev's answers into verdicts in code"></svg>
+<div class="ex-log-head" aria-hidden="true"><span>#</span><span>search</span><span>read</span><span>Exa</span><span>Jev</span><span>verdicts</span></div>
+<ol id="fl-log" class="fl-log ex-log" aria-live="off"></ol>
+</div>
+
+<div class="ex-grid">
+<div>
+<h4>Decisions <span class="note" id="ex-dnote"></span></h4>
+<ol id="ex-decisions" class="ex-decisions"><li class="ex-empty">Run a search. Each question gets Jev’s answer and the verdict code reads from it.</li></ol>
+</div>
+<div>
+<h4>Results <span class="note" id="ex-rnote"></span></h4>
+<ol id="ex-results" class="ex-results"><li class="ex-empty">Exa’s results appear here. The ones Jev read are numbered.</li></ol>
+</div>
+</div>
+
+</section>
+
+<section class="demo" aria-labelledby="wb-title">
+<div class="demo-heading"><h2 id="wb-title">One call, drawn on a whiteboard</h2><p>The latest Jev call, as four boxes. Jev reads the state and answers the questions. Code turns each answer into a verdict.</p></div>
+<div class="wb" id="wb">
+<div class="wb-box"><span class="wb-k">1 · State <em>what Jev reads</em></span><pre id="wb-state" class="wb-v">—</pre></div>
+<div class="wb-arrow" aria-hidden="true">→</div>
+<div class="wb-box"><span class="wb-k">2 · Questions <em>all in one call</em></span><p id="wb-question" class="wb-v wb-pre">—</p></div>
+<div class="wb-arrow" aria-hidden="true">→</div>
+<div class="wb-box wb-jev"><span class="wb-k">3 · Answers <em>from Jev</em></span><pre id="wb-answers" class="wb-v">—</pre><p id="wb-ms" class="note"></p></div>
+<div class="wb-arrow" aria-hidden="true">→</div>
+<div class="wb-box wb-code"><span class="wb-k">4 · Decisions <em>in code</em></span><p id="wb-decision" class="wb-v wb-pre">—</p></div>
+</div>
+<pre class="code ex-code" id="ex-rule">// The decision, in code (customer-tasks problem 6). Jev only judges.
+noul:   p >= 0.7 ? "yes" : p <= 0.3 ? "no" : "unsure"
+choice: top option if its p >= 0.7, else "unsure"
+no result had text      → { error: "no_text" }     // no Jev call
+Jev failed or timed out → { error: "jev_429" }     // never read as "no"
+malformed answer        → { error: "bad_answer" }</pre>
+
+<details class="api"><summary>API calls <span>Exa’s request, Jev’s request and response, and what the proxy returns</span></summary>
+<div class="api-grid">
+<div><h4><span class="verb">POST</span> <code>https://api.exa.ai/search</code></h4><pre id="ex-exa-req" class="code">Run a search to see it.</pre></div>
+<div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="ex-jev-req" class="code">—</pre></div>
+<div><h4><span class="verb">Response</span> from Jev</h4><pre id="ex-jev-res" class="code">—</pre></div>
+<div><h4><span class="verb">Response</span> from the proxy</h4><pre id="ex-out" class="code">—</pre></div>
+</div></details>
+</section>
+
+<section class="demo" aria-labelledby="how-title">
+<div class="demo-heading"><h2 id="how-title">How it works</h2></div>
+<ul class="ex-how">
+<li><strong>One Jev call per search, not one per result.</strong> All the questions ride in one request, and the top five results with text go in as the state. The state is read once, and questions run in parallel, so adding a question costs almost nothing.</li>
+<li><strong>Skip what Jev can’t read.</strong> A result with no highlights is still returned, but Jev doesn’t see it, and it isn’t listed as a source.</li>
+<li><strong>Judgments from Jev, decisions in code.</strong> Jev returns probabilities. The proxy adds a <code>verdict</code> with fixed thresholds (0.7 and 0.3), so callers can branch on <code>yes</code>, <code>no</code> or <code>unsure</code> without guessing what 0.62 means.</li>
+<li><strong>A failure is an error, not a no.</strong> If Exa fails, the request fails. If Jev fails, the results still come back and the decisions say why.</li>
+<li><strong>Keys stay on the server.</strong> The browser never sees the Exa or TypeSafe key; the proxy adds both.</li>
+</ul>
+</section>
+</main>
+<footer><a href="/jev">Back to Jev</a></footer>
+</div>
+<script type="module" src="/jev/demos/exa/exa.js?v=exa-1"></script>
+</body></html>

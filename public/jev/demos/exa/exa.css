@@ -1,0 +1,51 @@
+.ex-lede { font-size: 17px; line-height: 1.55; color: var(--jev-graphite); max-width: 700px; }
+.ex-form { display: grid; gap: 8px; margin-top: 12px; }
+.ex-form label span { font-size: 13px; color: var(--steel); }
+.ex-qs summary { font-size: 13px; color: var(--steel); }
+.ex-qs textarea { font-family: var(--jev-font-mono); font-size: 12.5px; line-height: 1.45; margin-top: 6px; }
+.ex-actions { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.ex-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 18px 0 14px; }
+.ex-step { flex: 1 1 110px; display: grid; gap: 2px; padding: 8px 10px; border: var(--jev-rule-quiet); background: var(--jev-mist); transition: background .2s, border-color .2s; }
+.ex-step .ex-k { font-size: 12px; font-weight: 600; color: var(--ink); }
+.ex-step .ex-v { font-family: var(--jev-font-mono); font-size: 11px; color: var(--steel); }
+.ex-step.ex-jev { border-color: var(--jev-signal); }
+.ex-step.on { background: var(--jev-signal-soft); border-color: var(--jev-signal); }
+.ex-step.fail { background: #fbeaea; border-color: #c92a2a; }
+.ex-arrow { align-self: center; color: var(--steel); }
+.ex-grid { display: grid; gap: 18px; }
+@media (min-width: 760px) { .ex-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.ex-grid h4 { margin: 0 0 8px; }
+.ex-decisions, .ex-results { list-style: none; margin: 0; padding: 10px 12px; min-height: 160px; border: var(--jev-rule-quiet); background: var(--jev-mist); }
+.ex-empty { color: var(--steel); font-size: 14px; }
+.ex-d { display: grid; gap: 6px; padding: 10px 0; border-bottom: var(--jev-rule-quiet); }
+.ex-d:last-child { border-bottom: 0; }
+.ex-d-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.ex-d-id { font-family: var(--jev-font-mono); font-size: 12px; color: var(--steel); }
+.ex-d-q { font-size: 14px; color: var(--ink); }
+.ex-verdict { font-family: var(--jev-font-mono); font-size: 12px; font-weight: 600; padding: 2px 8px; border: 1px solid currentColor; white-space: nowrap; }
+.ex-verdict.yes, .ex-verdict.pick { color: var(--jev-signal); }
+.ex-verdict.no { color: var(--jev-ash); }
+.ex-verdict.unsure { color: #8f8f8f; }
+.ex-verdict.err { color: #c92a2a; }
+.ex-bars { display: grid; gap: 3px; }
+.ex-bar { display: grid; grid-template-columns: 90px 1fr 42px; gap: 8px; align-items: center; font-size: 12px; }
+.ex-bar span:first-child { font-family: var(--jev-font-mono); color: var(--steel); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-bar i { display: block; height: 8px; background: var(--jev-silver); position: relative; }
+.ex-bar i b { position: absolute; inset: 0 auto 0 0; background: var(--jev-ash); }
+.ex-bar.top i b { background: var(--jev-signal); }
+.ex-bar em { font-style: normal; font-family: var(--jev-font-mono); color: var(--ink); text-align: right; }
+.ex-r { display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 8px 0; border-bottom: var(--jev-rule-quiet); }
+.ex-r:last-child { border-bottom: 0; }
+.ex-n { font-family: var(--jev-font-mono); font-size: 11px; height: 20px; width: 20px; display: grid; place-items: center; border: 1px solid var(--jev-signal); color: var(--jev-signal); }
+.ex-n.skip { border-color: var(--jev-silver); color: var(--steel); }
+.ex-r a { font-size: 14px; font-weight: 535; }
+.ex-r .ex-meta { font-family: var(--jev-font-mono); font-size: 11px; color: var(--steel); }
+.ex-r p { margin: 3px 0 0; font-size: 13px; color: var(--jev-graphite); line-height: 1.45; }
+.ex-code { margin-top: 16px; }
+.ex-how { padding-left: 18px; line-height: 1.55; }
+.ex-how li { margin-bottom: 8px; }
+.ex-log-head, .fl-log.ex-log li { display: grid; grid-template-columns: 34px minmax(0, 1fr) 42px 66px 66px minmax(0, 1.3fr); gap: 10px; }
+.ex-log-head { margin-top: 8px; padding: 0 6px; font: 11px var(--jev-font-mono); color: var(--steel); }
+.fl-log.ex-log .fl-d { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) { .ex-log-head, .fl-log.ex-log li { grid-template-columns: 30px minmax(0, 1fr) 40px; } .ex-log-head span:nth-child(n+4), .fl-log.ex-log li span:nth-child(n+4) { display: none; } }
+.wb-box .wb-v { overflow-wrap: anywhere; }
