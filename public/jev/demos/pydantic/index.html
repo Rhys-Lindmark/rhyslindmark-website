@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Two Jev calls inside an agent: which toolsets a turn needs, and, in the browser, whether to click, scroll or ask the planner. Code makes each decision from Jev's answers."><title>Pydantic AI demo: agent and browser</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/pydantic/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><link rel="stylesheet" href="/jev/demos/pydantic/pydantic.css?v=pyd-1"><meta name="robots" content="noindex"></head>
+<body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><a href="/jev/demos/">Demos</a><h1>Agent and browser</h1></header>
+<main>
+<p class="k-lede">Pydantic AI is an agent framework. Its new fast browser splits the work: “Jev drives the browser and Haiku navigates.” Haiku plans the steps; Jev makes each small call along the way. Here are two of those calls. Before a turn, which toolsets does it need? (Loading every tool into every turn is slow and confuses the agent.) Inside the browser, for one step of the plan: click, scroll, or hand it back to the planner?</p>
+<p class="k-source">Customer: <a href="https://x.com/samuelcolvin/status/2128131567008846270">Samuel Colvin on X</a> · Practice problems 9 and 10. The shop is a mock page; Jev’s answers are live.</p>
+
+<section class="demo" aria-labelledby="tools-title">
+<div class="demo-heading"><h2 id="tools-title">1 · Pick toolsets for a turn</h2><p>One request, one Noul per toolset. Caretta does the same in its chat: a reasoning model took 3.4–5.4 s for this step; Jev takes about 0.3 s.</p></div>
+<div class="k-controls" id="msgs"></div>
+<input class="k-text" id="msg" type="text" maxlength="500" aria-label="The user's message to the agent">
+<div class="k-controls k-mt">
+<button class="run" id="pick" type="button">Pick toolsets</button>
+<span class="note">Load at most</span><span class="seg" id="max" role="radiogroup" aria-label="Most toolsets to load"><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="true">3</button><button type="button" data-n="4" aria-pressed="false">4</button></span>
+</div>
+<p id="error1" class="error" role="alert" hidden></p>
+<div class="k-grid">
+<div><h4>Jev’s answer per toolset</h4><ol id="toolsets" class="k-panel paper k-list"><li class="k-empty">Pick toolsets to see Jev’s answers.</li></ol></div>
+<div><h4>Code loads</h4><div id="loaded" class="k-verdict"><span class="note">Nothing yet.</span></div>
+<h4>How long the choice took</h4><svg id="speed" class="sk-svg" role="img" aria-label="Jev's time for this step next to a reasoning model's"></svg></div>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="br-title">
+<div class="demo-heading"><h2 id="br-title">2 · Click, scroll, or ask the planner</h2><p>Haiku’s plan has a step. Jev sees only what’s on screen. Code clicks only when Jev is sure the target is visible and one element clearly wins.</p></div>
+<div class="k-controls" id="steps"></div>
+<div class="k-controls">
+<button class="run" id="go" type="button">Run the step</button>
+<span class="note">Click needs a lead of</span><span class="seg" id="margin" role="radiogroup" aria-label="Margin over the runner-up"><button type="button" data-n="0.1" aria-pressed="false">0.1</button><button type="button" data-n="0.2" aria-pressed="true">0.2</button><button type="button" data-n="0.4" aria-pressed="false">0.4</button></span>
+<button class="text-button" id="top" type="button">Back to top</button>
+</div>
+<p id="error2" class="error" role="alert" hidden></p>
+<div class="k-grid">
+<div><h4>The page <span class="note" id="scroll-note"></span></h4><div class="py-window"><div class="py-bar"><i></i><i></i><i></i><span>shop.example/home</span></div><ol id="page" class="py-page"></ol></div></div>
+<div><h4>Each turn of the loop</h4><ol id="trace" class="k-panel paper k-list"><li class="k-empty">Pick a step and run it.</li></ol></div>
+</div>
+
+<div class="fl k-mt">
+<h4>The system, live <span class="note">both parts, each dot a real call</span></h4>
+<svg id="fl-svg" class="fl-svg" role="img" aria-label="Live diagram of the agent's Jev calls and code decisions"></svg>
+<ol id="fl-log" class="fl-log"></ol>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="sk-title">
+<div class="demo-heading"><h2 id="sk-title">The system, in Excalidraw</h2><p>Drawn from <code>system.excalidraw</code>. Open it at excalidraw.com to move boxes around.</p></div>
+<div class="sk" id="sketch"></div>
+<p class="sk-links"><a href="/jev/demos/pydantic/system.excalidraw" download>Download system.excalidraw</a><a href="https://excalidraw.com/">Open excalidraw.com</a><span class="note">then File → Open</span></p>
+</section>
+
+<section class="demo" aria-labelledby="code-title">
+<div class="demo-heading"><h2 id="code-title">The code around the calls</h2></div>
+<pre class="code k-code">// Problem 9: yes first, then not sure (an extra toolset is cheap; a missing one ruins the turn).
+load = [...yes.sort(byP), ...unsure.sort(byP)].slice(0, maxSets);
+if (!load.length) load = ['general'];
+
+// Problem 10: one step of the plan.
+[best, second] = elements sorted by p;
+if (target_on_page >= 0.7 &amp;&amp; best.p >= 0.7 &amp;&amp; best.p - (second?.p ?? 0) >= margin) click(best);
+else if (target_on_page &lt;= 0.3 &amp;&amp; !atBottom) scroll();
+else askPlanner();   // Haiku re-plans</pre>
+<details class="api"><summary>API call <span>the latest request and response</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="req" class="code">Run a step to see the request.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answer appears here.</pre></div></div></details>
+</section>
+
+<section class="demo" aria-labelledby="how-title">
+<div class="demo-heading"><h2 id="how-title">What to notice</h2></div>
+<ul class="k-how">
+<li><strong>Not sure loads the tool anyway.</strong> The cost of the two mistakes isn’t equal. An extra toolset costs a few tokens; a missing one means the agent can’t do the job. Code encodes that asymmetry, not the prompt.</li>
+<li><strong>The planner stays in charge.</strong> When Jev isn’t sure (a “log out” step on a page with no account menu), the step goes back to Haiku instead of clicking the closest-looking thing.</li>
+<li><strong>Scroll is cheap; a wrong click isn’t.</strong> So scrolling only needs Jev to say the target isn’t visible, but clicking needs a sure answer and a clear winner. Raise the lead to 0.4 and close calls go back to the planner instead of becoming clicks.</li>
+<li><strong>Each call is small and fast.</strong> A dozen elements and one step. That’s what lets the browser feel quick while a bigger model only plans.</li>
+</ul>
+</section>
+</main>
+<footer><a href="/jev/demos/">All demos</a> · <a href="/jev">Back to Jev</a></footer>
+</div>
+<script type="module" src="/jev/demos/pydantic/pydantic.js?v=pyd-1"></script>
+</body></html>

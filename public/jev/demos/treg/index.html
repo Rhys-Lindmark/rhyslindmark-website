@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Treg's People API, in two Jev calls: which paid data sources are worth calling, and which returned records are the same person. Code handles the budget and the exact matches."><title>Treg demo: find the person</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/treg/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><meta name="robots" content="noindex"></head>
+<body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><a href="/jev/demos/">Demos</a><h1>Find the person</h1></header>
+<main>
+<p class="k-lede">Treg is “OpenRouter for tools”: thousands of paid data tools, one API, pay per call. Its People API, powered by Jev, finds anyone from any identity for $0.07 a profile. Two judgments make that work. Before spending money, which sources are likely to have the answer? After the records come back, which ones are the same person? Jev makes both judgments; code keeps the budget and trusts exact email and phone matches without asking.</p>
+<p class="k-source">Customer: <a href="https://x.com/treg_ai/status/2125546075855741424">Treg on X</a> · Practice problems 7 and 8. The people, companies and data tools are made up; Jev’s answers are live.</p>
+
+<section class="demo" aria-labelledby="plan-title">
+<div class="demo-heading"><h2 id="plan-title">1 · Which sources to call</h2><p>One Jev request, one Noul per source. Code skips the “no”s and fits the rest in the budget.</p></div>
+<div class="k-controls" id="needs"></div>
+<input class="k-text" id="need" type="text" maxlength="300" aria-label="What you need to find">
+<div class="k-controls k-mt">
+<button class="run" id="plan" type="button">Plan the lookups</button>
+<label class="inline">Budget <input type="range" id="budget" min="0" max="40" value="12"> <strong id="budget-v">12¢</strong></label>
+</div>
+<p id="error1" class="error" role="alert" hidden></p>
+<div class="k-grid">
+<div><h4>Jev’s answer per source</h4><ol id="sources" class="k-panel paper k-list"><li class="k-empty">Plan the lookups to see Jev’s answers.</li></ol></div>
+<div><h4>Code’s plan <span class="note" id="plan-note"></span></h4><div id="plan-out" class="k-verdict"><span class="note">Nothing planned yet.</span></div><p class="note">Move the budget: the plan changes without asking Jev again.</p></div>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="match-title">
+<div class="demo-heading"><h2 id="match-title">2 · Is this the same person?</h2><p>The records came back from different tools. One Jev request, one Noul per record. Exact email or phone matches skip the question’s answer: code knows those for sure.</p></div>
+<div class="k-controls" id="people"></div>
+<div class="k-grid">
+<div>
+<h4>Query</h4>
+<div class="k-panel paper">
+<label><span>Name</span><input class="k-text" id="q-name" maxlength="120"></label>
+<label><span>Email</span><input class="k-text" id="q-email" maxlength="120"></label>
+<label><span>Phone</span><input class="k-text" id="q-phone" maxlength="120"></label>
+<label><span>What you know</span><input class="k-text" id="q-note" maxlength="200"></label>
+</div>
+<button class="run k-mt" id="match" type="button">Match the records</button>
+<p id="error2" class="error" role="alert" hidden></p>
+</div>
+<div><h4>Records from the data tools <span class="note">uncheck one to leave it out</span></h4><ol id="cands" class="k-panel paper k-list"></ol></div>
+</div>
+<h4 class="k-mt">Code’s answer</h4>
+<div id="match-out" class="k-verdict"><span class="note">Match the records to see the answer.</span></div>
+<ol id="idents" class="k-panel paper k-list"><li class="k-empty">Identities appear here, best first.</li></ol>
+
+<div class="fl k-mt">
+<h4>The system, live <span class="note">both steps, each dot a real call</span></h4>
+<svg id="fl-svg" class="fl-svg" role="img" aria-label="Live diagram of both Jev calls and the code decisions"></svg>
+<ol id="fl-log" class="fl-log"></ol>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="sk-title">
+<div class="demo-heading"><h2 id="sk-title">The system, in Excalidraw</h2><p>Drawn from <code>system.excalidraw</code>. Open it at excalidraw.com to move boxes around.</p></div>
+<div class="sk" id="sketch"></div>
+<p class="sk-links"><a href="/jev/demos/treg/system.excalidraw" download>Download system.excalidraw</a><a href="https://excalidraw.com/">Open excalidraw.com</a><span class="note">then File → Open</span></p>
+</section>
+
+<section class="demo" aria-labelledby="code-title">
+<div class="demo-heading"><h2 id="code-title">The code around the calls</h2></div>
+<pre class="code k-code">// Problem 8: which sources. Never call a "no"; yes first, then not sure; fit the budget.
+order = sources.filter(s => s.p > 0.3).sort(by(s => s.p >= 0.7 ? 0 : 1, s => -s.p, s => s.cents, s => s.name));
+for (s of order) if (spent + s.cents <= budget) { call(s); spent += s.cents; }   // skip, keep going
+
+// Problem 7: same person. Exact email/phone = certain; otherwise Jev's p.
+score = c => (q.email && norm(c.email) == norm(q.email)) || (q.phone && phone(c.phone) == phone(q.phone)) ? 1.0 : c.p;
+key   = c => c.email ? 'email:' + c.email : c.phone ? 'phone:' + phone(c.phone) : 'name:' + c.name;
+ranked = groupBy(candidates, key).map(best score).sort();
+if (ranked[0] &lt; 0.7) 'no_match';
+else if (ranked[1] >= 0.7 &amp;&amp; !(ranked[0].hard &amp;&amp; !ranked[1].hard)) 'ambiguous';
+else 'match';</pre>
+<details class="api"><summary>API call <span>the latest request and response</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="req" class="code">Run a step to see the request.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answer appears here.</pre></div></div></details>
+</section>
+
+<section class="demo" aria-labelledby="how-title">
+<div class="demo-heading"><h2 id="how-title">What to notice</h2></div>
+<ul class="k-how">
+<li><strong>Judge before you pay.</strong> A Jev call costs a tiny fraction of a cent. A data tool costs cents. Asking first which tools are worth calling is where the margin on a $0.07 profile comes from.</li>
+<li><strong>Code knows some things for sure.</strong> Two records with the same email are the same person. Don’t ask a model what string equality already answers; save Jev for “is D. Reyes at LumenPay the Dana Reyes I mean?”</li>
+<li><strong>“Ambiguous” beats a guess.</strong> When two different people both look right, the API says so and asks for one more detail, instead of returning the wrong person’s phone number.</li>
+<li><strong>The budget is a slider, not a prompt.</strong> Spending rules belong in code, where they’re exact and cheap to change.</li>
+</ul>
+</section>
+</main>
+<footer><a href="/jev/demos/">All demos</a> · <a href="/jev">Back to Jev</a></footer>
+</div>
+<script type="module" src="/jev/demos/treg/treg.js?v=treg-1"></script>
+</body></html>

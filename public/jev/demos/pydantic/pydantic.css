@@ -1,0 +1,15 @@
+.py-window { border: 1.5px solid var(--ink); background: var(--jev-paper); }
+.py-bar { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-bottom: var(--jev-rule-quiet); background: var(--jev-mist); font: 12px var(--jev-font-mono); color: var(--steel); }
+.py-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--jev-ash); }
+.py-bar span { margin-left: 8px; }
+.py-page { list-style: none; margin: 0; padding: 10px; display: grid; gap: 6px; min-height: 300px; }
+.py-el { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--jev-silver); font-size: 14px; transition: background .25s, border-color .25s; }
+.py-el .py-role { font: 11px var(--jev-font-mono); color: var(--steel); }
+.py-el.button { border-color: var(--jev-ash); font-weight: 535; }
+.py-el.heading { border: 0; font-size: 16px; font-weight: 600; padding-left: 0; }
+.py-el.text { border: 0; color: var(--jev-graphite); padding-left: 0; }
+.py-el.best { border-color: var(--jev-signal); background: var(--jev-signal-soft); }
+.py-el.clicked { border-color: var(--jev-signal); background: var(--jev-signal); color: var(--jev-paper); }
+.py-el.clicked .py-role { color: var(--jev-paper); }
+.py-el .k-p { margin-left: auto; }
+.py-more { font: 12px var(--jev-font-mono); color: var(--steel); text-align: center; padding-top: 4px; }

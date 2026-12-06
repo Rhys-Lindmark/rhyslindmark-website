@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="The two things every Jev customer asks DevRel: is Jev calibrated on our data, and is our request right? A live calibration table and a request review, each built on live Jev calls."><title>DevRel demo: calibration and request review</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/devrel/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><meta name="robots" content="noindex"></head>
+<body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><a href="/jev/demos/">Demos</a><h1>Calibration and request review</h1></header>
+<main>
+<p class="k-lede">Every Jev customer, whatever they build, asks DevRel the same two things. “When Jev says 0.8, is it right 80% of the time on <em>our</em> data?” And: “Here’s the request we’re about to ship. Is it right?” This page answers both with live calls: a calibration table built from Jev’s answers on a labeled sample, and a review that runs a code linter, asks Jev to lint each question, and then sends the request for real.</p>
+<p class="k-source">Practice problems 11 and 12. The support messages and labels are made up; Jev’s answers are live.</p>
+
+<section class="demo" aria-labelledby="cal-title">
+<div class="demo-heading"><h2 id="cal-title">1 · Is Jev calibrated on our data?</h2><p>A customer sends 24 of their support messages with the right answer for each. Jev answers their question once per message; code bins the answers and compares them to the labels.</p></div>
+<div class="k-controls">
+<span class="note">Their question</span><span class="seg" id="question" role="radiogroup" aria-label="Which question"><button type="button" data-q="refund" aria-pressed="true">asking for money back?</button><button type="button" data-q="angry" aria-pressed="false">angry or upset?</button><button type="button" data-q="bug" aria-pressed="false">reporting a bug?</button></span>
+</div>
+<div class="k-controls">
+<button class="run" id="run" type="button">Run Jev on all 24</button>
+<span class="note">Bins</span><span class="seg" id="bins" role="radiogroup" aria-label="Number of bins"><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="5" aria-pressed="true">5</button><button type="button" data-n="10" aria-pressed="false">10</button></span>
+<span class="note" id="progress"></span>
+</div>
+<p id="error1" class="error" role="alert" hidden></p>
+<div class="k-grid">
+<div><h4>Calibration table <span class="note" id="ece"></span></h4><div id="table" class="k-panel paper"><span class="k-empty">Run Jev to build the table.</span></div><div id="cal-verdict" class="k-verdict k-mt" hidden></div></div>
+<div><h4>Said vs. right <span class="note">on the line = calibrated</span></h4><svg id="rel" class="sk-svg" role="img" aria-label="Reliability chart: Jev's average probability per bin against how often the label was yes"></svg></div>
+</div>
+<details class="k-mt"><summary>The 24 messages <span>with the customer’s labels and Jev’s answers</span></summary><ol id="items" class="k-list"></ol></details>
+</section>
+
+<section class="demo" aria-labelledby="rev-title">
+<div class="demo-heading"><h2 id="rev-title">2 · Review a request before it ships</h2><p>Paste a Jev request. Code flags the common mistakes; Jev lints each question; then send it and see real answers.</p></div>
+<div class="k-controls">
+<button class="chip active" id="bad" type="button">The customer’s draft</button>
+<button class="chip" id="good" type="button">After review</button>
+</div>
+<textarea class="k-text code" id="payload" rows="16" spellcheck="false" aria-label="Jev request JSON"></textarea>
+<div class="k-controls k-mt">
+<button class="run" id="review" type="button">Review it</button>
+<button class="chip" id="send" type="button">Send it to Jev</button>
+</div>
+<p id="error2" class="error" role="alert" hidden></p>
+<div class="k-grid">
+<div><h4>Code’s review <span class="note">lint_request(), no model</span></h4><ol id="warnings" class="k-panel paper k-list"><li class="k-empty">Review it to see warnings.</li></ol></div>
+<div><h4>Jev’s review <span class="note">one jev-lint call per question</span></h4><ol id="jevlint" class="k-panel paper k-list"><li class="k-empty">Review it to see Jev’s lint.</li></ol></div>
+</div>
+<h4 class="k-mt">Jev’s answers to the request <span class="note" id="send-note"></span></h4>
+<ol id="answers" class="k-panel paper k-list"><li class="k-empty">Send it to see the answers.</li></ol>
+
+<div class="fl k-mt">
+<h4>The system, live <span class="note">every call on this page</span></h4>
+<svg id="fl-svg" class="fl-svg" role="img" aria-label="Live diagram of this page's Jev calls and code decisions"></svg>
+<ol id="fl-log" class="fl-log"></ol>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="sk-title">
+<div class="demo-heading"><h2 id="sk-title">The system, in Excalidraw</h2><p>Drawn from <code>system.excalidraw</code>. Open it at excalidraw.com to move boxes around.</p></div>
+<div class="sk" id="sketch"></div>
+<p class="sk-links"><a href="/jev/demos/devrel/system.excalidraw" download>Download system.excalidraw</a><a href="https://excalidraw.com/">Open excalidraw.com</a><span class="note">then File → Open</span></p>
+</section>
+
+<section class="demo" aria-labelledby="code-title">
+<div class="demo-heading"><h2 id="code-title">The code</h2></div>
+<pre class="code k-code">// Problem 11: calibration table and expected calibration error.
+for ([p, label] of preds) bins[p == 1 ? n - 1 : floor(p * n)].push([p, label]);
+rows = bins.filter(b => b.length).map(b => [lo, hi, b.length, mean(p), share(label)]);
+ece  = sum(rows.map(r => r.count / total * abs(r.mean_p - r.observed)));
+
+// Problem 12: the request linter.
+empty-state-field:&lt;key>     a top-level state value is "", [], {} or null
+decision-question:&lt;qid>     instructions start with "Should "  (decisions go in code)
+or-in-noul:&lt;qid>            a noul with the word "or"           (two judgments in one)
+positional-option:&lt;qid>.&lt;o> option named a, 1, option_1, left  (names are sent to the model)</pre>
+<details class="api"><summary>API call <span>the latest request and response</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="req" class="code">Run something to see the request.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answer appears here.</pre></div></div></details>
+</section>
+
+<section class="demo" aria-labelledby="how-title">
+<div class="demo-heading"><h2 id="how-title">What to notice</h2></div>
+<ul class="k-how">
+<li><strong>Calibration is the customer’s question, on the customer’s data.</strong> A public benchmark doesn’t tell them where to put their cutoff. Twenty-four labeled rows and a table do, and the ECE is one number they can track.</li>
+<li><strong>Small samples are honest about it.</strong> With 24 rows a bin may hold two messages. The table shows the count next to every rate, so nobody over-reads a 100%.</li>
+<li><strong>Two linters, two jobs.</strong> Code catches what’s mechanical (empty fields, “option_1”). Jev catches what needs reading (“is this a decision?”, “is this two questions?”).</li>
+<li><strong>Then send it.</strong> The review ends with real answers, so the customer sees the fixed request work before they ship it.</li>
+</ul>
+</section>
+</main>
+<footer><a href="/jev/demos/">All demos</a> · <a href="/jev">Back to Jev</a></footer>
+</div>
+<script type="module" src="/jev/demos/devrel/devrel.js?v=devrel-1"></script>
+</body></html>

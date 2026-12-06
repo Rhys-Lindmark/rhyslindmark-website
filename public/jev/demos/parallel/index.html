@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Check a claim against web sources. Jev says whether each source supports or contradicts it; code gives each site one vote and decides the verdict and citations."><title>Parallel demo: check a claim</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/parallel/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><meta name="robots" content="noindex"></head>
+<body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><a href="/jev/demos/">Demos</a><h1>Check a claim</h1></header>
+<main>
+<p class="k-lede">Parallel returns Jev decisions next to its web search results, for “classification you can verify with real-time information” and fact checking. Here, a claim and the pages a search found go to Jev in one call: does each source support the claim? does it contradict it? Code does the rest: one vote per site, then a verdict, then only the citations the verdict rests on.</p>
+<p class="k-source">Customer: <a href="https://x.com/p0/status/2128175193071960542">Parallel on X</a> · Practice problem 5. The sources are made-up pages on <code>.example</code> sites so you can edit them; Jev’s answers are live.</p>
+
+<section class="demo" aria-labelledby="live-title">
+<div class="demo-heading"><h2 id="live-title">Claim and sources</h2><p>Pick a claim, edit any source, then check it. One request to Jev.</p></div>
+<div class="k-controls" id="presets"></div>
+<label for="claim"><span>Claim</span></label>
+<input class="k-text" id="claim" type="text" maxlength="300">
+<h4 class="k-mt">Sources <span class="note">what a search returned</span></h4>
+<ol id="sources" class="k-list"></ol>
+<div class="k-controls k-mt">
+<button class="run" id="check" type="button">Check the claim</button>
+<button class="chip" id="add" type="button">Add a source</button>
+</div>
+<p id="error" class="error" role="alert" hidden></p>
+
+<div class="fl">
+<h4>The system, live <span class="note">each dot is a real call</span></h4>
+<svg id="fl-svg" class="fl-svg" role="img" aria-label="Live diagram: the page sends the claim and sources to the server, which asks Jev; code turns the answers into a verdict"></svg>
+<ol id="fl-log" class="fl-log"></ol>
+</div>
+
+<div class="k-grid">
+<div><h4>Verdict</h4><div id="verdict" class="k-verdict"><span class="note">Check the claim to see the verdict.</span></div><h4>Citations <span class="note">only what the verdict rests on</span></h4><ol id="cites" class="k-panel paper k-list"><li class="k-empty">None yet.</li></ol></div>
+<div><h4>Every source <span class="note">Jev’s two answers, and what code kept</span></h4><ol id="table" class="k-panel paper k-list"><li class="k-empty">None yet.</li></ol></div>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="sk-title">
+<div class="demo-heading"><h2 id="sk-title">The system, in Excalidraw</h2><p>Drawn from <code>system.excalidraw</code>. Open it at excalidraw.com to move boxes around.</p></div>
+<div class="sk" id="sketch"></div>
+<p class="sk-links"><a href="/jev/demos/parallel/system.excalidraw" download>Download system.excalidraw</a><a href="https://excalidraw.com/">Open excalidraw.com</a><span class="note">then File → Open</span></p>
+</section>
+
+<section class="demo" aria-labelledby="code-title">
+<div class="demo-heading"><h2 id="code-title">The code around the call</h2><p>Jev reads each source. The verdict is code.</p></div>
+<pre class="code k-code">// 1. One vote per site: keep the source whose stronger signal is highest.
+for (s of sources) {
+  site = new URL(s.url).hostname.toLowerCase().replace(/^www\./, '');
+  if (!best[site] || max(s.supports, s.contradicts) > max(best[site].supports, best[site].contradicts)) best[site] = s;
+}
+// 2. Pro and con among the kept sources.
+pro = kept.filter(s => s.supports >= 0.7);  con = kept.filter(s => s.contradicts >= 0.7);
+// 3. The verdict.
+verdict = pro.length && con.length ? 'contested' : pro.length >= 2 ? 'verified'
+        : pro.length == 1 ? 'weak' : con.length ? 'refuted' : 'unknown';
+// 4. Cite only the groups the verdict rests on.</pre>
+<details class="api"><summary>API call <span>the exact request and response</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="req" class="code">Check the claim to see the request.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answer appears here.</pre></div></div></details>
+</section>
+
+<section class="demo" aria-labelledby="how-title">
+<div class="demo-heading"><h2 id="how-title">What to notice</h2></div>
+<ul class="k-how">
+<li><strong>Two questions, not one.</strong> “Supports?” and “contradicts?” are separate Nouls. A page can do neither (a travel blog that mentions the bridge), and that is different from a page that disagrees.</li>
+<li><strong>Ten pages from one site are one vote.</strong> Search results often repeat a site. That rule is code: change a URL to the same site as another source and watch the vote count change without a new judgment.</li>
+<li><strong>“Weak” is an answer.</strong> One supporting site isn’t verified. The product can show the claim with a caution instead of a green check.</li>
+<li><strong>Jev judges the page, not the world.</strong> Each question says to judge only that source’s text, so a wrong page gets a wrong-page answer, and the citation shows the reader why.</li>
+</ul>
+</section>
+</main>
+<footer><a href="/jev/demos/">All demos</a> · <a href="/jev">Back to Jev</a></footer>
+</div>
+<script type="module" src="/jev/demos/parallel/parallel.js?v=parallel-1"></script>
+</body></html>

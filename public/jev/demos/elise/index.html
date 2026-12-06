@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="An apartment tour, one line at a time. Jev answers a few yes/no questions about each line, and code joins the answers into moments and a renter's preferences."><title>EliseAI demo: tour moments</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/elise/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><meta name="robots" content="noindex"></head>
+<body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><a href="/jev/demos/">Demos</a><h1>Tour moments</h1></header>
+<main>
+<p class="k-lede">EliseAI’s Tour Intelligence listens to in-person apartment tours (room to room, people talking over each other, construction outside) and pulls out objections, positive reactions, property problems and the renter’s preferences, each “backed by specific moments in the transcript.” Here, every line of a tour gets one Jev call. Jev answers a few yes/no questions about that line; code joins the answers into moments and stops asking about preferences it already has.</p>
+<p class="k-source">Customer: <a href="https://x.com/elise_ai/status/2127813126535958698">EliseAI on X</a> · Practice problems 3 and 4. The tours are made up; every answer is a live Jev call.</p>
+
+<section class="demo" aria-labelledby="live-title">
+<div class="demo-heading"><h2 id="live-title">Live tour</h2><p>Play a tour, or type your own line. Each line is one request to Jev.</p></div>
+<div class="k-controls">
+<button class="run" id="play" type="button">Play the tour</button>
+<select id="tour" aria-label="Which tour"><option value="maple">Maple Court, 2 bedrooms</option><option value="loft">Harbor Lofts, studio</option></select>
+<button class="chip" id="stop" type="button" disabled>Stop</button>
+<button class="text-button" id="clear" type="button">Clear</button>
+<span class="note">Moments survive</span><span class="seg" id="gap" role="radiogroup" aria-label="Misses a moment survives"><button type="button" data-n="0" aria-pressed="false">0</button><button type="button" data-n="1" aria-pressed="true">1</button><button type="button" data-n="2" aria-pressed="false">2</button></span><span class="note">missed lines</span>
+</div>
+<div class="k-controls">
+<select id="speaker" aria-label="Speaker"><option value="renter">renter</option><option value="agent">agent</option></select>
+<input class="k-text" id="line" type="text" maxlength="400" placeholder="Type a line, e.g. “the bathroom fan is really loud”" data-grow>
+<button class="chip" id="send" type="button">Send line</button>
+</div>
+<p id="error" class="error" role="alert" hidden></p>
+
+<div class="fl">
+<h4>The system, live <span class="note">each dot is a real call</span></h4>
+<svg id="fl-svg" class="fl-svg" role="img" aria-label="Live diagram: the tour app sends each line to the server, which adds the key and asks Jev; code turns the answers into moments and preferences"></svg>
+<ol id="fl-log" class="fl-log"></ol>
+</div>
+
+<div class="k-grid wide-left">
+<div><h4>Transcript <span class="note">tags are Jev’s yeses</span></h4><ol id="transcript" class="k-panel k-list k-scroll"><li class="k-empty">Press “Play the tour”.</li></ol></div>
+<div>
+<h4>Preferences <span class="note" id="pref-note"></span></h4><ol id="prefs" class="k-panel paper k-list"></ol>
+<h4 class="k-mt">Moments <span class="note">what the report shows</span></h4><ol id="moments" class="k-panel paper k-list"><li class="k-empty">None yet.</li></ol>
+</div>
+</div>
+<h4 class="k-mt">Every line, every label <span class="note">dots are Jev’s answers; bars are the moments code built</span></h4>
+<svg id="chart" class="sk-svg" role="img" aria-label="Timeline of Jev's answers per label, with moment bars"></svg>
+</section>
+
+<section class="demo" aria-labelledby="sk-title">
+<div class="demo-heading"><h2 id="sk-title">The system, in Excalidraw</h2><p>Drawn from <code>system.excalidraw</code>. Open it at excalidraw.com to move boxes around.</p></div>
+<div class="sk" id="sketch"></div>
+<p class="sk-links"><a href="/jev/demos/elise/system.excalidraw" download>Download system.excalidraw</a><a href="https://excalidraw.com/">Open excalidraw.com</a><span class="note">then File → Open</span></p>
+</section>
+
+<section class="demo" aria-labelledby="code-title">
+<div class="demo-heading"><h2 id="code-title">The code around the call</h2><p>Jev judges one line. Everything below is plain code.</p></div>
+<pre class="code k-code">// Problem 3: preferences. Ask only about items not captured yet.
+open = items.filter(k => !captured[k]);              // sent with each line
+for (k of open) if (p['pref_' + k] >= 0.7) captured[k] = line;   // captured stays captured
+if (newlyCaptured.length) extractValues(line);       // one extraction call, only then
+
+// Problem 4: moments. A run of hits that survives up to maxGap misses in a row.
+for (label of ['objection', 'positive', 'issue'])
+  for (u of lines) {
+    if (u.p[label] >= 0.7) { run ??= { start: u.t }; run.end = u.t; misses = 0; }
+    else if (run && ++misses > maxGap) { moments.push(run); run = null; misses = 0; }
+  }</pre>
+<details class="api"><summary>API call <span>the latest request and response</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="req" class="code">Play the tour to see the request.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answer appears here.</pre></div></div></details>
+</section>
+
+<section class="demo" aria-labelledby="how-title">
+<div class="demo-heading"><h2 id="how-title">What to notice</h2></div>
+<ul class="k-how">
+<li><strong>One line, one call, several questions.</strong> The three moment questions and the open preferences ride in the same request. Jev reads the line once.</li>
+<li><strong>Fewer questions as the tour goes.</strong> Once the renter says their budget, code stops asking about it. The counter above shows how many questions that saved against asking all five on every line.</li>
+<li><strong>Noise is a code problem.</strong> A shout over construction noise makes one line a miss. Whether that ends the objection or not is <code>maxGap</code>, a number in code. Change it above: the moments re-build without calling Jev again.</li>
+<li><strong>Every moment points at its lines.</strong> That’s the “backed by specific moments” part: the report links to the exact lines Jev said yes to.</li>
+</ul>
+</section>
+</main>
+<footer><a href="/jev/demos/">All demos</a> · <a href="/jev">Back to Jev</a></footer>
+</div>
+<script type="module" src="/jev/demos/elise/elise.js?v=elise-1"></script>
+</body></html>
