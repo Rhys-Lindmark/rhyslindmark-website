@@ -147,15 +147,26 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
   // The page splits Wikipedia's plain text itself, with the same code as the
   // API (split.js), and lines Jev's answers up with its sentences by hash. A
   // sentence edited since the answers were recorded simply has none.
+  //
+  // "Cited" comes from Wikipedia's own footnotes, not from Jev: a sentence is
+  // cited if a footnote sits inside it or after it in the same paragraph (a
+  // footnote at the end of a paragraph covers the sentences before it). Jev
+  // comes in when a reader follows a footnote: /api/jev/wiki fetches the cited
+  // page and asks whether it supports the sentence. (Jev's "true" judgment
+  // from memory is still recorded, but it can't check recent facts, so the
+  // page doesn't show it.)
   const SENT_UI = {
-    true: { label: 'True', flag: p => p < 70, count: n => `${n} not clearly true`, top: 'Least likely true', low: true, color: 'false' },
+    cited: { label: 'Cited', flag: v => v === 0, count: n => `${n} with no citation`, top: 'No citation', low: true, color: 'false' },
     disputed: { label: 'Disputed', flag: p => p >= 70, count: n => `${n} disputed`, top: 'Most disputed', color: 'disputed' },
     evidence: { label: 'Gives evidence', flag: p => p >= 70, count: n => `${n} with numbers or sources`, top: 'Most specific', color: 'evidence' },
     opinion: { label: 'Opinion', flag: p => p >= 70, count: n => `${n} opinions`, top: 'Most opinionated', color: 'opinion' },
   };
-  // The questions this page shows, in order. Answers are looked up by name, so
-  // recorded files with an extra question (the dropped "worth telling") still work.
-  const SENT_IDS = Object.keys(SENT_UI);
+  // Jev's questions this page shows, in order. Answers are looked up by name, so
+  // recorded files with extra questions ("true", the dropped "worth telling") still work.
+  const SENT_IDS = ['disputed', 'evidence', 'opinion'];
+  const ROW_IDS = ['cited', ...SENT_IDS];
+  // One sentence's value for a row, 0–100, or null if there is none.
+  const sentVal = (s, id) => id === 'cited' ? (s.cites ? (s.cites.length ? 100 : 0) : null) : s.p ? s.p[SENT_IDS.indexOf(id)] : null;
   let sentIndexPromise = null;
   const sentIndex = () => (sentIndexPromise ||= fetch(`${BASE}/sentences/index.json?v=wo-7`).then(r => r.ok ? r.json() : []).catch(() => []).then(l => new Set(l)));
 
@@ -181,7 +192,7 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
     const cols = SENT_IDS.map(id => data.questions.indexOf(id));
     if (cols.some(c => c < 0)) throw new Error('These answers are from an older version of Wiki Odds.');
     const sentences = split.sentences.filter(s => s.full).map(s => { const p = byHash.get(s.h); return { ...s, p: p ? cols.map(c => p[c]) : null }; });
-    return { ...data, questions: SENT_IDS, sections: split.sections, sentences, answered: sentences.filter(s => s.p).length, truncated: split.truncated };
+    return { ...data, asked: data.questions.length, questions: SENT_IDS, sections: split.sections, sentences, answered: sentences.filter(s => s.p).length, truncated: split.truncated };
   }
 
   // Character-level map of the rendered article's prose, so a sentence's text
@@ -221,15 +232,44 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
     });
   }
 
+  // Each sentence's footnotes in the rendered article (hidden sups that
+  // Parsoid marks mw-ref): those inside it, else the first group after it in
+  // the same paragraph or list item. Same rule as the server's citesFor.
+  const noteId = sup => sup.dataset.note || null;
+  function addCites(sd) {
+    view.ranges ||= sentenceRanges(sd.sentences);
+    sd.sentences.forEach((s, i) => {
+      const r = view.ranges[i];
+      if (!r) { s.cites = null; return; }
+      const block = (r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement).closest('p, li, dd, blockquote');
+      if (!block) { s.cites = null; return; }
+      const sups = [...block.querySelectorAll('sup[data-note]')].filter(x => noteId(x) && !x.closest('table, figure'));
+      let ids = sups.filter(x => r.comparePoint(x, 0) === 0).map(noteId);
+      if (!ids.length) {
+        const after = sups.filter(x => r.comparePoint(x, 0) === 1);
+        if (after.length) {
+          ids = [noteId(after[0])];
+          // The group: footnotes with nothing but space between them.
+          for (let k = 1; k < after.length; k++) {
+            const gap = document.createRange(); gap.setStartAfter(after[k - 1]); gap.setEndBefore(after[k]);
+            if (String(gap).trim()) break;
+            ids.push(noteId(after[k]));
+          }
+        }
+      }
+      s.cites = [...new Set(ids)];
+    });
+  }
+
   const canHighlight = typeof CSS !== 'undefined' && 'highlights' in CSS && typeof Highlight === 'function';
   function paintHighlights() {
     if (!canHighlight) return;
     for (const c of Object.values(SENT_UI)) CSS.highlights.delete(`jev-${c.color}`);
     const sd = view.sent;
     if (!sd?.sentences || !view.highlight) return;
-    const q = sd.questions.indexOf(view.highlight), ui = SENT_UI[view.highlight];
+    const id = view.highlight, ui = SENT_UI[id];
     view.ranges ||= sentenceRanges(sd.sentences);
-    const marked = sd.sentences.map((s, i) => s.p && ui.flag(s.p[q]) ? view.ranges[i] : null).filter(Boolean);
+    const marked = sd.sentences.map((s, i) => { const v = sentVal(s, id); return v != null && ui.flag(v) ? view.ranges[i] : null; }).filter(Boolean);
     CSS.highlights.set(`jev-${ui.color}`, new Highlight(...marked));
   }
 
@@ -252,17 +292,78 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
     const sd = view.sent, s = sd.sentences[i];
     let pop = $('sent-pop');
     if (!pop) { pop = document.createElement('div'); pop.id = 'sent-pop'; pop.className = 'sent-pop'; document.body.append(pop); }
-    if (!s.p) { pop.hidden = true; return; }
-    pop.innerHTML = `<div class="sp-head">This sentence <button class="x" aria-label="Close">×</button></div>` + sd.questions.map((id, q) => {
-      const v = s.p[q];
+    if (!s.p && !s.cites) { pop.hidden = true; return; }
+    const rows = s.p ? SENT_IDS.map(id => {
+      const v = sentVal(s, id);
       return `<div class="row ${band(v / 100)}"><div class="q">${SENT_UI[id].label}</div><div class="p">${v}%</div><div class="bar"><i style="width:${Math.max(v, 1)}%"></i></div></div>`;
-    }).join('');
+    }).join('') : '';
+    pop.innerHTML = `<div class="sp-head">This sentence <button class="x" aria-label="Close">×</button></div>${rows}<div class="sp-src">${sourcesHtml(s)}</div>`;
+    pop.dataset.i = i;
     pop.hidden = false;
-    const w = Math.min(280, window.innerWidth - 24);
+    const w = Math.min(320, window.innerWidth - 24);
     pop.style.width = `${w}px`;
     pop.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - w - 12))}px`;
     pop.style.top = `${rect.bottom + 8 + window.scrollY}px`;
     pop.querySelector('.x').onclick = () => { pop.hidden = true; };
+    wireSources(pop, s);
+  }
+
+  // ---------- follow the source ----------
+  const VERDICT = {
+    supports: ['Supports it', 'good'],
+    contradicts: ['Contradicts it', 'bad'],
+    says_nothing: ['The page doesn’t say it', 'mid'],
+  };
+  const domainOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+  function sourcesHtml(s) {
+    if (!s.cites) return '';
+    if (!s.cites.length) return `<p class="sp-none">No citation: Wikipedia gives no footnote for this sentence.</p>`;
+    const notes = s.cites.map(id => view.refs?.[id]).filter(Boolean);
+    const checked = view.sourceChecks.get(s.h);
+    const list = notes.map(r => r.url
+      ? `<a class="sp-ref" href="${esc(r.url)}" target="_blank" rel="noopener" title="${esc(r.label)}">[${r.n}] ${esc(domainOf(r.url))}</a>`
+      : `<span class="sp-ref" title="${esc(r.label)}">[${r.n}] ${esc(r.label.slice(0, 40))}${r.label.length > 40 ? '…' : ''}</span>`).join(' ');
+    let out = `<div class="sp-refs"><span class="sp-k">Cited</span> ${list}</div>`;
+    if (!checked) {
+      if (notes.some(r => r.url)) out += `<button class="sp-follow" data-follow>Follow the source</button>`;
+    } else if (checked.loading) {
+      out += `<p class="sp-wait muted">Reading the cited page…</p>`;
+    } else if (checked.error) {
+      out += `<p class="err small">${esc(checked.error)}</p><button class="sp-follow" data-follow>Try again</button>`;
+    } else {
+      out += checked.sources.map(src => {
+        const v = VERDICT[src.verdict];
+        const head = src.status === 'checked'
+          ? `<b class="vd ${v[1]}">${v[0]}</b> <span class="muted">${src.p}%</span>`
+          : `<b class="vd na">${src.status === 'no_link' ? 'No link to read' : 'Couldn’t read'}</b>${src.reason ? ` <span class="muted">${esc(src.reason)}</span>` : ''}`;
+        const where = src.url ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">[${src.n}] ${esc(src.domain || domainOf(src.url))}</a>${src.archived ? ' <span class="muted">(archived copy)</span>' : ''}` : `[${src.n}]`;
+        const quote = src.excerpt ? `<q class="sp-q">${esc(src.excerpt)}</q>` : '';
+        return `<div class="sp-v"><div>${where}</div><div>${head}</div>${quote}</div>`;
+      }).join('') + (checked.more ? `<p class="muted small">${checked.more} more footnote${checked.more > 1 ? 's' : ''} not checked.</p>` : '');
+    }
+    return out;
+  }
+  function wireSources(pop, s) {
+    const btn = pop.querySelector('[data-follow]');
+    if (btn) btn.onclick = () => followSource(s);
+  }
+  async function followSource(s) {
+    const seq = view.seq;
+    const redraw = () => {
+      const pop = $('sent-pop');
+      if (!pop || pop.hidden || view.sent?.sentences?.[Number(pop.dataset.i)] !== s) return;
+      pop.querySelector('.sp-src').innerHTML = sourcesHtml(s); wireSources(pop, s);
+    };
+    view.sourceChecks.set(s.h, { loading: true }); redraw();
+    try {
+      const data = await callApi({ title: view.title, mode: 'source', sentence: s.text });
+      if (seq !== view.seq) return;
+      view.sourceChecks.set(s.h, data);
+    } catch (e) {
+      if (seq !== view.seq) return;
+      view.sourceChecks.set(s.h, { error: e.message });
+    }
+    redraw();
   }
 
   function sentenceAt(x, y) {
@@ -285,36 +386,39 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
     const n = answered.length;
     if (!n) return '';
     const all = n < sd.sentences.length ? `${n} of ${sd.sentences.length}` : sd.truncated ? `First ${n}` : `${n}`;
-    const rows = sd.questions.map((id, q) => {
-      const ui = SENT_UI[id]; if (!ui) return '';
-      const mean = Math.round(answered.reduce((a, s) => a + s.p[q], 0) / n);
-      const flagged = answered.filter(s => ui.flag(s.p[q])).length;
+    const rows = ROW_IDS.map(id => {
+      const ui = SENT_UI[id];
+      const vals = sd.sentences.map(s => sentVal(s, id)).filter(v => v != null);
+      if (!vals.length) return '';
+      const mean = Math.round(vals.reduce((a, v) => a + v, 0) / vals.length);
+      const flagged = vals.filter(ui.flag).length;
       const open = view.sentOpen === id;
       return `<div class="srow${open ? ' open' : ''}" data-sent="${id}">
         <div class="sr-top"><span class="sr-l">${ui.label}</span><span class="sr-v">${mean}%</span></div>
         <div class="bar sbar ${ui.color}"><i style="width:${Math.max(mean, 1)}%"></i></div>
         <div class="sr-n muted">${ui.count(flagged)} <span class="chev">${open ? '▴' : '▾'}</span></div>
-      </div>${open ? sentDetailHtml(id, q) : ''}`;
+      </div>${open ? sentDetailHtml(id) : ''}`;
     }).join('');
     return `<section class="sent"><h3>Every sentence</h3>
       <p class="sent-lede muted">${all} sentences read</p>
       ${rows}</section>`;
   }
 
-  function sentDetailHtml(id, q) {
+  function sentDetailHtml(id) {
     const sd = view.sent, ui = SENT_UI[id];
-    const scored = sd.sentences.map((s, i) => [s, i]).filter(([s]) => s.p);
-    scored.sort((a, b) => ui.low ? a[0].p[q] - b[0].p[q] : b[0].p[q] - a[0].p[q]);
-    const item = ([s, i]) => `<li><button class="sent-link" data-focus="${i}"><span class="pct">${s.p[q]}%</span> ${esc(s.text.length > 220 ? s.text.slice(0, 217) + '…' : s.text)}</button></li>`;
-    // Sections with at least three answered sentences, by their average.
+    const scored = sd.sentences.map((s, i) => [s, i, sentVal(s, id)]).filter(x => x[2] != null);
+    scored.sort((a, b) => ui.low ? a[2] - b[2] : b[2] - a[2]);
+    const shown = id === 'cited' ? scored.filter(x => ui.flag(x[2])) : scored;
+    const item = ([s, i, v]) => `<li><button class="sent-link" data-focus="${i}">${id === 'cited' ? '' : `<span class="pct">${v}%</span> `}${esc(s.text.length > 220 ? s.text.slice(0, 217) + '…' : s.text)}</button></li>`;
+    // Sections with at least three sentences, by their average.
     const bySec = new Map();
-    for (const [s] of scored) { const v = bySec.get(s.section) || []; v.push(s.p[q]); bySec.set(s.section, v); }
+    for (const [s, , v] of scored) { const l = bySec.get(s.section) || []; l.push(v); bySec.set(s.section, l); }
     const secs = [...bySec].filter(([, v]) => v.length >= 3).map(([k, v]) => [sd.sections[k], Math.round(v.reduce((a, b) => a + b, 0) / v.length), v.length]);
     secs.sort((a, b) => ui.low ? a[1] - b[1] : b[1] - a[1]);
     const hl = canHighlight ? `<button class="hl-btn ${ui.color}${view.highlight === id ? ' on' : ''}" data-hl="${id}">${view.highlight === id ? 'Hide highlights' : 'Highlight them in the article'}</button>` : '';
     return `<div class="sdetail">${hl}
-      <h4>${ui.top}</h4><ol>${scored.slice(0, 5).map(item).join('')}</ol>
-      ${secs.length > 1 ? `<h4>By section</h4>${secs.slice(0, 5).map(([h, v, c]) => `<div class="secrow"><span>${esc(h)}</span><span class="muted">${c} sentences</span><b>${v}%</b></div>`).join('')}` : ''}
+      ${shown.length ? `<h4>${ui.top}</h4><ol>${shown.slice(0, 5).map(item).join('')}</ol>` : ''}
+      ${secs.length > 1 ? `<h4>By section</h4>${secs.slice(0, 5).map(([h, v, c]) => `<div class="secrow"><span>${esc(h)}</span><span class="muted">${c} sentences</span><b>${v}%${id === 'cited' ? ' cited' : ''}</b></div>`).join('')}` : ''}
     </div>`;
   }
 
@@ -324,6 +428,7 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
       const sd = await readSentences(title);
       if (seq !== view.seq) return;
       view.sent = sd;
+      addCites(sd);
     } catch (e) {
       if (seq !== view.seq) return;
       view.sent = { error: e.data?.too_short ? 'Too few sentences to read.' : e.message };
@@ -332,7 +437,7 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
   }
 
   // ---------- state ----------
-  const view = { sent: null, sentOpen: null, highlight: null, ranges: null, title: null, odds: null, customRows: null, loading: false, customLoading: false, error: null, customError: null, showAll: false, needHuman: false, seq: 0 };
+  const view = { sent: null, sentOpen: null, highlight: null, ranges: null, refs: null, sourceChecks: new Map(), title: null, odds: null, customRows: null, loading: false, customLoading: false, error: null, customError: null, showAll: false, needHuman: false, seq: 0 };
 
   // ---------- article ----------
   function sanitize(doc) {
@@ -354,10 +459,26 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
     doc.querySelectorAll('.mw-editsection, .navbox, .navbox-styles, .vertical-navbox, .navbox-vertical, .sidebar, .side-box, .portalbox, .portal-bar, .navbar, .metadata, .ambox, .ombox, .reflist, .mw-references-wrap, .sistersitebox, .noprint, .mw-empty-elt, .shortdescription, .hatnote, .toc, .mw-jump-link').forEach(el => el.remove());
   }
 
+  // The reference list, read before it is trimmed: footnote id -> its number,
+  // a label and its first link (the original, else an archived copy).
+  const ARCHIVE = /^https?:\/\/(web\.archive\.org|archive\.(today|is|ph|org)|webcitation\.org)\//i;
+  function readRefs(doc) {
+    const refs = {};
+    for (const li of doc.querySelectorAll('ol.mw-references > li[id^="cite_note-"]')) {
+      const text = li.querySelector('.mw-reference-text');
+      const links = [...li.querySelectorAll('a[rel~="mw:ExtLink"]')].map(a => a.getAttribute('href').replace(/^\/\//, 'https://')).filter(u => /^https?:\/\//.test(u));
+      refs[li.id] = { n: Number(li.dataset.mwFootnoteNumber) || null, label: normalize((text || li).textContent), url: links.find(u => !ARCHIVE.test(u)) || links[0] || null };
+    }
+    return refs;
+  }
+
   // Parsoid writes links as "./Title". Articles stay in the app; everything else goes to Wikipedia.
   function fixLinks(root) {
     for (const a of root.querySelectorAll('a[href]')) {
       const href = a.getAttribute('href');
+      // A footnote marker: keep it (hidden) with the note it points to.
+      const note = href.match(/#(cite_note-[^#]+)$/)?.[1];
+      if (note && a.closest('sup')) { a.closest('sup').dataset.note = note; a.removeAttribute('href'); continue; }
       if (href.startsWith('./')) {
         const [path, hash] = href.slice(2).split('#');
         const title = fromPath(path.split('?')[0]);
@@ -390,8 +511,8 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
     ]);
     if (!summary || !html) return null;
     const doc = new DOMParser().parseFromString(html.replace(/<base\b[^>]*>/gi, ''), 'text/html');
-    sanitize(doc); trimSections(doc); fixLinks(doc.body);
-    return { title: summary.titles?.normalized || summary.title, display: summary.titles?.display || esc(summary.title), description: summary.description || '', type: summary.type, body: doc.body };
+    sanitize(doc); const refs = readRefs(doc); trimSections(doc); fixLinks(doc.body);
+    return { title: summary.titles?.normalized || summary.title, display: summary.titles?.display || esc(summary.title), description: summary.description || '', type: summary.type, body: doc.body, refs };
   }
 
   function renderArticle(a) {
@@ -477,7 +598,7 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
     }
     const n = custom.list().length;
     const sd = view.sent?.usage ? view.sent : null;
-    const sentMeta = sd ? `<br>Every sentence: ${sd.recorded ? 'recorded answers' : sd.cached ? 'cached answers' : `${sd.calls} Jev calls in parallel`} · ${sd.sentences.length * sd.questions.length} questions · ${kTokens(sd.usage.tokens)} tokens · ${money(sd.usage.cost)}${sd.recorded || sd.cached ? '' : ` · ${(sd.ms / 1000).toFixed(1)} s`}` : '';
+    const sentMeta = sd ? `<br>Every sentence: ${sd.recorded ? 'recorded answers' : sd.cached ? 'cached answers' : `${sd.calls} Jev calls in parallel`} · ${sd.answered * sd.asked} questions · ${kTokens(sd.usage.tokens)} tokens · ${money(sd.usage.cost)}${sd.recorded || sd.cached ? '' : ` · ${(sd.ms / 1000).toFixed(1)} s`}` : '';
     const meta = o ? `${o.recorded ? 'Recorded answers' : o.cached ? 'Cached answers' : '1 Jev call'} · ${o.questions} questions · ${kTokens(o.usage.tokens)} tokens · ${money(o.usage.cost)}${o.recorded || o.cached ? '' : ` · ${(o.ms / 1000).toFixed(1)} s`}${sentMeta}` : '';
     box.innerHTML = `
       <div class="card">
@@ -559,7 +680,7 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
   // ---------- navigation ----------
   async function go(title, { replace = false, push = true } = {}) {
     const seq = ++view.seq;
-    Object.assign(view, { title, odds: null, customRows: null, error: null, customError: null, showAll: false, retry: false, sent: null, sentOpen: null, highlight: null, ranges: null });
+    Object.assign(view, { title, odds: null, customRows: null, error: null, customError: null, showAll: false, retry: false, sent: null, sentOpen: null, highlight: null, ranges: null, refs: null, sourceChecks: new Map() });
     paintHighlights();
     if ($('sent-pop')) $('sent-pop').hidden = true;
     $('article-head').innerHTML = `<p class="loading">Loading ${esc(title)}…</p>`;
@@ -578,6 +699,7 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
     if (push) history[replace ? 'replaceState' : 'pushState']({ title: a.title }, '', url);
     document.title = `${a.title} · Wiki Odds`;
     renderArticle(a);
+    view.refs = a.refs;
     askSentences(a.title, seq);
     try {
       await askOdds(a.title, seq);

@@ -7,6 +7,9 @@
 //   { title, questions: [...] } -> up to 10 of the reader's own yes/no questions
 //   { title, mode: 'sentences' } -> four yes/no questions about every full sentence,
 //                                   in parallel requests; cached per revision
+//   { title, mode: 'source', sentence } -> follows the sentence's footnotes: fetches
+//                                   up to two cited pages and asks Jev whether each
+//                                   supports, contradicts or says nothing about it
 //
 // Cached answers come back with no human check and no cost. Anything that
 // calls Jev goes through the same gate as /api/jev: a logged-in /jev viewer,
@@ -16,10 +19,13 @@ import { reserve, clientIdentity, issueHumanCookie, humanCookieExpiry } from '..
 import { loadKey } from '../../_lib/jev-key.js';
 import { databaseFor } from '../../_lib/jev-database.js';
 import { isJevViewer } from '../../_lib/jev-view.js';
+import { normalize } from '../../../public/jev/demos/wiki/split.js';
 import {
   ENDPOINT, MIN_TEXT, WIKI_RESERVATION_MICROS, MAX_CUSTOM, MAX_CUSTOM_CHARS,
   fetchArticle, packRequest, customRequest, readPackAnswers, readCustomAnswers, validCustom, validTitle, cacheKey,
   sentenceRequests, sentenceReservation, readSentenceAnswers, sentenceCacheKey,
+  SOURCE_VERSION, MAX_SOURCES, PRICE_PER_MTOK, validSentence, sourceCacheKey, fetchParsoid, articleProse, locateSentence,
+  citesFor, referenceLinks, fetchSource, sourceRequest, readSourceAnswer, closestWording,
 } from '../../_lib/wiki-odds.js';
 
 const CACHE_SECONDS = 30 * 86400;
@@ -47,8 +53,9 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
     if (!validTitle(body?.title)) return json({ error: 'Send the title of a Wikipedia article.' }, 400);
     const custom = validCustom(body.questions);
     if (!custom) return json({ error: `Send up to ${MAX_CUSTOM} questions of up to ${MAX_CUSTOM_CHARS} characters each.` }, 400);
-    if (body.mode !== undefined && body.mode !== 'sentences') return json({ error: 'Unknown mode.' }, 400);
-    const mode = body.mode === 'sentences' ? 'sentences' : custom.length ? 'custom' : 'packs';
+    if (body.mode !== undefined && body.mode !== 'sentences' && body.mode !== 'source') return json({ error: 'Unknown mode.' }, 400);
+    const mode = body.mode || (custom.length ? 'custom' : 'packs');
+    if (mode === 'source' && !validSentence(body.sentence)) return json({ error: 'Send one full sentence from the article.' }, 400);
 
     let page;
     try { page = await fetchArticle(body.title.trim(), fetcher); }
@@ -57,7 +64,8 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
     if (page.text.length < MIN_TEXT) return json({ error: 'This article is too short for Jev to judge.', too_short: true, title: page.title }, 422);
 
     const cache = getCache();
-    const key = mode === 'packs' ? new Request(cacheKey(page)) : mode === 'sentences' ? new Request(sentenceCacheKey(page)) : null;
+    const key = mode === 'packs' ? new Request(cacheKey(page)) : mode === 'sentences' ? new Request(sentenceCacheKey(page))
+      : mode === 'source' ? new Request(sourceCacheKey(page, body.sentence)) : null;
     if (key && cache) {
       const hit = await cache.match(key).catch(() => null);
       if (hit) return json({ ...(await hit.json()), cached: true });
@@ -65,6 +73,24 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
 
     const sentences = mode === 'sentences' ? sentenceRequests(page) : null;
     if (sentences && !sentences.split.sentences.some(s => s.full)) return json({ error: 'This article has no sentences Jev can read.', too_short: true, title: page.title }, 422);
+
+    // Source check, before the human gate: find the sentence and its
+    // footnotes. A sentence with no footnote, or only footnotes without a
+    // link (books, journals offline), is answered here at no cost.
+    let claim = null;
+    if (mode === 'source') {
+      let html;
+      try { html = await fetchParsoid(page.title, fetcher); }
+      catch (e) { return json({ error: 'Wikipedia could not be reached. Try again in a moment.' }, 502); }
+      const prose = articleProse(html);
+      const loc = locateSentence(prose, body.sentence);
+      if (!loc) return json({ error: 'That sentence isn’t in the current version of the article.' }, 404);
+      const refs = citesFor(prose, loc).map(id => referenceLinks(html, id));
+      claim = { title: page.title, paragraph: loc.paragraph, sentence: normalize(body.sentence), refs };
+      if (!refs.some(r => r.original || r.archive)) {
+        return json({ title: page.title, version: SOURCE_VERSION, cited: refs.length > 0, sources: refs.map(r => sourceRow(r, null, { status: 'no_link' })), usage: { tokens: 0, cost: 0 }, cached: false });
+      }
+    }
 
     const ip = request.headers.get('CF-Connecting-IP');
     if (!ip || ip.length > 45) return json({ error: 'Human verification is required.' }, 403);
@@ -90,7 +116,7 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
         humanUntil = setCookie.expires;
       }
       stage = 'reserve_allowance';
-      const micros = sentences ? sentenceReservation(sentences.requests) : WIKI_RESERVATION_MICROS;
+      const micros = sentences ? sentenceReservation(sentences.requests) : claim ? WIKI_RESERVATION_MICROS * MAX_SOURCES : WIKI_RESERVATION_MICROS;
       const limited = await reserve(env.JEV_DB, await clientIdentity(ip, env.JEV_KEY_SECRET), Date.now(), micros);
       if (limited) return json({ error: limited }, 429, setCookie ? { 'Set-Cookie': setCookie.header } : {});
     } catch (e) {
@@ -127,6 +153,36 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
       return out({ ...result, cached: false });
     }
 
+    if (claim) {
+      const started = Date.now();
+      const linked = claim.refs.filter(r => r.original || r.archive).slice(0, MAX_SOURCES);
+      // The original page first, then the archived copy if the original can't be read.
+      const read = async r => {
+        let src = r.original ? await fetchSource(r.original, fetcher) : { ok: false, reason: 'no link to the original' };
+        if (!src.ok && r.archive) { const a = await fetchSource(r.archive, fetcher); if (a.ok) src = { ...a, archived: true }; }
+        return src;
+      };
+      const srcs = await Promise.all(linked.map(read));
+      let answers;
+      try {
+        answers = await Promise.all(srcs.map(async src => {
+          if (!src.ok) return null;
+          const res = await fetcher(ENDPOINT, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify(sourceRequest(claim, src)), signal: AbortSignal.timeout(25000), redirect: 'manual' });
+          if (!res.ok) { await res.body?.cancel().catch(() => {}); throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status }); }
+          return readSourceAnswer(await res.json());
+        }));
+      } catch (e) {
+        // A failed call is an error, never a verdict.
+        return out({ error: messages[e.status] || 'Jev could not check the sources. Please try again.' }, e.status === 429 ? 429 : 502);
+      }
+      const tokens = answers.reduce((n, a) => n + (a?.tokens || 0), 0);
+      const sources = linked.map((r, i) => sourceRow(r, srcs[i], answers[i] ? { status: 'checked', ...answers[i] } : { status: 'unreadable', reason: srcs[i].reason }, claim.sentence));
+      const result = { title: page.title, version: SOURCE_VERSION, cited: true, sources, more: claim.refs.length - linked.length, usage: { tokens, cost: tokens * PRICE_PER_MTOK / 1e6 }, ms: Date.now() - started };
+      // Don't keep a reading where no source could be read: sites come back.
+      if (answers.some(Boolean)) await save(result);
+      return out({ ...result, cached: false });
+    }
+
     const upstream = mode === 'packs' ? packRequest(page) : customRequest(page, custom);
     const started = Date.now();
     let data;
@@ -152,6 +208,18 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
     }
     await save(result);
     return out({ ...result, cached: false });
+  };
+}
+
+// One footnote as the page shows it.
+function sourceRow(ref, src, answer, sentence) {
+  const url = src?.ok ? src.url : ref.original || ref.archive;
+  let domain = null;
+  try { domain = new URL(ref.original || url).hostname.replace(/^www\./, ''); } catch {}
+  const { tokens, ...rest } = answer;
+  return {
+    n: ref.n, label: ref.label, url, domain, archived: !!src?.archived, ...rest,
+    excerpt: src?.ok && sentence ? closestWording(src.text, sentence) : null,
   };
 }
 

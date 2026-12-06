@@ -16,7 +16,7 @@
 // The questions are things an article implies but rarely states as a fact you
 // could look up in an infobox. A lookup beats odds for "when was she born?".
 
-import { STOP, splitArticle } from '../../public/jev/demos/wiki/split.js';
+import { STOP, splitArticle, normalize, hash, isFull } from '../../public/jev/demos/wiki/split.js';
 
 export const MODEL = 'jev-1.14.0';
 export const ENDPOINT = 'https://api.typesafe.ai/v1/systemone';
@@ -522,3 +522,204 @@ export function readSentenceAnswers(page, split, requests, datas) {
 }
 
 export const sentenceCacheKey = page => `https://wiki-odds.cache/${SENTENCES_VERSION}/${MODEL}/${page.revid}`;
+
+// ---------- follow the source ----------
+// "Is this sentence true?" asks Jev to fact-check from memory, which it can't
+// do for a 2025 statistic. Instead, follow the sentence's footnote: the server
+// finds the citation in Wikipedia's own HTML (never a URL from the browser),
+// fetches the cited page (or its archive.org copy) and asks one Choice, as in
+// TypeSafe's citation-check cookbook: does the source support the sentence,
+// contradict it, or say nothing about it?
+export const SOURCE_VERSION = 'src-1';
+export const SOURCE_QUESTION = {
+  type: 'choice',
+  instructions: 'How does `source.text` relate to `claim.sentence`?',
+  criteria: {
+    supports: 'The source states what the sentence says, or directly implies it is true, including any numbers and dates.',
+    contradicts: 'The source states the opposite of the sentence or implies it is false, such as a different number or date.',
+    says_nothing: 'The source does not address what the sentence says, either way.',
+  },
+};
+export const MAX_SOURCES = 2;
+const SOURCE_CHARS = 60000; // about 14k tokens: inside Jev's 32k a question with room to spare
+
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+const PROSE_SKIP_TAGS = new Set(['table', 'style', 'script', 'figure', 'figcaption', 'math', 'sup', 'noscript', 'svg', 'link']);
+const PROSE_SKIP_CLASS = /\b(hatnote|navbox|reflist|mw-references-wrap|mw-references|infobox|sidebar|metadata|ambox|shortdescription|mw-editsection|gallery)\b/;
+const BLOCK = new Set(['p', 'li', 'dd', 'dt', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'div', 'section', 'caption', 'ul', 'ol', 'dl', 'br']);
+// A tag (quoted attribute values may contain ">"), a comment, text, or a stray "<".
+const TAG = /<(\/?)([a-zA-Z][\w:-]*)((?:\s+[^\s=>\/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>"']+))?)*)\s*(\/?)>|<!--[\s\S]*?-->|([^<]+)|</g;
+const attr = (attrs, name) => { const m = attrs.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>"']+))`, 'i')); return m ? (m[1] ?? m[2] ?? m[3]) : null; };
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', hellip: '…', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', minus: '−', times: '×' };
+export const decodeEntities = s => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ENTITIES[e.toLowerCase()] ?? m);
+
+// The article's prose as one string (paragraphs end in "\n"), with where each
+// footnote marker sits in it. Tables, captions and footnote text are left out,
+// as in the plain text the sentences come from.
+export function articleProse(html) {
+  let text = '';
+  const refs = [], stack = [];
+  const skipping = () => stack.some(e => e.skip);
+  const add = piece => {
+    const t = piece.replace(/\s+/g, ' ');
+    text += (text === '' || /[ \n]$/.test(text)) ? t.replace(/^ /, '') : t;
+  };
+  const brk = () => { if (text && !text.endsWith('\n')) text = text.replace(/ $/, '') + '\n'; };
+  for (const m of html.matchAll(TAG)) {
+    if (m[5] !== undefined) { if (!skipping()) add(decodeEntities(m[5])); continue; }
+    if (m[0] === '<') { if (!skipping()) add('<'); continue; }
+    if (!m[2]) continue; // comment
+    const name = m[2].toLowerCase(), closing = m[1] === '/', attrs = m[3] || '';
+    if (closing) {
+      const i = stack.map(e => e.name).lastIndexOf(name);
+      if (i >= 0) stack.length = i;
+      if (BLOCK.has(name) && !skipping()) brk();
+      continue;
+    }
+    if (name === 'a' && stack.some(e => e.ref)) {
+      const id = (attr(attrs, 'href') || '').split('#')[1];
+      if (id?.startsWith('cite_note')) refs.push({ at: text.replace(/ $/, '').length, id });
+    }
+    if (name === 'br') { if (!skipping()) brk(); continue; }
+    if (m[4] || VOID.has(name)) continue;
+    const cls = attr(attrs, 'class') || '';
+    const ref = name === 'sup' && /\bmw-ref\b/.test(cls) && !skipping();
+    stack.push({ name, ref, skip: PROSE_SKIP_TAGS.has(name) || PROSE_SKIP_CLASS.test(cls) });
+  }
+  return { text, refs };
+}
+
+// Where a sentence sits in the prose, by its text.
+export function locateSentence(prose, sentence) {
+  const needle = normalize(sentence);
+  let start = prose.text.indexOf(needle), len = needle.length;
+  if (start < 0) { start = prose.text.indexOf(needle.slice(0, 60)); len = needle.length; }
+  if (start < 0) return null;
+  const end = Math.min(start + len, prose.text.length);
+  const paraStart = prose.text.lastIndexOf('\n', start) + 1;
+  let paraEnd = prose.text.indexOf('\n', end); if (paraEnd < 0) paraEnd = prose.text.length;
+  return { start, end, paraStart, paraEnd, paragraph: prose.text.slice(paraStart, paraEnd) };
+}
+
+// The footnotes that back a sentence, by Wikipedia's convention: any inside
+// it, then the first group at or after its end in the same paragraph (a
+// footnote at the end of a paragraph covers the sentences before it).
+export function citesFor(prose, loc) {
+  const inside = prose.refs.filter(r => r.at > loc.start && r.at < loc.end);
+  const after = prose.refs.filter(r => r.at >= loc.end && r.at <= loc.paraEnd);
+  const first = after.length ? after.filter(r => r.at === after[0].at) : [];
+  return [...new Set([...inside, ...first].map(r => r.id))].slice(0, 3);
+}
+
+const ARCHIVE = /^https?:\/\/(web\.archive\.org|archive\.(today|is|ph|org)|webcitation\.org)\//i;
+// A reference's number, a short label, and its links: the original and any archived copy.
+export function referenceLinks(html, id) {
+  const esc = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = html.match(new RegExp(`<li\\b[^>]*\\bid="${esc}"[^>]*>([\\s\\S]*?)</li>`));
+  if (!m) return { id, n: null, label: '', original: null, archive: null };
+  const n = Number(html.slice(m.index, m.index + 300).match(/data-mw-footnote-number="(\d+)"/)?.[1]) || null;
+  const at = m[1].search(/class="mw-reference-text/);
+  const body = (at >= 0 ? m[1].slice(m[1].indexOf('>', at) + 1) : m[1]).replace(/<style\b[\s\S]*?<\/style>/gi, '');
+  const label = normalize(decodeEntities(body.replace(TAG, (t, c, name, a, sc, txt) => txt ?? (/^(br|li|p|div)$/i.test(name || '') ? ' ' : '')))).slice(0, 200);
+  const links = [];
+  for (const t of m[1].matchAll(/<a\b((?:\s+[^\s=>\/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>"']+))?)*)\s*>/g)) {
+    if (!/mw:ExtLink/.test(attr(t[1], 'rel') || '')) continue;
+    let href = decodeEntities(attr(t[1], 'href') || '');
+    if (href.startsWith('//')) href = `https:${href}`;
+    if (/^https?:\/\//i.test(href)) links.push(href);
+  }
+  return { id, n, label, original: links.find(u => !ARCHIVE.test(u)) || null, archive: links.find(u => ARCHIVE.test(u)) || null };
+}
+
+export async function fetchParsoid(title, fetcher = fetch) {
+  const r = await fetcher(`https://en.wikipedia.org/api/rest_v1/page/html/${encodeURIComponent(title.replace(/ /g, '_'))}?redirect=true`, { headers: { 'User-Agent': UA, 'Api-User-Agent': UA }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw Object.assign(new Error(`Wikipedia HTTP ${r.status}`), { status: r.status });
+  return r.text();
+}
+
+// A web page as plain text: the <article> or <main> if it has one.
+export function htmlToText(html) {
+  const title = normalize(decodeEntities(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '')).slice(0, 200);
+  let h = html.replace(/<(script|style|noscript|svg|nav|header|footer|aside|form|iframe|template)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
+  const pick = tag => { const all = [...h.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, 'gi'))].map(x => x[1]); return all.sort((a, b) => b.length - a.length)[0]; };
+  const toText = x => decodeEntities(x.replace(/<\/?(p|div|li|h[1-6]|br|tr|section|blockquote|dd|dt)\b[^>]*>/gi, '\n').replace(/<[^>]+>/g, ' '))
+    .split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+  let text = toText(h);
+  for (const tag of ['article', 'main']) { const part = pick(tag); if (part) { const t = toText(part); if (t.length > 800) { text = t; break; } } }
+  return { title, text };
+}
+
+const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|0\.|10\.|127\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|\[)/i;
+// Fetch a cited page as text. Only http(s) pages on public hosts, HTML or
+// plain text, at most 5 MB. Returns { ok, url, title, text } or { ok: false, reason }.
+export async function fetchSource(url, fetcher = fetch) {
+  let u;
+  try { u = new URL(url); } catch { return { ok: false, url, reason: 'not a web address' }; }
+  if (!/^https?:$/.test(u.protocol) || PRIVATE_HOST.test(u.hostname)) return { ok: false, url, reason: 'not a public web page' };
+  let r;
+  try { r = await fetcher(u.toString(), { headers: { 'User-Agent': `${UA} source check`, Accept: 'text/html,text/plain;q=0.9,*/*;q=0.1' }, redirect: 'follow', signal: AbortSignal.timeout(8000) }); }
+  catch { return { ok: false, url, reason: 'the site did not answer in time' }; }
+  if (!r.ok) { await r.body?.cancel().catch(() => {}); return { ok: false, url, reason: r.status === 403 || r.status === 401 ? 'the site blocks automated readers' : `the site answered HTTP ${r.status}` }; }
+  const type = r.headers.get('Content-Type') || '';
+  if (!/text\/html|text\/plain|application\/xhtml/i.test(type)) { await r.body?.cancel().catch(() => {}); return { ok: false, url, reason: /pdf/i.test(type) ? 'it is a PDF' : 'it is not a web page' }; }
+  if (Number(r.headers.get('Content-Length')) > 5e6) { await r.body?.cancel().catch(() => {}); return { ok: false, url, reason: 'the page is too large' }; }
+  const raw = (await r.text()).slice(0, 5e6);
+  const { title, text } = /text\/plain/i.test(type) ? { title: '', text: raw } : htmlToText(raw);
+  if (text.length < 400) return { ok: false, url, reason: 'there was almost no text (a paywall or an app page)' };
+  return { ok: true, url: r.url || url, title, text };
+}
+
+const STOPWORDS = new Set('the and that with from this have were been their they which also into than then there these those when where while about after before other some such more most many much only over under between during through would could should said says will what your about'.split(' '));
+const terms = s => {
+  const words = s.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'.-]*/gu) || [];
+  return words.map(w => w.replace(/[.,]+$/, '').replace(/(?<=\d),(?=\d)/g, '')).filter(w => /\d/.test(w) || (w.length >= 4 && !STOPWORDS.has(w)));
+};
+// Overlap with the sentence; numbers count triple.
+const overlap = (t, want) => { const have = new Set(terms(t)); let n = 0; for (const w of want) if (have.has(w)) n += /\d/.test(w) ? 3 : 1; return n; };
+
+// A long source cut down to the windows that share the most words with the
+// sentence, in their original order, so Jev reads the part that matters.
+export function sourcePassages(text, sentence, max = SOURCE_CHARS) {
+  if (text.length <= max) return text;
+  const want = [...new Set(terms(sentence))];
+  const size = 1500, wins = [];
+  for (let i = 0; i < text.length; i += size) wins.push({ i, t: text.slice(i, i + size) });
+  const keep = wins.map(w => ({ ...w, score: overlap(w.t, want) })).sort((a, b) => b.score - a.score || a.i - b.i).slice(0, Math.floor(max / size));
+  return keep.sort((a, b) => a.i - b.i).map(w => w.t).join('\n[…]\n');
+}
+
+// The source sentence that shares the most words with the claim, shown so a
+// reader can check the verdict for themselves. Short, and labelled as a word match.
+export function closestWording(text, sentence) {
+  const want = [...new Set(terms(sentence))];
+  let best = null, score = 0;
+  for (const s of text.split(/(?<=[.!?])\s+|\n/)) {
+    if (s.length < 30) continue;
+    const n = overlap(s, want);
+    if (n > score) { score = n; best = s; }
+  }
+  if (!best || score < 2) return null;
+  return best.length > 220 ? best.slice(0, 217) + '…' : best;
+}
+
+export function sourceRequest(claim, src) {
+  return {
+    model: MODEL,
+    state: {
+      claim: { article: `${claim.title} (Wikipedia)`, paragraph: claim.paragraph, sentence: claim.sentence },
+      source: { url: src.url, title: src.title, text: sourcePassages(src.text, claim.sentence) },
+    },
+    questions: { relation: SOURCE_QUESTION },
+  };
+}
+
+export function readSourceAnswer(data) {
+  const probs = data?.answers?.relation?.probabilities;
+  const keys = Object.keys(SOURCE_QUESTION.criteria);
+  if (!probs || !keys.every(k => isP(probs[k]))) throw new Error('no answer about the source');
+  const ranked = keys.map(k => [k, probs[k]]).sort((a, b) => b[1] - a[1]);
+  return { verdict: ranked[0][0], p: Math.round(ranked[0][1] * 100), probs: Object.fromEntries(keys.map(k => [k, Math.round(probs[k] * 100)])), tokens: data?.usage?.input_tokens || 0 };
+}
+
+export const validSentence = s => typeof s === 'string' && s.length >= 20 && s.length <= 1000 && isFull(normalize(s));
+export const sourceCacheKey = (page, sentence) => `https://wiki-odds.cache/${SOURCE_VERSION}/${MODEL}/${page.revid}/${hash(sentence)}`;
