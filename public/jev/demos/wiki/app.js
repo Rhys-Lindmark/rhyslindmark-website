@@ -284,7 +284,7 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
     const answered = sd.sentences.filter(s => s.p);
     const n = answered.length;
     if (!n) return '';
-    const all = n < sd.sentences.length ? `${n} of the ${sd.sentences.length}` : sd.truncated ? `the first ${n}` : `all ${n}`;
+    const all = n < sd.sentences.length ? `${n} of ${sd.sentences.length}` : sd.truncated ? `First ${n}` : `${n}`;
     const rows = sd.questions.map((id, q) => {
       const ui = SENT_UI[id]; if (!ui) return '';
       const mean = Math.round(answered.reduce((a, s) => a + s.p[q], 0) / n);
@@ -297,7 +297,7 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
       </div>${open ? sentDetailHtml(id, q) : ''}`;
     }).join('');
     return `<section class="sent"><h3>Every sentence</h3>
-      <p class="sent-lede">Jev read ${all} full sentences and answered four questions about each. Click a row for the sentences behind it.</p>
+      <p class="sent-lede muted">${all} sentences read</p>
       ${rows}</section>`;
   }
 
