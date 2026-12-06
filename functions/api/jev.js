@@ -55,6 +55,12 @@ export function carettaQuestions() {
     asking: { type: 'noul', instructions: '`buyer_speaking_now` is a live speech-to-text transcript of what a buyer on a sales call is saying right now, so it may stop mid-sentence and has no punctuation. In `buyer_speaking_now`, is the buyer asking the sales rep a question?', criteria: {
       true: 'The buyer is asking for information or an answer, even if the sentence is cut off, such as “how much does the enterprise plan” or “do you integrate with Salesforce”.',
       false: 'The buyer is telling the rep something, agreeing, or making small talk, such as “we use Salesforce today” or “yeah that makes sense”.'
+    } },
+    // Asked speculatively in the same call: code reads it only once `asking` has fired,
+    // to tell "a question is starting" from "we know what to look up".
+    clear: { type: 'noul', instructions: '`buyer_speaking_now` is a live speech-to-text transcript of what a buyer on a sales call is saying right now, so it may stop mid-sentence and has no punctuation. Do the words in `buyer_speaking_now` already say what the buyer wants to know?', criteria: {
+      true: 'The words so far name the specific thing the buyer is asking about, enough to look up an answer, such as “what does the onboarding cost” or “can it export to excel”.',
+      false: 'The words so far do not yet name what the buyer is asking about, such as “how much does” or “so what about the”.'
     } }
   };
 }
@@ -362,11 +368,11 @@ export function createHandler(fetcher = (...args) => fetch(...args)) {
       }
       const data = await readJSON(response);
       if (caretta) {
-        const p = data?.answers?.asking?.noul;
-        if (!probability(p)) return out({ error: 'Jev returned an unexpected response. Please try again.' }, 502);
+        const p = data?.answers?.asking?.noul, clear = data?.answers?.clear?.noul;
+        if (!probability(p) || !probability(clear)) return out({ error: 'Jev returned an unexpected response. Please try again.' }, 502);
         const model = typeof data.model === 'string' ? data.model : MODEL;
         // Echo the exact call (minus the key) so the page can show request → response → decision.
-        return out({ model, p, elapsed_ms: Date.now() - started, request: upstream, response: { model, answers: { asking: { type: 'noul', noul: p } } } });
+        return out({ model, p, clear, elapsed_ms: Date.now() - started, request: upstream, response: { model, answers: { asking: { type: 'noul', noul: p }, clear: { type: 'noul', noul: clear } } } });
       }
       if (lint) {
         const judgments = lintAnswers(data?.answers);
