@@ -411,7 +411,8 @@ export function extract(html, { classes = true } = {}) {
     .replace(/<\/?(p|div|section|article|main|li|ul|ol|dl|dt|dd|blockquote|pre|table|tr|h[5-6]|figcaption|details|summary)\b[^>]*>/gi, '\n')
     .replace(/<\/?t[dh]\b[^>]*>/gi, ' ')
     .replace(/<[^>]+>/g, '');
-  text = decode(text).split('\n').map(l => l.replace(/[ \t ]+/g, ' ').trim()).filter(Boolean).join('\n');
+  // Removed citation marks leave a space before the punctuation.
+  text = decode(text).split('\n').map(l => l.replace(/[ \t\u00a0]+/g, ' ').replace(/ ([.,;:!?)\]])/g, '$1').trim()).filter(Boolean).join('\n');
   // A heading that repeats the title goes, and so do license lines.
   const same = h => h.toLowerCase().replace(/\W+/g, '') === title.toLowerCase().replace(/\W+/g, '');
   text = text.split('\n').filter(l => {
