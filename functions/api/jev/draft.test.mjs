@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { createHandler } from './draft.js';
 import { issueHumanCookie } from '../../_lib/jev-access.js';
-import { normalizeSet, pick, commitment, readRead, buildRead } from '../../_lib/jev-draft.js';
+import { normalizeSet, pick, commitment, readRead, buildRead, buildJudge } from '../../_lib/jev-draft.js';
 
 function database() {
   const raw = new DatabaseSync(':memory:');
@@ -44,10 +44,10 @@ function fakeWorld({ pack = ['Bolt Phaser', 'Tribble Swarm', 'Away Team'], pool 
       else if (id === 'is_draft') answers[id] = { noul: isDraft };
       else if (id === 'has_pool') answers[id] = { noul: pool.length ? 0.9 : 0.1 };
       else if (id === 'any_selected') answers[id] = { noul: 0.2 };
-      else if (id.startsWith('pack_')) answers[id] = { noul: pack.includes(RATINGS[+id.slice(5)].name) ? 0.95 : 0.02 };
+      else if (id.startsWith('pack_')) answers[id] = { noul: pack.includes(RATINGS[+id.slice(5)]?.name) ? 0.95 : 0.02 };
       else if (id.startsWith('pool_removal_')) answers[id] = { noul: 0.1 };
-      else if (id.startsWith('pool_')) answers[id] = { noul: pool.includes(RATINGS[+id.slice(5)].name) ? 0.9 : 0.5 };
-      else if (id.startsWith('removal_')) answers[id] = { noul: RATINGS[+id.slice(8)].name === 'Bolt Phaser' ? 0.95 : 0.05 };
+      else if (id.startsWith('pool_')) answers[id] = { noul: pool.includes(RATINGS[+id.slice(5)]?.name) ? 0.9 : 0.5 };
+      else if (id.startsWith('removal_')) answers[id] = { noul: RATINGS[+id.slice(8)]?.name === 'Bolt Phaser' ? 0.95 : 0.05 };
       else if (id.startsWith('synergy_')) answers[id] = { noul: 0.5 };
     }
     return Response.json({ model: 'jev-1.14.0', answers, usage: { input_tokens: 1000 } });
@@ -78,7 +78,7 @@ test('a pick: read, then judge and boxes; the key never leaves the server; the i
   assert.equal(calls.jev.length, 3);
   assert.equal(calls.jev[0].headers['TypeSafe-Danger-Zone-Images'], 'true');
   assert.equal(calls.jev[1].headers['TypeSafe-Danger-Zone-Images'], undefined, 'judge is text only');
-  assert.equal(Object.keys(calls.jev[0].body.questions).length, 2 + 2 * RATINGS.length);
+  assert.equal(Object.keys(calls.jev[0].body.questions).length, 2 + 2 * (RATINGS.length + 5), 'every card, plus the five basics');
   assert.deepEqual(d.pack.map(c => c.name).sort(), ['Away Team', 'Bolt Phaser', 'Tribble Swarm']);
   assert.deepEqual(d.pool, [], 'has_pool is a no, so the 0.5 pool reads are ignored');
   assert.equal(d.pick.choice, 'Bolt Phaser');
@@ -165,6 +165,21 @@ test('two cards read for one card image: the stronger read stays', () => {
   const r = pick(set, pack, [], {}, boxes);
   assert.deepEqual(r.rows.map(x => x.card.name).sort(), ['Away Team', 'Tribble Swarm'], 'a neighbor that overlaps a little stays');
   assert.deepEqual(r.dropped, [{ name: 'Bolt Phaser', p: 0.74, same_image_as: 'Away Team' }]);
+});
+
+test('basic lands: read candidates, never judged or picked; a look-alike on the same image drops', () => {
+  const set = normalizeSet('T', RATINGS);
+  const forest = set.cards.find(c => c.name === 'Forest'), warp = set.cards.find(c => c.name === 'Warp Core'), away = set.cards.find(c => c.name === 'Away Team');
+  assert.ok(forest.basic && set.cards.length === RATINGS.length + 5);
+  const read = buildRead(set, 'ref', { type: 'image', format: 'jpg', data_base64: 'x' });
+  assert.ok(read.questions[`pack_${forest.i}`]);
+  const pack = [{ card: forest, p: 0.97 }, { card: warp, p: 0.8 }, { card: away, p: 0.99 }];
+  assert.ok(!Object.keys(buildJudge(pack, []).questions).some(k => k.endsWith(`_${forest.i}`)), 'no judge question for a basic');
+  const boxes = { [forest.i]: { top: 0.1, bottom: 0.4, left: 0.5, right: 0.6 }, [warp.i]: { top: 0.1, bottom: 0.4, left: 0.51, right: 0.6 }, [away.i]: { top: 0.1, bottom: 0.4, left: 0.1, right: 0.2 } };
+  const r = pick(set, pack, [], {}, boxes);
+  assert.deepEqual(r.rows.map(x => x.card.name), ['Away Team']);
+  assert.deepEqual(r.basics, ['Forest']);
+  assert.equal(r.dropped[0].name, 'Warp Core');
 });
 
 test('a missing answer is an error, not a no', () => {

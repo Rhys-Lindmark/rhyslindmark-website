@@ -61,12 +61,23 @@ export function normalizeSet(code, ratings, scryfall = {}) {
       img: c.url || '',
     };
   });
+  for (const [name, mana] of BASICS) if (!cards.some(c => c.name === name)) cards.push({
+    i: cards.length, name, colors: '', rarity: 'basic', types: `Basic Land - ${name}`, cost: '', cmc: 0,
+    text: `({T}: Add {${mana}}.)`, gih: null, gp: null, alsa: null, img: '', basic: true,
+  });
   const avg = v => v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
   const mean = k => avg(cards.map(c => c[k]).filter(x => typeof x === 'number'));
   const stats = { gih: mean('gih'), gp: mean('gp'), alsa: mean('alsa'), withGih: cards.filter(c => c.gih != null).length };
   stats.rarity = rarityPrior(cards, stats, avg);
   return { code, cards, stats };
 }
+
+// Basic lands: 17lands doesn't list them, but packs hold them. Without them
+// as candidates the read has no right answer for a basic, and says yes to a
+// look-alike: a Forest read as Bajor, a nonbasic land (0.73-0.84). So basics
+// get pack and box questions like any card, and the one-card-per-image check
+// drops the look-alike; they are never judged, scored or picked.
+export const BASICS = [['Plains', 'W'], ['Island', 'U'], ['Swamp', 'B'], ['Mountain', 'R'], ['Forest', 'G']];
 
 // What a card with no 17lands data is worth: the average win rate (GIH, else
 // GP, in points above the set's average) of the rated cards of its rarity. In
@@ -188,7 +199,10 @@ export const JUDGE = {
     'It would make the deck only on its own merits; nothing in it connects to the picked cards.'),
 };
 
-export function buildJudge(pack, pool) {
+const notBasic = list => list.filter(x => !x.card.basic);
+
+export function buildJudge(packAll, poolAll) {
+  const pack = notBasic(packAll), pool = notBasic(poolAll);
   const questions = {};
   pack.forEach(({ card: c }) => {
     questions[`removal_${c.i}`] = JUDGE.removal(c);
@@ -198,7 +212,8 @@ export function buildJudge(pack, pool) {
   return { model: MODEL, state: { picked: pool.map(({ card }) => cardLine(card)) }, questions };
 }
 
-export function readJudge(data, pack, pool) {
+export function readJudge(data, packAll, poolAll) {
+  const pack = notBasic(packAll), pool = notBasic(poolAll);
   const a = data.answers, out = { removal: {}, synergy: {}, pool_removal: {} };
   pack.forEach(({ card: c }) => {
     out.removal[c.i] = noulOf(a, `removal_${c.i}`);
@@ -298,7 +313,8 @@ export function oneCardPerImage(pack, boxes = {}) {
 export const commitment = n => Math.max(0, Math.min(1, (n - TABLE.commitFrom) / (TABLE.commitFull - TABLE.commitFrom)));
 
 export function pick(set, packRead, pool, judge = {}, boxes) {
-  const { pack, dropped } = boxes ? oneCardPerImage(packRead, boxes) : { pack: packRead, dropped: [] };
+  const { pack: seen, dropped } = boxes ? oneCardPerImage(packRead, boxes) : { pack: packRead, dropped: [] };
+  const pack = notBasic(seen), basics = seen.filter(x => x.card.basic).map(x => x.card.name);
   const n = pool.length;
   const k = commitment(n);
   const ln = lane(pool, set.stats);
@@ -319,7 +335,7 @@ export function pick(set, packRead, pool, judge = {}, boxes) {
   const pp17 = r => r.power.pp17 ?? r.power.pp;
   const byPower = [...rows].sort((a, b) => pp17(b) - pp17(a));
   return {
-    picks_made: n, commitment: k, lane: ln.colors, removal_in_pile: removalInPile, dropped,
+    picks_made: n, commitment: k, lane: ln.colors, removal_in_pile: removalInPile, dropped, basics,
     rows, pick: rows[0] || null,
     data_top: byPower[0] || null, // what 17lands alone would take (no data = 0, no rarity)
   };
