@@ -82,9 +82,13 @@ const label = c => `"${c.name}" (${c.types})`;
 
 export function buildRead(set, screenRef, asset) {
   const questions = {
-    is_draft: noul('Is `screen` a Magic: The Gathering draft, showing a pack of cards to pick one from?',
-      "A grid of face-up Magic cards waiting for one to be picked, in Arena or on a stream of Arena (a streamer's webcam may cover part of it).",
-      'A game in progress on a battlefield, a deck builder, a menu, or a screen with no pack on offer.'),
+    // Also the null case for the pack questions. Right after a pick is confirmed
+    // the pack flies off and only the picked list is left; without this, the
+    // pack questions say yes to the picked cards. (The broader "is this a draft
+    // screen?" wording said yes there too, 70-83%.)
+    is_draft: noul('Does `screen` show a pack of face-up Magic cards on offer, waiting for the drafter to pick one?',
+      'Several face-up cards laid out side by side in a grid, each one available to pick.',
+      'No pack is laid out: the screen shows only the list of cards already picked, a single card moving away, a game, a menu or a deck builder.'),
     // The null case for the pool questions: on pick 1 there is no picked pile,
     // and "is X among the picked cards?" has nothing to look at.
     has_pool: noul('Does `screen` show cards the drafter has already picked?',
@@ -106,20 +110,24 @@ function noulOf(a, id) {
 
 // A missing answer is an error, never a "no".
 // A draft pick on screen: is_draft not a "no", and at least 3 pack cards read.
-// Real Arena streams come back in the unsure band (55-70%), gameplay at 1-2%,
-// so the unsure band counts as a draft when the cards are there.
+// On LSV's stream, frames with a pack came back at 74-97% and frames after the
+// pick (pack gone, picked list left) at 10-26%; the unsure band still counts as a
+// draft when the cards are there.
 export const MIN_PACK = 3;
 export const isDraftScreen = read => read.is_draft > NO && read.pack.length >= MIN_PACK;
 
 export function readRead(data, set) {
   const a = data.answers;
   const pick = kind => set.cards.map(c => ({ card: c, p: noulOf(a, `${kind}_${c.i}`) })).filter(x => x.p > NO).sort((x, y) => y.p - x.p);
-  const has_pool = noulOf(a, 'has_pool');
-  const pack = pick('pack');
-  // No picked pile on screen (has_pool <= NO): the pool reads are ignored, not trusted.
-  const pool = has_pool > NO ? pick('pool') : [];
+  const has_pool = noulOf(a, 'has_pool'), is_draft = noulOf(a, 'is_draft');
+  // Every answer is checked (a missing one throws), then the null cases apply:
+  // no pack laid out (is_draft <= NO) or no picked pile (has_pool <= NO) means
+  // those reads are ignored, not trusted.
+  const packAll = pick('pack'), poolAll = pick('pool');
+  const pack = is_draft > NO ? packAll : [];
+  const pool = has_pool > NO ? poolAll : [];
   return {
-    is_draft: noulOf(a, 'is_draft'), has_pool,
+    is_draft, has_pool,
     pack: pack.filter(x => x.p >= YES), pool: pool.filter(x => x.p >= YES),
     unsure: [...pack, ...pool].filter(x => x.p < YES).map(x => ({ name: x.card.name, p: x.p, where: pack.includes(x) ? 'pack' : 'picked' })),
     usage: usage(data),
