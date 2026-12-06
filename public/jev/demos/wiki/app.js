@@ -327,7 +327,7 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
     if (!checked) {
       if (notes.some(r => r.url)) out += `<button class="sp-follow" data-follow>Follow the source</button>`;
     } else if (checked.loading) {
-      out += `<p class="sp-wait muted">Reading the cited page…</p>`;
+      out += `<p class="sp-wait muted">Reading the cited page… A long PDF can take half a minute.</p>`;
     } else if (checked.error) {
       out += `<p class="err small">${esc(checked.error)}</p><button class="sp-follow" data-follow>Try again</button>`;
     } else {
