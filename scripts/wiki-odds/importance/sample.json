@@ -1,0 +1,2322 @@
+[
+ {
+  "title": "Communication",
+  "tier": 4
+ },
+ {
+  "title": "Cell (biology)",
+  "tier": 4
+ },
+ {
+  "title": "Economics",
+  "tier": 4
+ },
+ {
+  "title": "Ethics",
+  "tier": 4
+ },
+ {
+  "title": "Mathematics",
+  "tier": 4
+ },
+ {
+  "title": "Modern era",
+  "tier": 4
+ },
+ {
+  "title": "Entertainment",
+  "tier": 4
+ },
+ {
+  "title": "Mind",
+  "tier": 4
+ },
+ {
+  "title": "Land",
+  "tier": 4
+ },
+ {
+  "title": "Medicine",
+  "tier": 4
+ },
+ {
+  "title": "Logic",
+  "tier": 4
+ },
+ {
+  "title": "Language",
+  "tier": 4
+ },
+ {
+  "title": "Algebra",
+  "tier": 4
+ },
+ {
+  "title": "Food",
+  "tier": 4
+ },
+ {
+  "title": "Tool",
+  "tier": 4
+ },
+ {
+  "title": "Engineering",
+  "tier": 4
+ },
+ {
+  "title": "Family",
+  "tier": 4
+ },
+ {
+  "title": "Africa",
+  "tier": 4
+ },
+ {
+  "title": "Early modern period",
+  "tier": 4
+ },
+ {
+  "title": "History",
+  "tier": 4
+ },
+ {
+  "title": "Folklore",
+  "tier": 4
+ },
+ {
+  "title": "Post-classical history",
+  "tier": 4
+ },
+ {
+  "title": "South America",
+  "tier": 4
+ },
+ {
+  "title": "Sun",
+  "tier": 4
+ },
+ {
+  "title": "Philosophy",
+  "tier": 4
+ },
+ {
+  "title": "Disease",
+  "tier": 4
+ },
+ {
+  "title": "Emotion",
+  "tier": 4
+ },
+ {
+  "title": "Education",
+  "tier": 4
+ },
+ {
+  "title": "Biology",
+  "tier": 4
+ },
+ {
+  "title": "Animal",
+  "tier": 4
+ },
+ {
+  "title": "Performing arts",
+  "tier": 4
+ },
+ {
+  "title": "Oceania",
+  "tier": 4
+ },
+ {
+  "title": "Geometry",
+  "tier": 4
+ },
+ {
+  "title": "Human",
+  "tier": 4
+ },
+ {
+  "title": "Astronomy",
+  "tier": 4
+ },
+ {
+  "title": "Moon",
+  "tier": 4
+ },
+ {
+  "title": "Psychology",
+  "tier": 4
+ },
+ {
+  "title": "Religion",
+  "tier": 4
+ },
+ {
+  "title": "Human history",
+  "tier": 4
+ },
+ {
+  "title": "State (polity)",
+  "tier": 4
+ },
+ {
+  "title": "War",
+  "tier": 4
+ },
+ {
+  "title": "Prehistory",
+  "tier": 4
+ },
+ {
+  "title": "Deity",
+  "tier": 4
+ },
+ {
+  "title": "The arts",
+  "tier": 4
+ },
+ {
+  "title": "Culture",
+  "tier": 4
+ },
+ {
+  "title": "Geography",
+  "tier": 4
+ },
+ {
+  "title": "Ethnicity",
+  "tier": 4
+ },
+ {
+  "title": "Geology",
+  "tier": 4
+ },
+ {
+  "title": "Statistics",
+  "tier": 4
+ },
+ {
+  "title": "Trade",
+  "tier": 4
+ },
+ {
+  "title": "Civilization",
+  "tier": 4
+ },
+ {
+  "title": "Life",
+  "tier": 4
+ },
+ {
+  "title": "Electricity",
+  "tier": 4
+ },
+ {
+  "title": "Agriculture",
+  "tier": 4
+ },
+ {
+  "title": "Manufacturing",
+  "tier": 4
+ },
+ {
+  "title": "Human settlement",
+  "tier": 4
+ },
+ {
+  "title": "Climate",
+  "tier": 4
+ },
+ {
+  "title": "Reproduction",
+  "tier": 4
+ },
+ {
+  "title": "Chemistry",
+  "tier": 4
+ },
+ {
+  "title": "Matter",
+  "tier": 4
+ },
+ {
+  "title": "Science",
+  "tier": 4
+ },
+ {
+  "title": "Visual arts",
+  "tier": 4
+ },
+ {
+  "title": "Evolution",
+  "tier": 4
+ },
+ {
+  "title": "Music",
+  "tier": 4
+ },
+ {
+  "title": "Society",
+  "tier": 4
+ },
+ {
+  "title": "Plant",
+  "tier": 4
+ },
+ {
+  "title": "Metal",
+  "tier": 4
+ },
+ {
+  "title": "Home",
+  "tier": 4
+ },
+ {
+  "title": "Chemical element",
+  "tier": 4
+ },
+ {
+  "title": "Clothing",
+  "tier": 4
+ },
+ {
+  "title": "Writing",
+  "tier": 4
+ },
+ {
+  "title": "Technology",
+  "tier": 4
+ },
+ {
+  "title": "Death",
+  "tier": 4
+ },
+ {
+  "title": "Europe",
+  "tier": 4
+ },
+ {
+  "title": "Earth",
+  "tier": 4
+ },
+ {
+  "title": "Universe",
+  "tier": 4
+ },
+ {
+  "title": "Atmosphere of Earth",
+  "tier": 4
+ },
+ {
+  "title": "Law",
+  "tier": 4
+ },
+ {
+  "title": "Mass media",
+  "tier": 4
+ },
+ {
+  "title": "Ancient history",
+  "tier": 4
+ },
+ {
+  "title": "Ocean",
+  "tier": 4
+ },
+ {
+  "title": "Knowledge",
+  "tier": 4
+ },
+ {
+  "title": "Water",
+  "tier": 4
+ },
+ {
+  "title": "Fire",
+  "tier": 4
+ },
+ {
+  "title": "Ecology",
+  "tier": 4
+ },
+ {
+  "title": "Architecture",
+  "tier": 4
+ },
+ {
+  "title": "Literature",
+  "tier": 4
+ },
+ {
+  "title": "Game",
+  "tier": 4
+ },
+ {
+  "title": "North America",
+  "tier": 4
+ },
+ {
+  "title": "Physics",
+  "tier": 4
+ },
+ {
+  "title": "Number",
+  "tier": 4
+ },
+ {
+  "title": "Machine",
+  "tier": 4
+ },
+ {
+  "title": "Time",
+  "tier": 4
+ },
+ {
+  "title": "Transport",
+  "tier": 4
+ },
+ {
+  "title": "Asia",
+  "tier": 4
+ },
+ {
+  "title": "Politics",
+  "tier": 4
+ },
+ {
+  "title": "Arithmetic",
+  "tier": 4
+ },
+ {
+  "title": "Government",
+  "tier": 4
+ },
+ {
+  "title": "Solar System",
+  "tier": 4
+ },
+ {
+  "title": "Energy",
+  "tier": 4
+ },
+ {
+  "title": "Bacteria",
+  "tier": 3
+ },
+ {
+  "title": "Swahili",
+  "tier": 3
+ },
+ {
+  "title": "Prayer",
+  "tier": 3
+ },
+ {
+  "title": "Middle Ages",
+  "tier": 3
+ },
+ {
+  "title": "Police",
+  "tier": 3
+ },
+ {
+  "title": "Festival",
+  "tier": 3
+ },
+ {
+  "title": "Chinese folk religion",
+  "tier": 3
+ },
+ {
+  "title": "Monarchy",
+  "tier": 3
+ },
+ {
+  "title": "Influenza",
+  "tier": 3
+ },
+ {
+  "title": "United Kingdom",
+  "tier": 3
+ },
+ {
+  "title": "Marketing",
+  "tier": 3
+ },
+ {
+  "title": "Indonesia",
+  "tier": 3
+ },
+ {
+  "title": "Climate change",
+  "tier": 3
+ },
+ {
+  "title": "Capitalism",
+  "tier": 3
+ },
+ {
+  "title": "Parenting",
+  "tier": 3
+ },
+ {
+  "title": "Ancient Egypt",
+  "tier": 3
+ },
+ {
+  "title": "British Empire",
+  "tier": 3
+ },
+ {
+  "title": "Charlemagne",
+  "tier": 3
+ },
+ {
+  "title": "Physical cosmology",
+  "tier": 3
+ },
+ {
+  "title": "Medication",
+  "tier": 3
+ },
+ {
+  "title": "Free will",
+  "tier": 3
+ },
+ {
+  "title": "Photosynthesis",
+  "tier": 3
+ },
+ {
+  "title": "Chinese language",
+  "tier": 3
+ },
+ {
+  "title": "Gas",
+  "tier": 3
+ },
+ {
+  "title": "Hammurabi",
+  "tier": 3
+ },
+ {
+  "title": "Triangle",
+  "tier": 3
+ },
+ {
+  "title": "Ashoka",
+  "tier": 3
+ },
+ {
+  "title": "Greek language",
+  "tier": 3
+ },
+ {
+  "title": "United Nations",
+  "tier": 3
+ },
+ {
+  "title": "Java",
+  "tier": 3
+ },
+ {
+  "title": "Community",
+  "tier": 3
+ },
+ {
+  "title": "Power (political science)",
+  "tier": 3
+ },
+ {
+  "title": "Real number",
+  "tier": 3
+ },
+ {
+  "title": "Ontology",
+  "tier": 3
+ },
+ {
+  "title": "Cleopatra",
+  "tier": 3
+ },
+ {
+  "title": "Film",
+  "tier": 3
+ },
+ {
+  "title": "Abraham Lincoln",
+  "tier": 3
+ },
+ {
+  "title": "Happiness",
+  "tier": 3
+ },
+ {
+  "title": "Color",
+  "tier": 3
+ },
+ {
+  "title": "Sexually transmitted infection",
+  "tier": 3
+ },
+ {
+  "title": "Space exploration",
+  "tier": 3
+ },
+ {
+  "title": "Mail",
+  "tier": 3
+ },
+ {
+  "title": "Wave",
+  "tier": 3
+ },
+ {
+  "title": "Neutron",
+  "tier": 3
+ },
+ {
+  "title": "Intelligence",
+  "tier": 3
+ },
+ {
+  "title": "Southeast Asia",
+  "tier": 3
+ },
+ {
+  "title": "Cotton",
+  "tier": 3
+ },
+ {
+  "title": "Sadness",
+  "tier": 3
+ },
+ {
+  "title": "Rocket",
+  "tier": 3
+ },
+ {
+  "title": "Number theory",
+  "tier": 3
+ },
+ {
+  "title": "Stroke",
+  "tier": 3
+ },
+ {
+  "title": "Bronze",
+  "tier": 3
+ },
+ {
+  "title": "United States",
+  "tier": 3
+ },
+ {
+  "title": "History of Europe",
+  "tier": 3
+ },
+ {
+  "title": "Property",
+  "tier": 3
+ },
+ {
+  "title": "Cyrus the Great",
+  "tier": 3
+ },
+ {
+  "title": "Soviet Union",
+  "tier": 3
+ },
+ {
+  "title": "Good and evil",
+  "tier": 3
+ },
+ {
+  "title": "Biochemistry",
+  "tier": 3
+ },
+ {
+  "title": "Hippocrates",
+  "tier": 3
+ },
+ {
+  "title": "Ali",
+  "tier": 3
+ },
+ {
+  "title": "Vehicle",
+  "tier": 3
+ },
+ {
+  "title": "Sexual intercourse",
+  "tier": 3
+ },
+ {
+  "title": "Han dynasty",
+  "tier": 3
+ },
+ {
+  "title": "Drug",
+  "tier": 3
+ },
+ {
+  "title": "Himalayas",
+  "tier": 3
+ },
+ {
+  "title": "Business",
+  "tier": 3
+ },
+ {
+  "title": "Paleontology",
+  "tier": 3
+ },
+ {
+  "title": "University",
+  "tier": 3
+ },
+ {
+  "title": "History of Africa",
+  "tier": 3
+ },
+ {
+  "title": "Peace",
+  "tier": 3
+ },
+ {
+  "title": "James Clerk Maxwell",
+  "tier": 3
+ },
+ {
+  "title": "Linguistics",
+  "tier": 3
+ },
+ {
+  "title": "Rock music",
+  "tier": 3
+ },
+ {
+  "title": "Heredity",
+  "tier": 3
+ },
+ {
+  "title": "Marriage",
+  "tier": 3
+ },
+ {
+  "title": "Variable (mathematics)",
+  "tier": 3
+ },
+ {
+  "title": "Polygon",
+  "tier": 3
+ },
+ {
+  "title": "Bangladesh",
+  "tier": 3
+ },
+ {
+  "title": "Speed of light",
+  "tier": 3
+ },
+ {
+  "title": "Library",
+  "tier": 3
+ },
+ {
+  "title": "Insect",
+  "tier": 3
+ },
+ {
+  "title": "Pig",
+  "tier": 3
+ },
+ {
+  "title": "Grassland",
+  "tier": 3
+ },
+ {
+  "title": "Set (mathematics)",
+  "tier": 3
+ },
+ {
+  "title": "Retail",
+  "tier": 3
+ },
+ {
+  "title": "Sport",
+  "tier": 3
+ },
+ {
+  "title": "Carl Friedrich Gauss",
+  "tier": 3
+ },
+ {
+  "title": "Earthquake",
+  "tier": 3
+ },
+ {
+  "title": "Vedas",
+  "tier": 3
+ },
+ {
+  "title": "Nicolaus Copernicus",
+  "tier": 3
+ },
+ {
+  "title": "Mesopotamia",
+  "tier": 3
+ },
+ {
+  "title": "John Locke",
+  "tier": 3
+ },
+ {
+  "title": "Sahara",
+  "tier": 3
+ },
+ {
+  "title": "Dream",
+  "tier": 3
+ },
+ {
+  "title": "Carbon dioxide",
+  "tier": 3
+ },
+ {
+  "title": "Nuclear power",
+  "tier": 3
+ },
+ {
+  "title": "Physical chemistry",
+  "tier": 3
+ },
+ {
+  "title": "Money",
+  "tier": 3
+ },
+ {
+  "title": "Akbar",
+  "tier": 3
+ },
+ {
+  "title": "Western philosophy",
+  "tier": 3
+ },
+ {
+  "title": "Liquid",
+  "tier": 3
+ },
+ {
+  "title": "Arthritis",
+  "tier": 3
+ },
+ {
+  "title": "Infant",
+  "tier": 3
+ },
+ {
+  "title": "Extinction",
+  "tier": 3
+ },
+ {
+  "title": "School",
+  "tier": 3
+ },
+ {
+  "title": "Antarctica",
+  "tier": 3
+ },
+ {
+  "title": "Cattle",
+  "tier": 3
+ },
+ {
+  "title": "Muhammad",
+  "tier": 3
+ },
+ {
+  "title": "Internal combustion engine",
+  "tier": 3
+ },
+ {
+  "title": "Spirituality",
+  "tier": 3
+ },
+ {
+  "title": "Murasaki Shikibu",
+  "tier": 3
+ },
+ {
+  "title": "Terrorism",
+  "tier": 3
+ },
+ {
+  "title": "Research",
+  "tier": 3
+ },
+ {
+  "title": "Romanticism",
+  "tier": 3
+ },
+ {
+  "title": "Sport of athletics",
+  "tier": 3
+ },
+ {
+  "title": "Radioactive decay",
+  "tier": 3
+ },
+ {
+  "title": "0",
+  "tier": 3
+ },
+ {
+  "title": "Oxygen",
+  "tier": 3
+ },
+ {
+  "title": "God",
+  "tier": 3
+ },
+ {
+  "title": "Error detection and correction",
+  "tier": 2
+ },
+ {
+  "title": "Lucian",
+  "tier": 2
+ },
+ {
+  "title": "Hildegard of Bingen",
+  "tier": 2
+ },
+ {
+  "title": "Muscat",
+  "tier": 2
+ },
+ {
+  "title": "Black-body radiation",
+  "tier": 2
+ },
+ {
+  "title": "Hopscotch",
+  "tier": 2
+ },
+ {
+  "title": "John A. Macdonald",
+  "tier": 2
+ },
+ {
+  "title": "Henry II of England",
+  "tier": 2
+ },
+ {
+  "title": "China National Space Administration",
+  "tier": 2
+ },
+ {
+  "title": "El Niño–Southern Oscillation",
+  "tier": 2
+ },
+ {
+  "title": "Doppler effect",
+  "tier": 2
+ },
+ {
+  "title": "W. B. Yeats",
+  "tier": 2
+ },
+ {
+  "title": "The Incoherence of the Philosophers",
+  "tier": 2
+ },
+ {
+  "title": "Piranha",
+  "tier": 2
+ },
+ {
+  "title": "Disneyland",
+  "tier": 2
+ },
+ {
+  "title": "Oxide",
+  "tier": 2
+ },
+ {
+  "title": "San José, Costa Rica",
+  "tier": 2
+ },
+ {
+  "title": "Jacob Bernoulli",
+  "tier": 2
+ },
+ {
+  "title": "Quentin Tarantino",
+  "tier": 2
+ },
+ {
+  "title": "Aardvark",
+  "tier": 2
+ },
+ {
+  "title": "Curitiba",
+  "tier": 2
+ },
+ {
+  "title": "Beauty pageant",
+  "tier": 2
+ },
+ {
+  "title": "Perspective (graphical)",
+  "tier": 2
+ },
+ {
+  "title": "Slavic paganism",
+  "tier": 2
+ },
+ {
+  "title": "Turtle",
+  "tier": 2
+ },
+ {
+  "title": "Franz Boas",
+  "tier": 2
+ },
+ {
+  "title": "Image",
+  "tier": 2
+ },
+ {
+  "title": "Prince Henry the Navigator",
+  "tier": 2
+ },
+ {
+  "title": "Solar cell",
+  "tier": 2
+ },
+ {
+  "title": "Oceanic trench",
+  "tier": 2
+ },
+ {
+  "title": "Vladimir Nabokov",
+  "tier": 2
+ },
+ {
+  "title": "Computer file",
+  "tier": 2
+ },
+ {
+  "title": "José Martí",
+  "tier": 2
+ },
+ {
+  "title": "Neurology",
+  "tier": 2
+ },
+ {
+  "title": "Writer",
+  "tier": 2
+ },
+ {
+  "title": "Amplifier",
+  "tier": 2
+ },
+ {
+  "title": "Donetsk",
+  "tier": 2
+ },
+ {
+  "title": "Mentha",
+  "tier": 2
+ },
+ {
+  "title": "Great Lakes",
+  "tier": 2
+ },
+ {
+  "title": "David Hume",
+  "tier": 2
+ },
+ {
+  "title": "Sextant",
+  "tier": 2
+ },
+ {
+  "title": "Cần Thơ",
+  "tier": 2
+ },
+ {
+  "title": "Encyclopedia",
+  "tier": 2
+ },
+ {
+  "title": "Harvest festival",
+  "tier": 2
+ },
+ {
+  "title": "Kelvin",
+  "tier": 2
+ },
+ {
+  "title": "Gabon",
+  "tier": 2
+ },
+ {
+  "title": "Atomic clock",
+  "tier": 2
+ },
+ {
+  "title": "Stephen Báthory",
+  "tier": 2
+ },
+ {
+  "title": "Teresa of Ávila",
+  "tier": 2
+ },
+ {
+  "title": "Refraction",
+  "tier": 2
+ },
+ {
+  "title": "Henry Moore",
+  "tier": 2
+ },
+ {
+  "title": "Fuel",
+  "tier": 2
+ },
+ {
+  "title": "North China Plain",
+  "tier": 2
+ },
+ {
+  "title": "Paint",
+  "tier": 2
+ },
+ {
+  "title": "Adolphe Thiers",
+  "tier": 2
+ },
+ {
+  "title": "Star formation",
+  "tier": 2
+ },
+ {
+  "title": "Hazelnut",
+  "tier": 2
+ },
+ {
+  "title": "Ornithischia",
+  "tier": 2
+ },
+ {
+  "title": "Holocene",
+  "tier": 2
+ },
+ {
+  "title": "Stegosaurus",
+  "tier": 2
+ },
+ {
+  "title": "Ouagadougou",
+  "tier": 2
+ },
+ {
+  "title": "Balkan Wars",
+  "tier": 2
+ },
+ {
+  "title": "Gymnastics",
+  "tier": 2
+ },
+ {
+  "title": "Beetle",
+  "tier": 2
+ },
+ {
+  "title": "Pablo Neruda",
+  "tier": 2
+ },
+ {
+  "title": "Hot air balloon",
+  "tier": 2
+ },
+ {
+  "title": "Abu Nuwas",
+  "tier": 2
+ },
+ {
+  "title": "Dhammapada",
+  "tier": 2
+ },
+ {
+  "title": "Anti-aircraft warfare",
+  "tier": 2
+ },
+ {
+  "title": "Comparative linguistics",
+  "tier": 2
+ },
+ {
+  "title": "Diwali",
+  "tier": 2
+ },
+ {
+  "title": "Nizhny Novgorod",
+  "tier": 2
+ },
+ {
+  "title": "Solar wind",
+  "tier": 2
+ },
+ {
+  "title": "Bovidae",
+  "tier": 2
+ },
+ {
+  "title": "Remora",
+  "tier": 2
+ },
+ {
+  "title": "Blood transfusion",
+  "tier": 2
+ },
+ {
+  "title": "Equity (law)",
+  "tier": 2
+ },
+ {
+  "title": "Crochet",
+  "tier": 2
+ },
+ {
+  "title": "Nauru",
+  "tier": 2
+ },
+ {
+  "title": "Ironing",
+  "tier": 2
+ },
+ {
+  "title": "Cassava",
+  "tier": 2
+ },
+ {
+  "title": "Textile arts",
+  "tier": 2
+ },
+ {
+  "title": "Oryza sativa",
+  "tier": 2
+ },
+ {
+  "title": "Humanism",
+  "tier": 2
+ },
+ {
+  "title": "Ubangi River",
+  "tier": 2
+ },
+ {
+  "title": "Czech language",
+  "tier": 2
+ },
+ {
+  "title": "Gnathostomata",
+  "tier": 2
+ },
+ {
+  "title": "Tel Aviv",
+  "tier": 2
+ },
+ {
+  "title": "Argument",
+  "tier": 2
+ },
+ {
+  "title": "Brazilian Highlands",
+  "tier": 2
+ },
+ {
+  "title": "Agronomy",
+  "tier": 2
+ },
+ {
+  "title": "Clothing industry",
+  "tier": 2
+ },
+ {
+  "title": "Ramesses III",
+  "tier": 2
+ },
+ {
+  "title": "Panama Canal",
+  "tier": 2
+ },
+ {
+  "title": "Diplodocus",
+  "tier": 2
+ },
+ {
+  "title": "Aircraft carrier",
+  "tier": 2
+ },
+ {
+  "title": "East–West Schism",
+  "tier": 2
+ },
+ {
+  "title": "Yangon",
+  "tier": 2
+ },
+ {
+  "title": "Bavaria",
+  "tier": 2
+ },
+ {
+  "title": "Hypatia",
+  "tier": 2
+ },
+ {
+  "title": "Lettuce",
+  "tier": 2
+ },
+ {
+  "title": "Mauritania",
+  "tier": 2
+ },
+ {
+  "title": "Land reclamation",
+  "tier": 2
+ },
+ {
+  "title": "Gustave Courbet",
+  "tier": 2
+ },
+ {
+  "title": "Luiz Inácio Lula da Silva",
+  "tier": 2
+ },
+ {
+  "title": "Pope Leo I",
+  "tier": 2
+ },
+ {
+  "title": "Herman Melville",
+  "tier": 2
+ },
+ {
+  "title": "Feeling",
+  "tier": 2
+ },
+ {
+  "title": "Late Devonian mass extinction",
+  "tier": 2
+ },
+ {
+  "title": "Bass guitar",
+  "tier": 2
+ },
+ {
+  "title": "Alkali metal",
+  "tier": 2
+ },
+ {
+  "title": "Italian front (World War I)",
+  "tier": 2
+ },
+ {
+  "title": "Cauchy's integral formula",
+  "tier": 2
+ },
+ {
+  "title": "Chihuahuan Desert",
+  "tier": 2
+ },
+ {
+  "title": "Herd",
+  "tier": 2
+ },
+ {
+  "title": "Georges Clemenceau",
+  "tier": 2
+ },
+ {
+  "title": "Virgo Cluster",
+  "tier": 2
+ },
+ {
+  "title": "England",
+  "tier": 2
+ },
+ {
+  "title": "Illustration",
+  "tier": 2
+ },
+ {
+  "title": "Bal Gangadhar Tilak",
+  "tier": 2
+ },
+ {
+  "title": "Perpetual war",
+  "tier": 1
+ },
+ {
+  "title": "Born to Run",
+  "tier": 1
+ },
+ {
+  "title": "Amphictyonic league",
+  "tier": 1
+ },
+ {
+  "title": "The Road Not Taken",
+  "tier": 1
+ },
+ {
+  "title": "View from the Window at Le Gras",
+  "tier": 1
+ },
+ {
+  "title": "Dubai Metro",
+  "tier": 1
+ },
+ {
+  "title": "Noto Peninsula",
+  "tier": 1
+ },
+ {
+  "title": "Taipa",
+  "tier": 1
+ },
+ {
+  "title": "Patriarch Tikhon of Moscow",
+  "tier": 1
+ },
+ {
+  "title": "Glutinous rice",
+  "tier": 1
+ },
+ {
+  "title": "Sherwood Washburn",
+  "tier": 1
+ },
+ {
+  "title": "Majrooh Sultanpuri",
+  "tier": 1
+ },
+ {
+  "title": "Saionji Kinmochi",
+  "tier": 1
+ },
+ {
+  "title": "Mekosuchus",
+  "tier": 1
+ },
+ {
+  "title": "Fin whale",
+  "tier": 1
+ },
+ {
+  "title": "Scylax of Caryanda",
+  "tier": 1
+ },
+ {
+  "title": "Yuan Chonghuan",
+  "tier": 1
+ },
+ {
+  "title": "UBV photometric system",
+  "tier": 1
+ },
+ {
+  "title": "Sébastien Chabal",
+  "tier": 1
+ },
+ {
+  "title": "The Carnival of the Animals",
+  "tier": 1
+ },
+ {
+  "title": "Grimm's law",
+  "tier": 1
+ },
+ {
+  "title": "Photorealism",
+  "tier": 1
+ },
+ {
+  "title": "Western Turkic Khaganate",
+  "tier": 1
+ },
+ {
+  "title": "Hermann Joseph Muller",
+  "tier": 1
+ },
+ {
+  "title": "Charonia",
+  "tier": 1
+ },
+ {
+  "title": "Human penis",
+  "tier": 1
+ },
+ {
+  "title": "Medical device",
+  "tier": 1
+ },
+ {
+  "title": "Tanni Grey-Thompson",
+  "tier": 1
+ },
+ {
+  "title": "Dentist",
+  "tier": 1
+ },
+ {
+  "title": "Masashi Kishimoto",
+  "tier": 1
+ },
+ {
+  "title": "Julia de Burgos",
+  "tier": 1
+ },
+ {
+  "title": "Carolyn Jones",
+  "tier": 1
+ },
+ {
+  "title": "Sigismund I the Old",
+  "tier": 1
+ },
+ {
+  "title": "Eugène Dubois",
+  "tier": 1
+ },
+ {
+  "title": "Mahmoud Abbas",
+  "tier": 1
+ },
+ {
+  "title": "Metabolic disorder",
+  "tier": 1
+ },
+ {
+  "title": "Aircraft pilot",
+  "tier": 1
+ },
+ {
+  "title": "Stellar nucleosynthesis",
+  "tier": 1
+ },
+ {
+  "title": "Richard K. Guy",
+  "tier": 1
+ },
+ {
+  "title": "Daguerreotype",
+  "tier": 1
+ },
+ {
+  "title": "Harae",
+  "tier": 1
+ },
+ {
+  "title": "François-Joseph Fétis",
+  "tier": 1
+ },
+ {
+  "title": "Flatbread",
+  "tier": 1
+ },
+ {
+  "title": "Pumpuang Duangjan",
+  "tier": 1
+ },
+ {
+  "title": "Billiard ball",
+  "tier": 1
+ },
+ {
+  "title": "Wrinkle",
+  "tier": 1
+ },
+ {
+  "title": "Windows Media Player",
+  "tier": 1
+ },
+ {
+  "title": "Kidney failure",
+  "tier": 1
+ },
+ {
+  "title": "Kachina",
+  "tier": 1
+ },
+ {
+  "title": "North Chungcheong Province",
+  "tier": 1
+ },
+ {
+  "title": "Jimmie Rodgers",
+  "tier": 1
+ },
+ {
+  "title": "Pamplona",
+  "tier": 1
+ },
+ {
+  "title": "Edge cover",
+  "tier": 1
+ },
+ {
+  "title": "Rodney King",
+  "tier": 1
+ },
+ {
+  "title": "Red junglefowl",
+  "tier": 1
+ },
+ {
+  "title": "Albert R. Broccoli",
+  "tier": 1
+ },
+ {
+  "title": "Action-adventure game",
+  "tier": 1
+ },
+ {
+  "title": "Redwood National and State Parks",
+  "tier": 1
+ },
+ {
+  "title": "Multiple cropping",
+  "tier": 1
+ },
+ {
+  "title": "Gro Harlem Brundtland",
+  "tier": 1
+ },
+ {
+  "title": "Robert Evans",
+  "tier": 1
+ },
+ {
+  "title": "Mark Rylance",
+  "tier": 1
+ },
+ {
+  "title": "Mo Yan",
+  "tier": 1
+ },
+ {
+  "title": "P (complexity)",
+  "tier": 1
+ },
+ {
+  "title": "Ramiro II of León",
+  "tier": 1
+ },
+ {
+  "title": "In the Mood",
+  "tier": 1
+ },
+ {
+  "title": "Gagauz people",
+  "tier": 1
+ },
+ {
+  "title": "South Pole Wall",
+  "tier": 1
+ },
+ {
+  "title": "Criss Angel",
+  "tier": 1
+ },
+ {
+  "title": "Udder",
+  "tier": 1
+ },
+ {
+  "title": "Croesus",
+  "tier": 1
+ },
+ {
+  "title": "Music festival",
+  "tier": 1
+ },
+ {
+  "title": "History of geometry",
+  "tier": 1
+ },
+ {
+  "title": "Swim bladder",
+  "tier": 1
+ },
+ {
+  "title": "Fubini's theorem",
+  "tier": 1
+ },
+ {
+  "title": "Mount Parnassus",
+  "tier": 1
+ },
+ {
+  "title": "Dean Martin",
+  "tier": 1
+ },
+ {
+  "title": "London Bridge",
+  "tier": 1
+ },
+ {
+  "title": "Elamite language",
+  "tier": 1
+ },
+ {
+  "title": "Yoichiro Nambu",
+  "tier": 1
+ },
+ {
+  "title": "Years of Lead (Italy)",
+  "tier": 1
+ },
+ {
+  "title": "Cordillera Blanca",
+  "tier": 1
+ },
+ {
+  "title": "Robert D. Putnam",
+  "tier": 1
+ },
+ {
+  "title": "Teaspoon",
+  "tier": 1
+ },
+ {
+  "title": "Randy Savage",
+  "tier": 1
+ },
+ {
+  "title": "India men's national field hockey team",
+  "tier": 1
+ },
+ {
+  "title": "Colorism",
+  "tier": 1
+ },
+ {
+  "title": "Charles the Bald",
+  "tier": 1
+ },
+ {
+  "title": "Pornographic film actor",
+  "tier": 1
+ },
+ {
+  "title": "Monta Mino",
+  "tier": 1
+ },
+ {
+  "title": "Neurosurgery",
+  "tier": 1
+ },
+ {
+  "title": "J. M. G. Le Clézio",
+  "tier": 1
+ },
+ {
+  "title": "Groundhog Day (film)",
+  "tier": 1
+ },
+ {
+  "title": "Karoo",
+  "tier": 1
+ },
+ {
+  "title": "History of Burkina Faso",
+  "tier": 1
+ },
+ {
+  "title": "Patricia Hill Collins",
+  "tier": 1
+ },
+ {
+  "title": "Perseus (constellation)",
+  "tier": 1
+ },
+ {
+  "title": "Punjab, India",
+  "tier": 1
+ },
+ {
+  "title": "Suicide (Durkheim book)",
+  "tier": 1
+ },
+ {
+  "title": "Meshes of the Afternoon",
+  "tier": 1
+ },
+ {
+  "title": "Laurent-Désiré Kabila",
+  "tier": 1
+ },
+ {
+  "title": "Natya Shastra",
+  "tier": 1
+ },
+ {
+  "title": "Barquillo",
+  "tier": 1
+ },
+ {
+  "title": "Saronic Islands",
+  "tier": 1
+ },
+ {
+  "title": "Connecticut Colony",
+  "tier": 1
+ },
+ {
+  "title": "Pakistan national cricket team",
+  "tier": 1
+ },
+ {
+  "title": "Truth table",
+  "tier": 1
+ },
+ {
+  "title": "Food drying",
+  "tier": 1
+ },
+ {
+  "title": "Musical form",
+  "tier": 1
+ },
+ {
+  "title": "Oceanic crust",
+  "tier": 1
+ },
+ {
+  "title": "First Brazilian Republic",
+  "tier": 1
+ },
+ {
+  "title": "Peculiar galaxy",
+  "tier": 1
+ },
+ {
+  "title": "Karakorum",
+  "tier": 1
+ },
+ {
+  "title": "Tungsten carbide",
+  "tier": 1
+ },
+ {
+  "title": "Charles M. Schulz",
+  "tier": 1
+ },
+ {
+  "title": "Guo Xi",
+  "tier": 1
+ },
+ {
+  "title": "Parameter (computer programming)",
+  "tier": 1
+ },
+ {
+  "title": "Extrapolation",
+  "tier": 1
+ },
+ {
+  "title": "Jacobi method",
+  "tier": 1
+ },
+ {
+  "title": "Floor hockey",
+  "tier": 1
+ },
+ {
+  "title": "9M133 Kornet",
+  "tier": 0
+ },
+ {
+  "title": "USS Oakland (CL-95)",
+  "tier": 0
+ },
+ {
+  "title": "Atlético Morelia",
+  "tier": 0
+ },
+ {
+  "title": "The Bodyguard (1979 film)",
+  "tier": 0
+ },
+ {
+  "title": "NBA Countdown",
+  "tier": 0
+ },
+ {
+  "title": "Yungas Road",
+  "tier": 0
+ },
+ {
+  "title": "Preis der Winterkönigin",
+  "tier": 0
+ },
+ {
+  "title": "Bjørn Hansen (footballer)",
+  "tier": 0
+ },
+ {
+  "title": "Hermaphrodite",
+  "tier": 0
+ },
+ {
+  "title": "Gordon Sawley",
+  "tier": 0
+ },
+ {
+  "title": "KDAA",
+  "tier": 0
+ },
+ {
+  "title": "Romeo Vásquez Velásquez",
+  "tier": 0
+ },
+ {
+  "title": "Pierre Gascar",
+  "tier": 0
+ },
+ {
+  "title": "SAS Queen Modjadji",
+  "tier": 0
+ },
+ {
+  "title": "All the K-pop",
+  "tier": 0
+ },
+ {
+  "title": "Zirmanlu",
+  "tier": 0
+ },
+ {
+  "title": "Tree care",
+  "tier": 0
+ },
+ {
+  "title": "Kathleen M. Eisenhardt",
+  "tier": 0
+ },
+ {
+  "title": "Anna Toman",
+  "tier": 0
+ },
+ {
+  "title": "El Español",
+  "tier": 0
+ },
+ {
+  "title": "Pasqual Calbó i Caldés",
+  "tier": 0
+ },
+ {
+  "title": "Liberty: In Our Cosmos",
+  "tier": 0
+ },
+ {
+  "title": "Yeclano Deportivo B",
+  "tier": 0
+ },
+ {
+  "title": "1932 in film",
+  "tier": 0
+ },
+ {
+  "title": "Groningen Airport Eelde",
+  "tier": 0
+ },
+ {
+  "title": "Docket (court)",
+  "tier": 0
+ },
+ {
+  "title": "Philippi Covered Bridge",
+  "tier": 0
+ },
+ {
+  "title": "Acadiana Mall",
+  "tier": 0
+ },
+ {
+  "title": "Big Thunder Ranch",
+  "tier": 0
+ },
+ {
+  "title": "Amitosis",
+  "tier": 0
+ },
+ {
+  "title": "Ottoman–Persian War (1730–1735)",
+  "tier": 0
+ },
+ {
+  "title": "Ice hockey at the 2012 Winter Youth Olympics – Boys' tournament",
+  "tier": 0
+ },
+ {
+  "title": "Multimedia University of Kenya",
+  "tier": 0
+ },
+ {
+  "title": "Cold foil printing",
+  "tier": 0
+ },
+ {
+  "title": "Vasco Rocha",
+  "tier": 0
+ },
+ {
+  "title": "List of books about the Troubles",
+  "tier": 0
+ },
+ {
+  "title": "Benoit-Olivier Groulx",
+  "tier": 0
+ },
+ {
+  "title": "Pan Am Flight 799",
+  "tier": 0
+ },
+ {
+  "title": "Tertulia Monument (Literary Circle in Modern Coffee)",
+  "tier": 0
+ },
+ {
+  "title": "Solomon Pappenheim",
+  "tier": 0
+ },
+ {
+  "title": "Arthur Clark (rugby union)",
+  "tier": 0
+ },
+ {
+  "title": "Nanyang Confucian Association",
+  "tier": 0
+ },
+ {
+  "title": "Andrew Joblon",
+  "tier": 0
+ },
+ {
+  "title": "Fong Chok Gin",
+  "tier": 0
+ },
+ {
+  "title": "Patagonotothen squamiceps",
+  "tier": 0
+ },
+ {
+  "title": "British invasions of the River Plate",
+  "tier": 0
+ },
+ {
+  "title": "Sigma (Mega Man X)",
+  "tier": 0
+ },
+ {
+  "title": "Battle of Chacabuco",
+  "tier": 0
+ },
+ {
+  "title": "Red Hot Chili Peppers discography",
+  "tier": 0
+ },
+ {
+  "title": "Rearing (horse)",
+  "tier": 0
+ },
+ {
+  "title": "Open Universities Australia",
+  "tier": 0
+ },
+ {
+  "title": "Sergei Kan",
+  "tier": 0
+ },
+ {
+  "title": "UCLA Fielding School of Public Health",
+  "tier": 0
+ },
+ {
+  "title": "Aspartate–tRNA ligase, cytoplasmic",
+  "tier": 0
+ },
+ {
+  "title": "Šmihel pri Novem Mestu",
+  "tier": 0
+ },
+ {
+  "title": "Denmark–Turkey relations",
+  "tier": 0
+ },
+ {
+  "title": "Kurt Travis",
+  "tier": 0
+ },
+ {
+  "title": "James Keill",
+  "tier": 0
+ },
+ {
+  "title": "Elanor Allerton",
+  "tier": 0
+ },
+ {
+  "title": "Reed Elsevier, Inc. v. Muchnick",
+  "tier": 0
+ },
+ {
+  "title": "November 1973",
+  "tier": 0
+ },
+ {
+  "title": "Leslie Coleman",
+  "tier": 0
+ },
+ {
+  "title": "Robbie Boyd",
+  "tier": 0
+ },
+ {
+  "title": "Phineas Fisher",
+  "tier": 0
+ },
+ {
+  "title": "Govindachandra (Gahadavala dynasty)",
+  "tier": 0
+ },
+ {
+  "title": "Attlas",
+  "tier": 0
+ },
+ {
+  "title": "Julian Serrano Tapas",
+  "tier": 0
+ },
+ {
+  "title": "Stuhna Battalion",
+  "tier": 0
+ },
+ {
+  "title": "Business process re-engineering",
+  "tier": 0
+ },
+ {
+  "title": "Lothersdale",
+  "tier": 0
+ },
+ {
+  "title": "List of Brisbane Broncos records",
+  "tier": 0
+ },
+ {
+  "title": "1983–84 British Home Championship",
+  "tier": 0
+ },
+ {
+  "title": "Shields Township, Illinois",
+  "tier": 0
+ },
+ {
+  "title": "Eurazeo",
+  "tier": 0
+ },
+ {
+  "title": "1935 Boston Braves season",
+  "tier": 0
+ },
+ {
+  "title": "Ķemeri",
+  "tier": 0
+ },
+ {
+  "title": "Swimming at the 2009 World Aquatics Championships – Men's 100 metre freestyle",
+  "tier": 0
+ },
+ {
+  "title": "Reading, Minnesota",
+  "tier": 0
+ },
+ {
+  "title": "2014 FIBA Basketball World Cup final",
+  "tier": 0
+ },
+ {
+  "title": "Rhea Chakraborty",
+  "tier": 0
+ },
+ {
+  "title": "2016 Australian Open – Girls' singles",
+  "tier": 0
+ },
+ {
+  "title": "James Ilgenfritz",
+  "tier": 0
+ },
+ {
+  "title": "2022 Swiss Open Gstaad – Singles",
+  "tier": 0
+ },
+ {
+  "title": "New York's 133rd State Assembly district",
+  "tier": 0
+ },
+ {
+  "title": "2024 Kamila Skolimowska Memorial",
+  "tier": 0
+ },
+ {
+  "title": "Taran Armstrong",
+  "tier": 0
+ },
+ {
+  "title": "Vile Luxury",
+  "tier": 0
+ },
+ {
+  "title": "Jácome Armas",
+  "tier": 0
+ },
+ {
+  "title": "2026 UEC European Track Championships – Men's omnium",
+  "tier": 0
+ },
+ {
+  "title": "Lincoln North Star High School",
+  "tier": 0
+ },
+ {
+  "title": "Mark Breland",
+  "tier": 0
+ },
+ {
+  "title": "Moredun",
+  "tier": 0
+ },
+ {
+  "title": "Darkly Dreaming Dexter",
+  "tier": 0
+ },
+ {
+  "title": "Pallopteridae",
+  "tier": 0
+ },
+ {
+  "title": "6-demicubic honeycomb",
+  "tier": 0
+ },
+ {
+  "title": "List of Major League Baseball players with a .400 batting average in a season",
+  "tier": 0
+ },
+ {
+  "title": "Whatever It Takes (2009 film)",
+  "tier": 0
+ },
+ {
+  "title": "Muhammad Mustafá Baghdádí",
+  "tier": 0
+ },
+ {
+  "title": "2011 Novak Djokovic tennis season",
+  "tier": 0
+ },
+ {
+  "title": "30-pounder long gun",
+  "tier": 0
+ },
+ {
+  "title": "1910–11 St. John's Redmen basketball team",
+  "tier": 0
+ },
+ {
+  "title": "German submarine U-734",
+  "tier": 0
+ },
+ {
+  "title": "Island of Stability (speech)",
+  "tier": 0
+ },
+ {
+  "title": "Callum Guy",
+  "tier": 0
+ },
+ {
+  "title": "Abel Ruiz",
+  "tier": 0
+ },
+ {
+  "title": "Yadnya Kasada",
+  "tier": 0
+ },
+ {
+  "title": "Ralph Corsel",
+  "tier": 0
+ },
+ {
+  "title": "Brittney Lawrence",
+  "tier": 0
+ },
+ {
+  "title": "Riverrun (Underworld project)",
+  "tier": 0
+ },
+ {
+  "title": "Ayshe Seitmuratova",
+  "tier": 0
+ },
+ {
+  "title": "2023–2025 World Test Championship",
+  "tier": 0
+ },
+ {
+  "title": "Berlin Milestone",
+  "tier": 0
+ },
+ {
+  "title": "Alex Colville",
+  "tier": 0
+ },
+ {
+  "title": "Stone Cold Crazy",
+  "tier": 0
+ },
+ {
+  "title": "American Hardcore (film)",
+  "tier": 0
+ },
+ {
+  "title": "Western Eye Hospital",
+  "tier": 0
+ },
+ {
+  "title": "George Hastings, 1st Earl of Huntingdon",
+  "tier": 0
+ },
+ {
+  "title": "Earth mover's distance",
+  "tier": 0
+ },
+ {
+  "title": "Katharine Wright Haskell",
+  "tier": 0
+ },
+ {
+  "title": "Mexican Railway",
+  "tier": 0
+ }
+]

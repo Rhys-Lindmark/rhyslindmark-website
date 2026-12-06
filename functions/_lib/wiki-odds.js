@@ -16,11 +16,13 @@
 // The questions are things an article implies but rarely states as a fact you
 // could look up in an infobox. A lookup beats odds for "when was she born?".
 
+import { STOP, splitArticle } from '../../public/jev/demos/wiki/split.js';
+
 export const MODEL = 'jev-1.14.0';
 export const ENDPOINT = 'https://api.typesafe.ai/v1/systemone';
 export const PRICE_PER_MTOK = 0.042; // input only; output is free
 // Bump when any question's wording changes, so cached answers aren't reused.
-export const QUESTIONS_VERSION = 'wq-2';
+export const QUESTIONS_VERSION = 'wq-3';
 export const MAX_CUSTOM = 10;
 export const MAX_CUSTOM_CHARS = 200;
 // Jev 1.14 reads 32k tokens per question; about 4.4 characters a token on
@@ -50,9 +52,6 @@ export const PACKS = {
     ['kid_interest', 'Would a curious ten-year-old find {t} interesting?',
       'A typical ten-year-old would want to hear more about it.',
       'A typical ten-year-old would find it dull or hard to follow.'],
-    ['controversy', 'Has {t} caused a public controversy?',
-      'It made the news because people publicly fought over it, protested it or condemned it.',
-      'It has never made the news for a public fight. A debate among scholars or scientists does not count.'],
   ],
   person: [
     ['founded', 'Did {t} ever found an organization, such as a company, charity or band?',
@@ -201,6 +200,102 @@ export const PACK_LABELS = {
   living_thing: 'If a living thing', topic: 'If a topic',
 };
 
+// Graded questions (Scores, five levels each, lowest first). Importance is
+// decomposed into five judgments a person could make at a glance; code
+// combines them (importance(), below) with weights fitted on Wikipedia's own
+// Vital articles tiers. `importance.direct` asks the whole thing at once and is
+// kept as the baseline the decomposition has to beat.
+export const SCORES = {
+  'importance.reach': ['How many people\u2019s lives has {t} affected, directly or through what it led to?', [
+    'Very few: a family, a small group or one small place.',
+    'A community: a town, a company, a school or a small field.',
+    'About a country\u2019s worth of people, or everyone in one large field.',
+    'People in many countries, or in several major fields.',
+    'Most of humanity.']],
+  'importance.lasting': ['For how long has {t} mattered?', [
+    'A few years or less.',
+    'About a decade or a generation.',
+    'About a century.',
+    'Several centuries.',
+    'For most or all of human history, or longer.']],
+  'importance.without': ['How different would the world be today without {t}?', [
+    'No noticeable difference outside a small circle.',
+    'One niche, town or small field would be different.',
+    'One country or one major field would be clearly different.',
+    'Many countries or fields would be clearly different.',
+    'The modern world would be unrecognizable.']],
+  'importance.known': ['How widely known is {t}?', [
+    'Only specialists or locals have heard of it.',
+    'Enthusiasts and people in its field know it.',
+    'Most educated people in its own country know it.',
+    'Most educated adults around the world know it.',
+    'Nearly everyone in the world knows it.']],
+  'importance.builds_on': ['How much other knowledge builds on {t}?', [
+    'None: it is a self-contained detail.',
+    'A few closely related topics refer to it.',
+    'A whole subfield depends on it.',
+    'A whole major field depends on it.',
+    'Many fields across human knowledge depend on it.']],
+  'importance.direct': ['How important is {t}?', [
+    'Not important: a minor or obscure subject.',
+    'Somewhat important within its niche.',
+    'Important within its field or its country.',
+    'Very important: a major subject of world knowledge.',
+    'One of the most important subjects in human knowledge.']],
+  'facet.divisive': ['How divided are people about {t} today?', [
+    'Nobody disagrees about it.',
+    'Some mild differences of opinion.',
+    'Real debate, but mostly calm.',
+    'Heated, lasting arguments in some countries.',
+    'One of the most bitterly divisive subjects in the world.']],
+  'facet.difficulty': ['How hard is it for a general reader to understand {t}?', [
+    'Anyone could understand it right away.',
+    'Easy with a short explanation.',
+    'Takes some background, like a high-school class.',
+    'Needs university-level study.',
+    'Hard even for specialists.']],
+};
+
+// Choices pick one option, so each is paired with a yes/no question asking
+// whether any option fits: "timeless" and "global" are real answers.
+export const CHOICES = {
+  'facet.era': ['When did {t} matter most?', {
+    prehistory: 'Before written history.',
+    ancient: 'Ancient times, before about 500 AD.',
+    medieval: 'The Middle Ages, about 500 to 1500.',
+    early_modern: 'About 1500 to 1800.',
+    nineteenth_century: 'The 1800s.',
+    twentieth_century: 'The 1900s.',
+    twenty_first_century: 'Since 2000.'}],
+  'facet.region': ['Which part of the world is {t} most tied to?', {
+    europe: 'Europe.',
+    north_america: 'The United States and Canada.',
+    latin_america: 'Mexico, Central and South America, and the Caribbean.',
+    middle_east: 'The Middle East and North Africa.',
+    sub_saharan_africa: 'Africa south of the Sahara.',
+    russia_central_asia: 'Russia and Central Asia.',
+    south_asia: 'India, Pakistan, Bangladesh and their neighbors.',
+    east_asia: 'China, Japan, Korea and their neighbors.',
+    southeast_asia: 'Indonesia, Vietnam, Thailand, the Philippines and their neighbors.',
+    oceania: 'Australia, New Zealand and the Pacific islands.'}],
+};
+export const COMPANIONS = {
+  'facet.era_specific': ['Is {t} tied to one period of history?',
+    'It belongs to a particular time, such as a war, a person\u2019s life, an empire or an art style.',
+    'It is timeless or spans all of history, such as a chemical element, a mountain or an idea like love.'],
+  'facet.region_specific': ['Is {t} tied to one part of the world?',
+    'It belongs to a particular country or region.',
+    'It is global or not tied to a place, such as mathematics, the ocean or a worldwide religion.'],
+};
+
+// How the five importance judgments combine: the average of each Score's
+// expected level (0 to 4), mapped to Wikipedia's Vital tiers. From
+// scripts/wiki-odds/importance/fit.mjs (results.json beside it): on 270
+// held-out articles the average ranks them against the Vital tiers with
+// Spearman 0.91; the one direct question gets 0.88. Fitted weights did no
+// better and came out negative for two parts, so the weights are equal.
+export const IMPORTANCE_MODEL = {"parts":["importance.reach","importance.lasting","importance.without","importance.known","importance.builds_on"],"weights":[0.2,0.2,0.2,0.2,0.2],"intercept":0,"min":0,"max":4,"tiers":[{"from":3.6392,"label":"top 100"},{"from":3.0803,"label":"top 1,000"},{"from":2.4308,"label":"top 10,000"},{"from":1.6829,"label":"top 50,000"},{"from":-1000000000,"label":"beyond the top 50,000"}],"fitted_on":"309 Wikipedia articles with Vital tiers; held-out Spearman 0.91 (direct question 0.88)"};
+
 const fill = (text, title) => text.replaceAll('{t}', title);
 // A reader's question can say "they" or "this"; naming the article's subject
 // in the same question tells Jev what that means.
@@ -217,6 +312,9 @@ export function packRequest(page) {
       questions[`${pack}.${id}`] = { type: 'noul', instructions: fill(q, page.title), criteria: { true: yes, false: no } };
     }
   }
+  for (const [id, [q, levels]] of Object.entries(SCORES)) questions[id] = { type: 'score', instructions: fill(q, page.title), criteria: levels };
+  for (const [id, [q, options]] of Object.entries(CHOICES)) questions[id] = { type: 'choice', instructions: fill(q, page.title), criteria: options };
+  for (const [id, [q, yes, no]] of Object.entries(COMPANIONS)) questions[id] = { type: 'noul', instructions: fill(q, page.title), criteria: { true: yes, false: no } };
   return { model: MODEL, state: pageState(page), questions };
 }
 
@@ -243,7 +341,38 @@ export function readPackAnswers(page, data) {
       rows.push({ id: `${pack}.${id}`, pack, text: fill(q, page.title), p });
     }
   }
-  return { kind: kinds[0][0], kinds, rows, usage: usage(data) };
+  const scores = {};
+  for (const [id, [, levels]] of Object.entries(SCORES)) {
+    const probs = levels.map((_, i) => a[id]?.probabilities?.[String(i)]);
+    if (!probs.every(isP)) throw new Error(`no answer for ${id}`);
+    scores[id] = probs;
+  }
+  const choices = {};
+  for (const [id, [, options]] of Object.entries(CHOICES)) {
+    const probs = a[id]?.probabilities;
+    if (!probs || !Object.keys(options).every(k => isP(probs[k]))) throw new Error(`no answer for ${id}`);
+    choices[id] = Object.keys(options).map(k => [k, probs[k]]).sort((x, y) => y[1] - x[1]);
+  }
+  const companions = {};
+  for (const id of Object.keys(COMPANIONS)) {
+    const p = a[id]?.noul;
+    if (!isP(p)) throw new Error(`no answer for ${id}`);
+    companions[id] = p;
+  }
+  return { kind: kinds[0][0], kinds, rows, scores, choices, companions, importance: importance(scores), usage: usage(data) };
+}
+
+// A Score's expected level: each level number times its probability, summed.
+export const expected = probs => probs.reduce((sum, p, i) => sum + p * i, 0);
+export const IMPORTANCE_PARTS = ['importance.reach', 'importance.lasting', 'importance.without', 'importance.known', 'importance.builds_on'];
+
+// The fitted combination, as 0-100 and the Vital tier it falls in.
+export function importance(scores, model = IMPORTANCE_MODEL) {
+  if (!model) return null;
+  const x = model.parts.reduce((sum, id, i) => sum + model.weights[i] * expected(scores[id]), model.intercept);
+  const value = Math.max(0, Math.min(100, Math.round(100 * (x - model.min) / (model.max - model.min))));
+  const tier = model.tiers.find(t => x >= t.from) || model.tiers[model.tiers.length - 1];
+  return { value, tier: tier.label, raw: Math.round(x * 1000) / 1000 };
 }
 
 export function readCustomAnswers(custom, data) {
@@ -269,7 +398,6 @@ export function validCustom(list) {
 
 export const validTitle = t => typeof t === 'string' && t.trim().length > 0 && t.length <= 255 && !/[#<>[\]{}|\x00-\x1f]/.test(t);
 
-const STOP = /\n==+ ?(See also|References|Notes|External links|Further reading|Citations|Sources|Bibliography|Footnotes|Works cited|Notes and references) ?==+/i;
 
 // The article as plain text, fetched by the server from Wikipedia itself, so
 // the key only ever reads real Wikipedia articles. Returns null when there is
@@ -287,3 +415,111 @@ export async function fetchArticle(title, fetcher = fetch) {
 }
 
 export const cacheKey = page => `https://wiki-odds.cache/${QUESTIONS_VERSION}/${MODEL}/${page.revid}`;
+
+// ---------- every sentence ----------
+// The second kind of reading: the same few yes/no questions about every
+// sentence of the article, which code adds up ("about 93% of sentences are
+// true"). The page and this file split the text with the same code
+// (public/jev/demos/wiki/split.js); the API returns one row of odds per
+// sentence and a short hash, and the page lines them up with its own copy.
+export const SENTENCES_VERSION = 'ws-1';
+// Probed 2026-12-05 on Pickleball and Abraham Lincoln: "Would a general reader
+// find this sentence boring?" said yes to 90% of sentences and no to none,
+// and "Would it surprise a general reader?" said yes to most of the same
+// ones. "Worth telling a friend about?" spread them out (about 35% yes) and
+// its top and bottom sentences read right, so it stands for both ends:
+// the page shows its highest as worth telling and its lowest as the dullest.
+export const SENTENCE_QUESTIONS = [
+  ['true', 'Is this sentence true?',
+    'What it says is accurate.',
+    'It says something false or misleading.'],
+  ['disputed', 'Would informed people dispute what this sentence says?',
+    'Experts or the public argue about this claim.',
+    'Nobody seriously disputes it, like a date or a well-documented event.'],
+  ['evidence', 'Does this sentence give specific evidence for what it says?',
+    'It gives a number, a date, a measurement, a study or a named source.',
+    'It makes a general statement without specifics.'],
+  ['opinion', 'Does this sentence state an opinion or a judgment rather than a fact?',
+    'It praises, criticizes or evaluates.',
+    'It reports something that could be checked.'],
+  ['tell', 'Is this sentence worth telling a friend about?',
+    'A striking fact, story or detail people would repeat.',
+    'Routine information, like a rule, a list, a minor date or a technical detail.'],
+];
+// Tokens run about 4.3 characters of request JSON; 3.8 keeps a margin under
+// Jev 1.14's 64k tokens a request.
+const CHARS_PER_TOKEN = 3.8;
+const TOKENS_PER_REQUEST = 50000;
+const sentenceQuestion = (q, heading, text) => `${q}\n\nThe sentence, from the "${heading}" section of \`article\`:\n"${text}"`;
+
+// The article's sentences, cut into requests that fit. Each request's state is
+// just the sections its sentences come from, so every question has the
+// sentences around it. Returns { split, requests: [{ body, from, to, tokens }] }.
+export function sentenceRequests(page) {
+  const split = splitArticle(page.text);
+  const { sections, sentences } = split;
+  const chunks = [];
+  let chunk = null;
+  sentences.forEach((s, i) => {
+    const heading = sections[s.section];
+    const questions = {};
+    for (const [id, q, yes, no] of SENTENCE_QUESTIONS) {
+      questions[`s${i}.${id}`] = { type: 'noul', instructions: sentenceQuestion(q, heading, s.text), criteria: { true: yes, false: no } };
+    }
+    // Its questions, plus itself in the state.
+    const cost = (JSON.stringify(questions).length + s.text.length + 2) / CHARS_PER_TOKEN;
+    if (chunk && chunk.tokens + cost > TOKENS_PER_REQUEST) { chunks.push(chunk); chunk = null; }
+    chunk ||= { from: i, to: i, tokens: (200 + page.title.length) / CHARS_PER_TOKEN, parts: [], questions: {} };
+    let part = chunk.parts[chunk.parts.length - 1];
+    if (!part || part.section !== s.section) {
+      chunk.parts.push(part = { section: s.section, heading, paragraphs: [] });
+      chunk.tokens += (heading.length + 30) / CHARS_PER_TOKEN;
+    }
+    if (part.lastParagraph !== s.paragraph) { part.paragraphs.push([]); part.lastParagraph = s.paragraph; }
+    part.paragraphs[part.paragraphs.length - 1].push(s.text);
+    Object.assign(chunk.questions, questions);
+    chunk.to = i + 1; chunk.tokens += cost;
+  });
+  if (chunk) chunks.push(chunk);
+  return {
+    split,
+    requests: chunks.map(c => ({
+      from: c.from, to: c.to, tokens: Math.round(c.tokens),
+      body: {
+        model: MODEL,
+        state: { article: { wiki: 'Wikipedia', title: page.title, sections: c.parts.map(p => ({ heading: p.heading, text: p.paragraphs.map(x => x.join(' ')).join('\n\n') })) } },
+        questions: c.questions,
+      },
+    })),
+  };
+}
+
+// What to reserve against the shared budget before asking: the estimate,
+// priced, with a fifth more for the estimate being low.
+export const sentenceReservation = requests => Math.ceil(requests.reduce((n, r) => n + r.tokens, 0) * PRICE_PER_MTOK * 1.2);
+
+// One answer per sentence per question, as whole percents. Any missing
+// answer is an error, never a "no".
+export function readSentenceAnswers(page, split, requests, datas) {
+  const p = [];
+  let tokens = 0;
+  requests.forEach((r, k) => {
+    const a = datas[k]?.answers || {};
+    tokens += datas[k]?.usage?.input_tokens || 0;
+    for (let i = r.from; i < r.to; i++) {
+      p[i] = SENTENCE_QUESTIONS.map(([id]) => {
+        const v = a[`s${i}.${id}`]?.noul;
+        if (!isP(v)) throw new Error(`no answer for sentence ${i}, ${id}`);
+        return Math.round(v * 100);
+      });
+    }
+  });
+  return {
+    title: page.title, revid: page.revid, version: SENTENCES_VERSION,
+    questions: SENTENCE_QUESTIONS.map(([id]) => id),
+    h: split.sentences.map(s => s.h), p, truncated: split.truncated,
+    calls: requests.length, usage: { tokens, cost: tokens * PRICE_PER_MTOK / 1e6 },
+  };
+}
+
+export const sentenceCacheKey = page => `https://wiki-odds.cache/${SENTENCES_VERSION}/${MODEL}/${page.revid}`;

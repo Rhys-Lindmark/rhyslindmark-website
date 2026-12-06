@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { createHandler } from './wiki.js';
-import { PACKS, KINDS, WIKI_RESERVATION_MICROS } from '../../_lib/wiki-odds.js';
+import { PACKS, SCORES, CHOICES, WIKI_RESERVATION_MICROS, SENTENCE_QUESTIONS, importance, fetchArticle, sentenceRequests, sentenceReservation } from '../../_lib/wiki-odds.js';
 
 function database() {
   const raw = new DatabaseSync(':memory:');
@@ -22,20 +22,25 @@ function packAnswers(questions, drop = null) {
   const answers = {};
   for (const [id, q] of Object.entries(questions)) {
     if (id === drop) continue;
-    answers[id] = q.type === 'choice'
-      ? { type: 'choice', choice: 'person', probabilities: Object.fromEntries(Object.keys(KINDS).map(k => [k, k === 'person' ? 0.94 : 0.01])) }
-      : { type: 'noul', noul: 0.8 };
+    if (q.type === 'choice') {
+      // The first option wins: 'person' for the kind, 'prehistory' for the era.
+      const keys = Object.keys(q.criteria);
+      answers[id] = { type: 'choice', choice: keys[0], probabilities: Object.fromEntries(keys.map((k, i) => [k, i === 0 ? 0.94 : 0.06 / (keys.length - 1)])) };
+    } else if (q.type === 'score') {
+      answers[id] = { type: 'score', probabilities: { 0: 0.1, 1: 0.1, 2: 0.2, 3: 0.4, 4: 0.2 } };
+    } else answers[id] = { type: 'noul', noul: 0.8 };
   }
   return { model: 'jev-1.14.0', answers, usage: { input_tokens: 9000 } };
 }
 
-function fakeFetch({ page = { pageid: 1, ns: 0, title: 'Ada Lovelace', lastrevid: 42, extract: ARTICLE }, drop = null } = {}) {
+function fakeFetch({ page = { pageid: 1, ns: 0, title: 'Ada Lovelace', lastrevid: 42, extract: ARTICLE }, drop = null, failCall = 0 } = {}) {
   const calls = { wiki: 0, verify: 0, jev: 0, bodies: [] };
   const fetcher = async (url, init) => {
     url = String(url);
     if (url.startsWith('https://en.wikipedia.org/')) { calls.wiki++; return Response.json({ query: { pages: [page] } }); }
     if (url.includes('/siteverify')) { calls.verify++; return Response.json({ success: true, hostname: 'ai.rhyslindmark.com', action: 'jev_check' }); }
     calls.jev++;
+    if (failCall && calls.jev >= failCall) return new Response('boom', { status: 500 });
     assert.equal(init.headers.Authorization, 'Bearer server-only-test-key');
     const body = JSON.parse(init.body);
     calls.bodies.push(body);
@@ -105,5 +110,58 @@ test('pages that are not articles, short articles and other origins never reach 
   const other = fakeFetch();
   assert.equal((await createHandler(other.fetcher, memoryCache)({ request: request({ title: 'Ada Lovelace' }, { Origin: 'https://evil.example' }), env: env(db) })).status, 403);
   assert.equal(other.calls.wiki, 0);
+  db.raw.close();
+});
+
+test('scores, choices and their yes/no companions come back typed, and importance is computed from the fitted model', async () => {
+  const db = database(); const { fetcher, calls } = fakeFetch(); const h = createHandler(fetcher, memoryCache);
+  const data = await (await h({ request: request({ title: 'Ada Lovelace', verification_token: 'tok' }), env: env(db) })).json();
+  const sent = calls.bodies[0].questions;
+  for (const id of Object.keys(SCORES)) { assert.equal(sent[id].type, 'score'); assert.equal(sent[id].criteria.length, 5); }
+  assert.deepEqual(Object.keys(data.scores), Object.keys(SCORES));
+  assert.deepEqual(data.scores['importance.reach'], [0.1, 0.1, 0.2, 0.4, 0.2]);
+  assert.deepEqual(data.choices['facet.era'][0], ['prehistory', 0.94]);
+  assert.equal(data.choices['facet.region'].length, Object.keys(CHOICES['facet.region'][1]).length);
+  assert.deepEqual(data.companions, { 'facet.era_specific': 0.8, 'facet.region_specific': 0.8 });
+  // Every part at expected level 2.5: with weights summing to 1 and no
+  // intercept, 2.5 of 4 is 63 out of 100.
+  const model = { parts: ['importance.reach', 'importance.known'], weights: [0.5, 0.5], intercept: 0, min: 0, max: 4, tiers: [{ from: 3, label: 'top 1,000' }, { from: -1e9, label: 'beyond' }] };
+  assert.deepEqual(importance(data.scores, model), { value: 63, tier: 'beyond', raw: 2.5 });
+  db.raw.close();
+});
+
+const LONG = { pageid: 5, ns: 0, title: 'Ada Lovelace', lastrevid: 43, extract: Array.from({ length: 300 }, (_, i) => `Sentence number ${i} says something about Ada Lovelace and her work.`).join(' ') };
+
+test('every sentence: split across requests that fit, reserved by estimate, answered in order and cached per revision', async () => {
+  const db = database(); const { fetcher, calls } = fakeFetch({ page: LONG }); const cache = memoryCache(); const h = createHandler(fetcher, () => cache);
+  const page = await fetchArticle('Ada Lovelace', fetcher);
+  const { split, requests } = sentenceRequests(page);
+  assert.equal(split.sentences.length, 300);
+  assert.ok(requests.length > 1, 'a long article needs more than one request');
+  for (const r of requests) assert.ok(JSON.stringify(r.body).length / 4.3 < 64000, 'each request fits Jev\u2019s 64k tokens');
+  const r = await h({ request: request({ title: 'Ada Lovelace', mode: 'sentences', verification_token: 'tok' }), env: env(db) });
+  assert.equal(r.status, 200);
+  const data = await r.json();
+  assert.equal(calls.jev, requests.length);
+  assert.deepEqual(data.questions, SENTENCE_QUESTIONS.map(([id]) => id));
+  assert.equal(data.p.length, 300); assert.deepEqual(data.p[299], [80, 80, 80, 80, 80]);
+  assert.deepEqual(data.h, split.sentences.map(s => s.h));
+  // Each question carries its own sentence, and the state only its sections.
+  const q = calls.bodies[0].questions['s0.true'];
+  assert.match(q.instructions, /^Is this sentence true\?[\s\S]*"Sentence number 0 says/);
+  assert.equal(reserved(db), sentenceReservation(requests));
+  const again = await h({ request: request({ title: 'Ada Lovelace', mode: 'sentences' }), env: env(db) });
+  assert.equal((await again.json()).cached, true); assert.equal(calls.jev, requests.length);
+  db.raw.close();
+});
+
+test('every sentence: one failed request fails the reading, after one retry, and nothing is cached', async () => {
+  const db = database(); const { fetcher, calls } = fakeFetch({ page: LONG, failCall: 2 }); const cache = memoryCache(); const h = createHandler(fetcher, () => cache);
+  const r = await h({ request: request({ title: 'Ada Lovelace', mode: 'sentences', verification_token: 'tok' }), env: env(db) });
+  assert.equal(r.status, 502); assert.match((await r.json()).error, /every sentence/);
+  assert.equal(cache.m.size, 0);
+  assert.ok(calls.jev >= 3, 'the failed request was retried once');
+  const bad = await h({ request: request({ title: 'Ada Lovelace', mode: 'everything' }), env: env(db) });
+  assert.equal(bad.status, 400);
   db.raw.close();
 });

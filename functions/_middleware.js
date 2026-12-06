@@ -19,12 +19,14 @@ const AI_SITES = {
 // Wiki Odds: its own files are served as they are; any other path under it is
 // an article title (/jev/demos/wiki/Ada_Lovelace), answered by the app's page.
 const WIKI_ODDS = '/jev/demos/wiki';
-const WIKI_ODDS_FILES = new Set(['app.js', 'style.css', 'pool.json', 'og.png']);
-const WIKI_ODDS_CSP = "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.wikimedia.org https://en.wikipedia.org; connect-src 'self' https://en.wikipedia.org; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const WIKI_ODDS_FILES = new Set(['app.js', 'split.js', 'style.css', 'pool.json', 'og.png']);
+// Recorded every-sentence answers for the Random pool, one file per article.
+const WIKI_ODDS_SENTENCES = /^sentences\/[a-z0-9]{1,13}\.json$/;
+const WIKI_ODDS_CSP = "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.wikimedia.org https://en.wikipedia.org; media-src https://*.wikimedia.org; connect-src 'self' https://en.wikipedia.org; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 export async function serveWikiOdds(context, url) {
 	if (!['GET', 'HEAD'].includes(context.request.method)) return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
 	const rest = url.pathname.slice(WIKI_ODDS.length + 1);
-	const file = WIKI_ODDS_FILES.has(rest);
+	const file = WIKI_ODDS_FILES.has(rest) || WIKI_ODDS_SENTENCES.test(rest);
 	const asset = new URL(url);
 	asset.search = '';
 	asset.pathname = file ? url.pathname : `${WIKI_ODDS}/`;

@@ -276,7 +276,7 @@ test('Wiki Odds is public: articles get the app page with its CSP, files are ser
 	const env = { JEV_VIEW_PASSWORD: 'shared-password', ASSETS: { fetch: async req => { fetched.push(new URL(req.url).pathname); return new Response('ok', { headers: { 'content-type': 'text/html' } }); } } };
 	const run = (path, method = 'GET') => onRequest({ request: new Request(`https://ai.rhyslindmark.com${path}`, { method }), env, next: async () => new Response('next'), params: {} });
 
-	for (const [path, asset] of [['/jev/demos/wiki', '/jev/demos/wiki/'], ['/jev/demos/wiki/Ada_Lovelace', '/jev/demos/wiki/'], ['/jev/demos/wiki/Node.js', '/jev/demos/wiki/'], ['/jev/demos/wiki/AC/DC', '/jev/demos/wiki/'], ['/jev/demos/wiki/app.js', '/jev/demos/wiki/app.js']]) {
+	for (const [path, asset] of [['/jev/demos/wiki', '/jev/demos/wiki/'], ['/jev/demos/wiki/Ada_Lovelace', '/jev/demos/wiki/'], ['/jev/demos/wiki/Node.js', '/jev/demos/wiki/'], ['/jev/demos/wiki/AC/DC', '/jev/demos/wiki/'], ['/jev/demos/wiki/app.js', '/jev/demos/wiki/app.js'], ['/jev/demos/wiki/split.js', '/jev/demos/wiki/split.js'], ['/jev/demos/wiki/sentences/1a2b3c.json', '/jev/demos/wiki/sentences/1a2b3c.json'], ['/jev/demos/wiki/sentences/index.json', '/jev/demos/wiki/sentences/index.json'], ['/jev/demos/wiki/sentences/x.js', '/jev/demos/wiki/']]) {
 		fetched.length = 0;
 		const r = await run(path);
 		assert.equal(r.status, 200, path);

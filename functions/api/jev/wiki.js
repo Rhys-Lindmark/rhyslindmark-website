@@ -5,6 +5,8 @@
 // Wikipedia itself, so the key never reads text a visitor supplied.
 //   { title }                 -> the question packs; cached per article revision
 //   { title, questions: [...] } -> up to 10 of the reader's own yes/no questions
+//   { title, mode: 'sentences' } -> five yes/no questions about every sentence,
+//                                   in parallel requests; cached per revision
 //
 // Cached answers come back with no human check and no cost. Anything that
 // calls Jev goes through the same gate as /api/jev: a logged-in /jev viewer,
@@ -17,6 +19,7 @@ import { isJevViewer } from '../../_lib/jev-view.js';
 import {
   ENDPOINT, MIN_TEXT, WIKI_RESERVATION_MICROS, MAX_CUSTOM, MAX_CUSTOM_CHARS,
   fetchArticle, packRequest, customRequest, readPackAnswers, readCustomAnswers, validCustom, validTitle, cacheKey,
+  sentenceRequests, sentenceReservation, readSentenceAnswers, sentenceCacheKey,
 } from '../../_lib/wiki-odds.js';
 
 const CACHE_SECONDS = 30 * 86400;
@@ -44,7 +47,8 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
     if (!validTitle(body?.title)) return json({ error: 'Send the title of a Wikipedia article.' }, 400);
     const custom = validCustom(body.questions);
     if (!custom) return json({ error: `Send up to ${MAX_CUSTOM} questions of up to ${MAX_CUSTOM_CHARS} characters each.` }, 400);
-    const mode = custom.length ? 'custom' : 'packs';
+    if (body.mode !== undefined && body.mode !== 'sentences') return json({ error: 'Unknown mode.' }, 400);
+    const mode = body.mode === 'sentences' ? 'sentences' : custom.length ? 'custom' : 'packs';
 
     let page;
     try { page = await fetchArticle(body.title.trim(), fetcher); }
@@ -53,11 +57,14 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
     if (page.text.length < MIN_TEXT) return json({ error: 'This article is too short for Jev to judge.', too_short: true, title: page.title }, 422);
 
     const cache = getCache();
-    const key = mode === 'packs' ? new Request(cacheKey(page)) : null;
+    const key = mode === 'packs' ? new Request(cacheKey(page)) : mode === 'sentences' ? new Request(sentenceCacheKey(page)) : null;
     if (key && cache) {
       const hit = await cache.match(key).catch(() => null);
       if (hit) return json({ ...(await hit.json()), cached: true });
     }
+
+    const sentences = mode === 'sentences' ? sentenceRequests(page) : null;
+    if (sentences && !sentences.requests.length) return json({ error: 'This article has no sentences Jev can read.', too_short: true, title: page.title }, 422);
 
     const ip = request.headers.get('CF-Connecting-IP');
     if (!ip || ip.length > 45) return json({ error: 'Human verification is required.' }, 403);
@@ -83,13 +90,42 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
         humanUntil = setCookie.expires;
       }
       stage = 'reserve_allowance';
-      const limited = await reserve(env.JEV_DB, await clientIdentity(ip, env.JEV_KEY_SECRET), Date.now(), WIKI_RESERVATION_MICROS);
+      const micros = sentences ? sentenceReservation(sentences.requests) : WIKI_RESERVATION_MICROS;
+      const limited = await reserve(env.JEV_DB, await clientIdentity(ip, env.JEV_KEY_SECRET), Date.now(), micros);
       if (limited) return json({ error: limited }, 429, setCookie ? { 'Set-Cookie': setCookie.header } : {});
     } catch (e) {
       console.error(JSON.stringify({ event: 'wiki_odds_access_failure', stage, name: e?.name, message: String(e?.message || '').slice(0, 200) }));
       return json({ error: 'Verification or usage limits could not be checked. Please try again.' }, 503);
     }
     const out = (b, status = 200) => json(status === 200 ? { ...b, human_until: humanUntil } : b, status, setCookie ? { 'Set-Cookie': setCookie.header } : {});
+
+    const messages = { 402: 'Jev is paused: its usage allowance has been reached.', 429: 'Jev is busy. Wait a moment and try again.' };
+    const save = async result => {
+      if (key && cache) await cache.put(key, new Response(JSON.stringify(result), { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CACHE_SECONDS}` } })).catch(() => {});
+    };
+
+    if (sentences) {
+      const started = Date.now();
+      const ask = async (r, attempt = 0) => {
+        const res = await fetcher(ENDPOINT, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify(r.body), signal: AbortSignal.timeout(25000), redirect: 'manual' });
+        if (res.ok) return res.json();
+        await res.body?.cancel().catch(() => {});
+        if (attempt === 0 && (res.status === 429 || res.status >= 500)) { await new Promise(ok => setTimeout(ok, 1000)); return ask(r, 1); }
+        throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+      };
+      // Four at a time; one failed request fails the whole reading.
+      const datas = [];
+      try {
+        for (let i = 0; i < sentences.requests.length; i += 4) datas.push(...await Promise.all(sentences.requests.slice(i, i + 4).map(r => ask(r))));
+      } catch (e) {
+        return out({ error: messages[e.status] || 'Jev could not read every sentence. Please try again.' }, e.status === 429 ? 429 : 502);
+      }
+      let result;
+      try { result = { ...readSentenceAnswers(page, sentences.split, sentences.requests, datas), ms: Date.now() - started }; }
+      catch (e) { return out({ error: `Jev returned an unexpected response (${e.message}). Please try again.` }, 502); }
+      await save(result);
+      return out({ ...result, cached: false });
+    }
 
     const upstream = mode === 'packs' ? packRequest(page) : customRequest(page, custom);
     const started = Date.now();
@@ -98,7 +134,6 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
       const r = await fetcher(ENDPOINT, { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify(upstream), signal: AbortSignal.timeout(25000), redirect: 'manual' });
       if (!r.ok) {
         await r.body?.cancel().catch(() => {});
-        const messages = { 402: 'Jev is paused: its usage allowance has been reached.', 429: 'Jev is busy. Wait a moment and try again.' };
         return out({ error: messages[r.status] || 'Jev could not answer. Please try again.' }, r.status === 429 ? 429 : 502);
       }
       data = await r.json();
@@ -115,9 +150,7 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
     } catch (e) {
       return out({ error: `Jev returned an unexpected response (${e.message}). Please try again.` }, 502);
     }
-    if (key && cache) {
-      await cache.put(key, new Response(JSON.stringify(result), { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CACHE_SECONDS}` } })).catch(() => {});
-    }
+    await save(result);
     return out({ ...result, cached: false });
   };
 }

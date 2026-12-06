@@ -3,6 +3,8 @@
 // /api/jev/wiki, which fetches the same article itself and asks Jev. Articles
 // in the Random pool carry recorded answers (pool.json), so a first visit is
 // instant and costs nothing.
+import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-6';
+
 (() => {
   const BASE = '/jev/demos/wiki';
   const WIKI = 'https://en.wikipedia.org';
@@ -20,6 +22,42 @@
     organization: 'If an organization', event: 'If an event', creative_work: 'If a creative work',
     living_thing: 'If a living thing', topic: 'If a topic',
   };
+
+  // Short labels for the graded questions' five levels (the full wording Jev
+  // read is in functions/_lib/wiki-odds.js).
+  const SCORE_UI = {
+    'importance.reach': ['Reach', ['A few people', 'A community', 'A country', 'Many countries', 'Most of humanity']],
+    'importance.lasting': ['Has mattered for', ['A few years', 'A generation', 'A century', 'Centuries', 'All of history']],
+    'importance.without': ['World without it', ['No different', 'A niche changes', 'A country changes', 'Many change', 'Unrecognizable']],
+    'importance.known': ['Known by', ['Specialists', 'Enthusiasts', 'Its country', 'The educated world', 'Nearly everyone']],
+    'importance.builds_on': ['Builds on it', ['Nothing', 'A few topics', 'A subfield', 'A major field', 'Many fields']],
+    'facet.divisive': ['Divisive', ['Not at all', 'Mildly', 'Real debate', 'Heated', 'Bitterly']],
+    'facet.difficulty': ['Hard to grasp', ['Not at all', 'Easy', 'Some background', 'University level', 'Even for experts']],
+  };
+  const PARTS = ['importance.reach', 'importance.lasting', 'importance.without', 'importance.known', 'importance.builds_on'];
+  // Each Choice with the yes/no question that says whether any option fits.
+  const FACETS = [
+    ['facet.era', 'facet.era_specific', 'Era', 'Not tied to one era', {
+      prehistory: 'Prehistory', ancient: 'Ancient world', medieval: 'Middle Ages', early_modern: '1500–1800',
+      nineteenth_century: '1800s', twentieth_century: '1900s', twenty_first_century: 'Since 2000' }],
+    ['facet.region', 'facet.region_specific', 'Region', 'Global, or not tied to a place', {
+      europe: 'Europe', north_america: 'US and Canada', latin_america: 'Latin America', middle_east: 'Middle East and North Africa',
+      sub_saharan_africa: 'Africa south of the Sahara', russia_central_asia: 'Russia and Central Asia', south_asia: 'South Asia',
+      east_asia: 'East Asia', southeast_asia: 'Southeast Asia', oceania: 'Oceania' }],
+  ];
+  const TIER_TEXT = {
+    'top 100': 'Ranks with Wikipedia’s top 100 articles', 'top 1,000': 'Ranks with Wikipedia’s top 1,000 articles',
+    'top 10,000': 'Ranks with Wikipedia’s top 10,000 articles', 'top 50,000': 'Ranks with Wikipedia’s top 50,000 articles',
+    'beyond the top 50,000': 'Below Wikipedia’s top 50,000 articles',
+  };
+  // A Score's expected level, and the importance model, as in wiki-odds.js.
+  const expected = probs => probs.reduce((sum, p, i) => sum + p * i, 0);
+  function importance(scores, model) {
+    if (!model) return null;
+    const x = model.parts.reduce((sum, id, i) => sum + model.weights[i] * expected(scores[id]), model.intercept);
+    const tier = model.tiers.find(t => x >= t.from) || model.tiers[model.tiers.length - 1];
+    return { value: Math.max(0, Math.min(100, Math.round(100 * (x - model.min) / (model.max - model.min)))), tier: tier.label, raw: x };
+  }
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -90,7 +128,7 @@
   // ---------- recorded answers for the Random pool ----------
   let poolPromise = null;
   const EMPTY_POOL = { kinds: [], questions: [], articles: {} };
-  const pool = () => (poolPromise ||= fetch(`${BASE}/pool.json?v=wo-1`).then(r => r.ok ? r.json() : EMPTY_POOL).catch(() => EMPTY_POOL));
+  const pool = () => (poolPromise ||= fetch(`${BASE}/pool.json?v=wo-3`).then(r => r.ok ? r.json() : EMPTY_POOL).catch(() => EMPTY_POOL));
   // pool.json stores each article's probabilities in question order; this
   // rebuilds the same shape /api/jev/wiki returns.
   function recorded(p, title) {
@@ -98,11 +136,199 @@
     if (!a) return null;
     const kinds = p.kinds.map((k, i) => [k, a.k[i]]).sort((x, y) => y[1] - x[1]);
     const rows = p.questions.map(([id, pack, q], i) => ({ id: `${pack}.${id}`, pack, text: q.replaceAll('{t}', title), p: a.p[i] }));
-    return { title, revid: a.r, chars: a.c, questions: p.questions.length + 1, kind: kinds[0][0], kinds, rows, usage: { tokens: a.t, cost: a.t * 0.042 / 1e6 }, recorded: true };
+    const scores = Object.fromEntries((p.scores || []).map(([id], i) => [id, a.s[i]]));
+    const choices = Object.fromEntries((p.choices || []).map(([id, , options], i) => [id, options.map((k, j) => [k, a.ch[i][j]]).sort((x, y) => y[1] - x[1])]));
+    const companions = Object.fromEntries((p.companions || []).map(([id], i) => [id, a.cp[i]]));
+    const questions = 1 + p.questions.length + (p.scores || []).length + (p.choices || []).length + (p.companions || []).length;
+    return { title, revid: a.r, chars: a.c, questions, kind: kinds[0][0], kinds, rows, scores, choices, companions, importance: importance(scores, p.importance), usage: { tokens: a.t, cost: a.t * 0.042 / 1e6 }, recorded: true };
+  }
+
+  // ---------- every sentence ----------
+  // The page splits Wikipedia's plain text itself, with the same code as the
+  // API (split.js), and lines Jev's answers up with its sentences by hash. A
+  // sentence edited since the answers were recorded simply has none.
+  const SENT_UI = {
+    true: { label: 'True', flag: p => p < 70, count: n => `${n} not clearly true`, top: 'Least likely true', low: true, color: 'false' },
+    disputed: { label: 'Disputed', flag: p => p >= 70, count: n => `${n} disputed`, top: 'Most disputed', color: 'disputed' },
+    evidence: { label: 'Gives evidence', flag: p => p >= 70, count: n => `${n} with numbers or sources`, top: 'Most specific', color: 'evidence' },
+    opinion: { label: 'Opinion', flag: p => p >= 70, count: n => `${n} opinions`, top: 'Most opinionated', color: 'opinion' },
+    tell: { label: 'Worth telling a friend', flag: p => p >= 70, count: n => `${n} worth telling`, top: 'Most worth telling', bottom: 'Dullest', color: 'tell' },
+  };
+  let sentIndexPromise = null;
+  const sentIndex = () => (sentIndexPromise ||= fetch(`${BASE}/sentences/index.json?v=wo-6`).then(r => r.ok ? r.json() : []).catch(() => []).then(l => new Set(l)));
+
+  async function fetchExtract(title) {
+    const u = `${WIKI}/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=wiki&redirects=1&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(title)}`;
+    const p = (await (await fetch(u)).json())?.query?.pages?.[0];
+    if (!p || typeof p.extract !== 'string') throw new Error('Wikipedia’s text for this article could not be loaded.');
+    return cleanExtract(p.extract);
+  }
+
+  async function readSentences(title) {
+    const [text, recordedSet] = await Promise.all([fetchExtract(title), sentIndex()]);
+    const split = splitArticle(text);
+    let data = null;
+    if (recordedSet.has(title)) {
+      const r = await fetch(`${BASE}/sentences/${hash(title)}.json?v=wo-6`).catch(() => null);
+      if (r?.ok && /json/.test(r.headers.get('Content-Type') || '')) data = { ...(await r.json()), recorded: true };
+    }
+    data ||= await callApi({ title, mode: 'sentences' });
+    const byHash = new Map();
+    data.h.forEach((h, i) => { if (!byHash.has(h)) byHash.set(h, data.p[i]); });
+    const sentences = split.sentences.map(s => ({ ...s, p: byHash.get(s.h) || null }));
+    return { ...data, sections: split.sections, sentences, answered: sentences.filter(s => s.p).length, truncated: split.truncated };
+  }
+
+  // Character-level map of the rendered article's prose, so a sentence's text
+  // can become a Range. Footnote markers, tables and captions are skipped:
+  // Wikipedia's plain text leaves them out too.
+  function indexArticle(root) {
+    const nodes = [], offs = [];
+    let text = '', space = true;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.parentElement.closest('sup, .mw-ref, .reference, style, script, table, figure, figcaption, .hatnote, .navbox, .gallery') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    });
+    for (let n; (n = walker.nextNode());) {
+      const d = n.data;
+      for (let i = 0; i < d.length; i++) {
+        const ws = /\s/.test(d[i]);
+        if (ws && space) continue;
+        text += ws ? ' ' : d[i]; nodes.push(n); offs.push(i); space = ws;
+      }
+    }
+    return { text, nodes, offs };
+  }
+
+  function sentenceRanges(sentences) {
+    const root = document.querySelector('#article .mw');
+    if (!root) return [];
+    const { text, nodes, offs } = indexArticle(root);
+    let cursor = 0;
+    return sentences.map(s => {
+      const needle = normalize(s.text);
+      let at = text.indexOf(needle, cursor), len = needle.length;
+      if (at < 0) { at = text.indexOf(needle.slice(0, 60), cursor); len = Math.min(needle.length, text.length - at); }
+      if (at < 0) return null;
+      cursor = at + len;
+      const r = document.createRange();
+      try { r.setStart(nodes[at], offs[at]); r.setEnd(nodes[at + len - 1], offs[at + len - 1] + 1); } catch { return null; }
+      return r;
+    });
+  }
+
+  const canHighlight = typeof CSS !== 'undefined' && 'highlights' in CSS && typeof Highlight === 'function';
+  function paintHighlights() {
+    if (!canHighlight) return;
+    for (const c of Object.values(SENT_UI)) CSS.highlights.delete(`jev-${c.color}`);
+    const sd = view.sent;
+    if (!sd?.sentences || !view.highlight) return;
+    const q = sd.questions.indexOf(view.highlight), ui = SENT_UI[view.highlight];
+    view.ranges ||= sentenceRanges(sd.sentences);
+    const marked = sd.sentences.map((s, i) => s.p && ui.flag(s.p[q]) ? view.ranges[i] : null).filter(Boolean);
+    CSS.highlights.set(`jev-${ui.color}`, new Highlight(...marked));
+  }
+
+  function focusSentence(i) {
+    const sd = view.sent;
+    view.ranges ||= sentenceRanges(sd.sentences);
+    const r = view.ranges[i];
+    if (!r) return;
+    const rect = r.getBoundingClientRect();
+    window.scrollTo({ top: window.scrollY + rect.top - 140, behavior: 'smooth' });
+    if (canHighlight) {
+      CSS.highlights.set('jev-focus', new Highlight(r));
+      clearTimeout(focusSentence.t); focusSentence.t = setTimeout(() => CSS.highlights.delete('jev-focus'), 2600);
+    }
+    showSentencePop(i, rect);
+  }
+
+  // Click a sentence in the article: its five answers.
+  function showSentencePop(i, rect) {
+    const sd = view.sent, s = sd.sentences[i];
+    let pop = $('sent-pop');
+    if (!pop) { pop = document.createElement('div'); pop.id = 'sent-pop'; pop.className = 'sent-pop'; document.body.append(pop); }
+    if (!s.p) { pop.hidden = true; return; }
+    pop.innerHTML = `<div class="sp-head">This sentence <button class="x" aria-label="Close">×</button></div>` + sd.questions.map((id, q) => {
+      const v = s.p[q];
+      return `<div class="row ${band(v / 100)}"><div class="q">${SENT_UI[id].label}</div><div class="p">${v}%</div><div class="bar"><i style="width:${Math.max(v, 1)}%"></i></div></div>`;
+    }).join('');
+    pop.hidden = false;
+    const w = Math.min(280, window.innerWidth - 24);
+    pop.style.width = `${w}px`;
+    pop.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - w - 12))}px`;
+    pop.style.top = `${rect.bottom + 8 + window.scrollY}px`;
+    pop.querySelector('.x').onclick = () => { pop.hidden = true; };
+  }
+
+  function sentenceAt(x, y) {
+    const sd = view.sent;
+    if (!sd?.sentences) return -1;
+    let node, offset;
+    if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(x, y); node = c?.offsetNode; offset = c?.offset; }
+    else if (document.caretRangeFromPoint) { const c = document.caretRangeFromPoint(x, y); node = c?.startContainer; offset = c?.startOffset; }
+    if (!node) return -1;
+    view.ranges ||= sentenceRanges(sd.sentences);
+    return view.ranges.findIndex(r => { try { return r && r.comparePoint(node, offset) === 0; } catch { return false; } });
+  }
+
+  function sentencesHtml() {
+    const sd = view.sent;
+    if (!sd) return '';
+    if (sd.loading) return `<section class="sent"><h3>Every sentence</h3><p class="muted small">Jev is reading every sentence…</p><div class="skel"></div><div class="skel"></div></section>`;
+    if (sd.error) return `<section class="sent"><h3>Every sentence</h3><p class="err small">${esc(sd.error)}</p></section>`;
+    const answered = sd.sentences.filter(s => s.p);
+    const n = answered.length;
+    if (!n) return '';
+    const all = n < sd.sentences.length ? `${n} of the ${sd.sentences.length}` : sd.truncated ? `the first ${n}` : `all ${n}`;
+    const rows = sd.questions.map((id, q) => {
+      const ui = SENT_UI[id]; if (!ui) return '';
+      const mean = Math.round(answered.reduce((a, s) => a + s.p[q], 0) / n);
+      const flagged = answered.filter(s => ui.flag(s.p[q])).length;
+      const open = view.sentOpen === id;
+      return `<div class="srow${open ? ' open' : ''}" data-sent="${id}">
+        <div class="sr-top"><span class="sr-l">${ui.label}</span><span class="sr-v">${mean}%</span></div>
+        <div class="bar sbar ${ui.color}"><i style="width:${Math.max(mean, 1)}%"></i></div>
+        <div class="sr-n muted">${ui.count(flagged)} <span class="chev">${open ? '▴' : '▾'}</span></div>
+      </div>${open ? sentDetailHtml(id, q) : ''}`;
+    }).join('');
+    return `<section class="sent"><h3>Every sentence</h3>
+      <p class="sent-lede">Jev read ${all} sentences and answered five questions about each. Click a row for the sentences behind it.</p>
+      ${rows}</section>`;
+  }
+
+  function sentDetailHtml(id, q) {
+    const sd = view.sent, ui = SENT_UI[id];
+    const scored = sd.sentences.map((s, i) => [s, i]).filter(([s]) => s.p);
+    scored.sort((a, b) => ui.low ? a[0].p[q] - b[0].p[q] : b[0].p[q] - a[0].p[q]);
+    const item = ([s, i]) => `<li><button class="sent-link" data-focus="${i}"><span class="pct">${s.p[q]}%</span> ${esc(s.text.length > 220 ? s.text.slice(0, 217) + '…' : s.text)}</button></li>`;
+    // Sections with at least three answered sentences, by their average.
+    const bySec = new Map();
+    for (const [s] of scored) { const v = bySec.get(s.section) || []; v.push(s.p[q]); bySec.set(s.section, v); }
+    const secs = [...bySec].filter(([, v]) => v.length >= 3).map(([k, v]) => [sd.sections[k], Math.round(v.reduce((a, b) => a + b, 0) / v.length), v.length]);
+    secs.sort((a, b) => ui.low ? a[1] - b[1] : b[1] - a[1]);
+    const hl = canHighlight ? `<button class="hl-btn ${ui.color}${view.highlight === id ? ' on' : ''}" data-hl="${id}">${view.highlight === id ? 'Hide highlights' : 'Highlight them in the article'}</button>` : '';
+    return `<div class="sdetail">${hl}
+      <h4>${ui.top}</h4><ol>${scored.slice(0, 5).map(item).join('')}</ol>
+      ${ui.bottom ? `<h4>${ui.bottom}</h4><ol>${scored.slice(-3).reverse().map(item).join('')}</ol>` : ''}
+      ${secs.length > 1 ? `<h4>By section</h4>${secs.slice(0, 5).map(([h, v, c]) => `<div class="secrow"><span>${esc(h)}</span><span class="muted">${c} sentences</span><b>${v}%</b></div>`).join('')}` : ''}
+    </div>`;
+  }
+
+  async function askSentences(title, seq) {
+    view.sent = { loading: true }; renderOdds();
+    try {
+      const sd = await readSentences(title);
+      if (seq !== view.seq) return;
+      view.sent = sd;
+    } catch (e) {
+      if (seq !== view.seq) return;
+      view.sent = { error: e.data?.too_short ? 'Too few sentences to read.' : e.message };
+    }
+    renderOdds();
   }
 
   // ---------- state ----------
-  const view = { title: null, odds: null, customRows: null, loading: false, customLoading: false, error: null, customError: null, showAll: false, needHuman: false, seq: 0 };
+  const view = { sent: null, sentOpen: null, highlight: null, ranges: null, title: null, odds: null, customRows: null, loading: false, customLoading: false, error: null, customError: null, showAll: false, needHuman: false, seq: 0 };
 
   // ---------- article ----------
   function sanitize(doc) {
@@ -183,6 +409,37 @@
     const x = row.pack === 'custom' ? `<button class="x" data-remove="${row.index}" title="Stop asking this" aria-label="Remove">×</button>` : '';
     return `<div class="row ${band(row.p)}"><div class="q">${esc(row.text)}</div><div class="p" title="${odds(row.p)}">${pct}%</div>${x}<div class="bar"><i style="width:${Math.max(pct, 1)}%"></i></div></div>`;
   }
+  // A five-level Score as a meter filled to its expected level, labelled with
+  // the nearest level. The tooltip has the whole distribution.
+  function meterHtml(id, probs) {
+    const [label, levels] = SCORE_UI[id];
+    const e = expected(probs);
+    const dist = probs.map((p, i) => `${levels[i]}: ${Math.round(p * 100)}%`).join('\n');
+    return `<div class="meter-row" title="${esc(dist)}"><span class="ml">${label}</span><span class="meter"><i style="width:${Math.max(2, e / 4 * 100)}%"></i></span><span class="mv">${levels[Math.round(e)]}</span></div>`;
+  }
+  // Choice + companion: above 0.7 the top option stands, below 0.3 "none fits"
+  // is the answer, and in between the top option is shown as loose.
+  function facetHtml([cid, nid, label, none, names], o) {
+    const top = o.choices[cid], tied = o.companions[nid];
+    let v;
+    if (tied <= 0.3) v = `<span class="muted">${none}</span>`;
+    else {
+      const [k, p] = top[0];
+      const alt = p < 0.5 && top[1] ? ` <span class="muted">or ${names[top[1][0]]} ${Math.round(top[1][1] * 100)}%</span>` : '';
+      v = `<b>${names[k]}</b> <span class="muted">${Math.round(p * 100)}%</span>${alt}${tied < 0.7 ? ' <span class="muted">· loosely</span>' : ''}`;
+    }
+    return `<div class="facet" title="Tied to one ${label.toLowerCase() === 'era' ? 'period' : 'place'}: ${Math.round(tied * 100)}%"><span class="ml">${label}</span><span>${v}</span></div>`;
+  }
+  function profileHtml(o) {
+    if (!o.scores || !o.scores['importance.reach']) return '';
+    return `<section><h3>Why it matters this much</h3>${PARTS.map(id => meterHtml(id, o.scores[id])).join('')}</section>` +
+      `<section><h3>When, where, how hard</h3>${FACETS.map(f => facetHtml(f, o)).join('')}${meterHtml('facet.divisive', o.scores['facet.divisive'])}${meterHtml('facet.difficulty', o.scores['facet.difficulty'])}</section>`;
+  }
+  function importanceHtml(o) {
+    const imp = o.importance;
+    if (!imp) return '';
+    return `<div class="imp"><div class="imp-n">${imp.value}<span>/100</span></div><div class="imp-t"><b>Importance.</b> ${TIER_TEXT[imp.tier] || imp.tier}<br><span class="muted small">Average of Jev’s five judgments below, on tiers fitted to Wikipedia editors’ own ranking (Vital articles)</span></div></div>`;
+  }
   const section = (pack, rows) => rows.length ? `<section><h3>${PACK_LABELS[pack]}</h3>${rows.map(rowHtml).join('')}</section>` : '';
 
   function renderOdds() {
@@ -192,12 +449,12 @@
     if (view.error) {
       body = `<p class="err">${esc(view.error)}</p>${view.retry ? '<button class="primary" data-act="retry">Try again</button>' : ''}`;
     } else if (!o) {
-      body = `<p class="muted">Jev is reading the article…</p>${'<div class="skel"></div>'.repeat(6)}`;
+      body = sentencesHtml() + `<p class="muted">Jev is reading the article…</p>${'<div class="skel"></div>'.repeat(4)}`;
     } else {
       const [top, p] = o.kinds[0];
       const second = o.kinds[1];
       const or = p < 0.6 && second ? ` <span class="muted">or ${KIND_LABELS[second[0]]} ${Math.round(second[1] * 100)}%</span>` : '';
-      head = `<p class="kind">Jev reads this as <b>${KIND_LABELS[top]}</b> <span class="muted">${Math.round(p * 100)}%</span>${or}</p>`;
+      head = `${importanceHtml(o)}<p class="kind">Jev reads this as <b>${KIND_LABELS[top]}</b> <span class="muted">${Math.round(p * 100)}%</span>${or}</p>`;
       const shownPacks = ['general', top];
       const customRows = view.customRows || [];
       let customBlock = '';
@@ -208,13 +465,15 @@
       }
       const hidden = [...new Set(o.rows.map(r => r.pack))].filter(pk => !shownPacks.includes(pk));
       const hiddenCount = o.rows.filter(r => hidden.includes(r.pack)).length;
-      body = customBlock + shownPacks.map(pk => section(pk, o.rows.filter(r => r.pack === pk))).join('') +
+      body = sentencesHtml() + profileHtml(o) + customBlock + shownPacks.map(pk => section(pk, o.rows.filter(r => r.pack === pk))).join('') +
         `<button class="more" data-act="more">${view.showAll ? 'Hide' : 'Show'} the other ${hiddenCount} answers</button>` +
         `<p class="more-note muted">Jev answered them in the same call, in case the article was another kind.</p>` +
         (view.showAll ? hidden.map(pk => section(pk, o.rows.filter(r => r.pack === pk))).join('') : '');
     }
     const n = custom.list().length;
-    const meta = o ? `${o.recorded ? 'Recorded answers' : o.cached ? 'Cached answers' : '1 Jev call'} · ${o.questions} questions · ${kTokens(o.usage.tokens)} tokens · ${money(o.usage.cost)}${o.recorded || o.cached ? '' : ` · ${(o.ms / 1000).toFixed(1)} s`}` : '';
+    const sd = view.sent?.usage ? view.sent : null;
+    const sentMeta = sd ? `<br>Every sentence: ${sd.recorded ? 'recorded answers' : sd.cached ? 'cached answers' : `${sd.calls} Jev calls in parallel`} · ${sd.sentences.length * sd.questions.length} questions · ${kTokens(sd.usage.tokens)} tokens · ${money(sd.usage.cost)}${sd.recorded || sd.cached ? '' : ` · ${(sd.ms / 1000).toFixed(1)} s`}` : '';
+    const meta = o ? `${o.recorded ? 'Recorded answers' : o.cached ? 'Cached answers' : '1 Jev call'} · ${o.questions} questions · ${kTokens(o.usage.tokens)} tokens · ${money(o.usage.cost)}${o.recorded || o.cached ? '' : ` · ${(o.ms / 1000).toFixed(1)} s`}${sentMeta}` : '';
     box.innerHTML = `
       <div class="card">
         <div class="card-head"><div class="brand-sm"><span class="dot"></span>Jev’s odds</div><button class="share" data-act="share" title="Copy a link to this page">Share</button></div>
@@ -246,6 +505,13 @@
         } catch {}
       }
     }));
+    box.querySelectorAll('[data-sent]').forEach(el => el.addEventListener('click', () => {
+      view.sentOpen = view.sentOpen === el.dataset.sent ? null : el.dataset.sent; renderOdds();
+    }));
+    box.querySelectorAll('[data-hl]').forEach(el => el.addEventListener('click', () => {
+      view.highlight = view.highlight === el.dataset.hl ? null : el.dataset.hl; paintHighlights(); renderOdds();
+    }));
+    box.querySelectorAll('[data-focus]').forEach(el => el.addEventListener('click', () => focusSentence(Number(el.dataset.focus))));
     box.querySelectorAll('[data-remove]').forEach(el => el.addEventListener('click', () => {
       const l = custom.list(); l.splice(Number(el.dataset.remove), 1); custom.save(l);
       if (view.customRows) view.customRows = l.length ? null : [];
@@ -288,7 +554,9 @@
   // ---------- navigation ----------
   async function go(title, { replace = false, push = true } = {}) {
     const seq = ++view.seq;
-    Object.assign(view, { title, odds: null, customRows: null, error: null, customError: null, showAll: false, retry: false });
+    Object.assign(view, { title, odds: null, customRows: null, error: null, customError: null, showAll: false, retry: false, sent: null, sentOpen: null, highlight: null, ranges: null });
+    paintHighlights();
+    if ($('sent-pop')) $('sent-pop').hidden = true;
     $('article-head').innerHTML = `<p class="loading">Loading ${esc(title)}…</p>`;
     $('article').innerHTML = '';
     renderOdds();
@@ -305,6 +573,7 @@
     if (push) history[replace ? 'replaceState' : 'pushState']({ title: a.title }, '', url);
     document.title = `${a.title} · Wiki Odds`;
     renderArticle(a);
+    askSentences(a.title, seq);
     try {
       await askOdds(a.title, seq);
       if (seq !== view.seq) return;
@@ -319,7 +588,10 @@
 
   async function randomTitle() {
     const p = await pool();
-    const titles = Object.keys(p.articles).filter(t => t !== view.title);
+    const withSentences = await sentIndex();
+    let titles = Object.keys(p.articles).filter(t => t !== view.title);
+    // Prefer articles whose every-sentence reading is recorded too (free).
+    if (withSentences.size >= 50) { const both = titles.filter(t => withSentences.has(t)); if (both.length) titles = both; }
     if (titles.length) return titles[Math.floor(Math.random() * titles.length)];
     const r = await fetch(`${WIKI}/api/rest_v1/page/random/summary`).then(r => r.json());
     return r.titles?.normalized || r.title;
@@ -331,6 +603,17 @@
     e.preventDefault();
     if (a.dataset.home !== undefined) randomTitle().then(t => go(t));
     else go(a.dataset.title);
+  });
+  $('article').addEventListener('click', e => {
+    if (e.target.closest('a, button') || !view.sent?.sentences || String(getSelection()).length) return;
+    const i = sentenceAt(e.clientX, e.clientY);
+    const pop = $('sent-pop');
+    if (i < 0) { if (pop) pop.hidden = true; return; }
+    const r = view.ranges[i];
+    const rects = [...r.getClientRects()];
+    const hit = rects.find(x => e.clientY >= x.top && e.clientY <= x.bottom) || r.getBoundingClientRect();
+    if (canHighlight) { CSS.highlights.set('jev-focus', new Highlight(r)); clearTimeout(focusSentence.t); focusSentence.t = setTimeout(() => CSS.highlights.delete('jev-focus'), 2600); }
+    showSentencePop(i, hit);
   });
   $('random').addEventListener('click', async () => go(await randomTitle()));
   window.addEventListener('popstate', e => { const t = e.state?.title || titleFromUrl(); if (t) go(t, { push: false }); });
