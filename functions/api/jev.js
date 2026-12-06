@@ -3,7 +3,7 @@ import { loadKey } from '../_lib/jev-key.js';
 import { databaseFor } from '../_lib/jev-database.js';
 import { isJevViewer } from '../_lib/jev-view.js';
 import { lintQuestions, lintInput, lintAnswers, FLAG_AT, REWRITE_MODEL, rewriteMessages, parseRewrite, relintFeedback } from '../_lib/jev-lint.js';
-import { MAX_PROMPT_CHARS, WORKERS_MODEL, draftModel, viaWorkers, fitQuestions, fitAnswers, fitVerdict, draftMessages, reviseMessage, parseDraft, tryInput, tryAnswers } from '../_lib/prompt2jev.js';
+import { MAX_PROMPT_CHARS, OPENROUTER_MODEL, WORKERS_MODEL, draftModel, viaWorkers, fitQuestions, fitAnswers, fitVerdict, draftMessages, reviseMessage, parseDraft, tryInput, tryAnswers } from '../_lib/prompt2jev.js';
 const ENDPOINT = 'https://api.typesafe.ai/v1/systemone';
 const labels = ['supported', 'contradicted', 'insufficient'];
 const THROWS = ['rock', 'paper', 'scissors'];
@@ -64,7 +64,38 @@ export function carettaQuestions() {
     } }
   };
 }
+// Cascade: when Jev isn't sure (0.3 < p < 0.7), ask a bigger model the same yes/no
+// question and let code use its answer. The model is the repo's cheap open-weight pick
+// (OPENROUTER_MODEL in _lib/prompt2jev.js: deepseek/deepseek-v4.1-flash-1017, picked
+// 2026-11-22, price re-checked 2026-12-03), not a frontier model.
+export const CARETTA_ESCALATE_MODEL = OPENROUTER_MODEL;
+const carettaUnsure = p => p > 0.3 && p < 0.7;
+export function escalateMessages(state, q) {
+  return [
+    { role: 'system', content: 'You answer one yes/no question about a live sales-call transcript. Reply with exactly one word: yes or no.' },
+    { role: 'user', content: `State (JSON):\n${JSON.stringify(state)}\n\nQuestion: ${q.instructions}\nYes means: ${q.criteria.true}\nNo means: ${q.criteria.false}\n\nReply yes or no.` }
+  ];
+}
+async function escalate(env, fetcher, state, q) {
+  const started = Date.now();
+  try {
+    const r = await fetcher('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST', headers: { Authorization: `Bearer ${env.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json', 'X-Title': 'jev-caretta' },
+      body: JSON.stringify({ model: CARETTA_ESCALATE_MODEL, messages: escalateMessages(state, q), max_tokens: 400, temperature: 0, reasoning: { effort: 'low', exclude: true } }),
+      signal: AbortSignal.timeout(6000), redirect: 'manual'
+    });
+    if (!r.ok) { await r.body?.cancel().catch(() => {}); throw Error(`openrouter_${r.status}`); }
+    const text = String((await readJSON(r))?.choices?.[0]?.message?.content || '').trim().toLowerCase();
+    const m = text.match(/\b(yes|no)\b/);
+    if (!m) throw Error('unparseable');
+    return { answer: m[1] === 'yes', model: CARETTA_ESCALATE_MODEL, ms: Date.now() - started };
+  } catch (error) {
+    console.warn(JSON.stringify({ event: 'caretta_escalate_failed', message: String(error?.message || '').slice(0, 120) }));
+    return { failed: true, model: CARETTA_ESCALATE_MODEL, ms: Date.now() - started };
+  }
+}
 const validCaretta = b => typeof b?.now === 'string' && b.now.trim() && b.now.length <= CARETTA_MAX_NOW
+  && (b.escalate === undefined || typeof b.escalate === 'boolean')
   && (b.earlier === undefined || (Array.isArray(b.earlier) && b.earlier.length <= CARETTA_MAX_EARLIER && b.earlier.every(s => typeof s === 'string' && s.trim() && s.length <= CARETTA_MAX_LINE)));
 // Model Router. Jev makes the judgments about a prompt; the page's truth table
 // (public/jev/router.js) turns them into a model level and a reasoning level.
@@ -372,7 +403,16 @@ export function createHandler(fetcher = (...args) => fetch(...args)) {
         if (!probability(p) || !probability(clear)) return out({ error: 'Jev returned an unexpected response. Please try again.' }, 502);
         const model = typeof data.model === 'string' ? data.model : MODEL;
         // Echo the exact call (minus the key) so the page can show request → response → decision.
-        return out({ model, p, clear, elapsed_ms: Date.now() - started, request: upstream, response: { model, answers: { asking: { type: 'noul', noul: p }, clear: { type: 'noul', noul: clear } } } });
+        const jev_ms = Date.now() - started;
+        // Escalate only what code will read: `asking` when unsure; `clear` when unsure and asking is yes.
+        const escalated = {};
+        if (body.escalate && env.OPENROUTER_API_KEY) {
+          const qs = upstream.questions, jobs = [];
+          if (carettaUnsure(p)) jobs.push(escalate(env, fetcher, upstream.state, qs.asking).then(r => { escalated.asking = r; }));
+          if (carettaUnsure(clear) && p >= 0.7) jobs.push(escalate(env, fetcher, upstream.state, qs.clear).then(r => { escalated.clear = r; }));
+          await Promise.all(jobs);
+        }
+        return out({ model, p, clear, escalated, elapsed_ms: jev_ms, total_ms: Date.now() - started, request: upstream, response: { model, answers: { asking: { type: 'noul', noul: p }, clear: { type: 'noul', noul: clear } } } });
       }
       if (lint) {
         const judgments = lintAnswers(data?.answers);

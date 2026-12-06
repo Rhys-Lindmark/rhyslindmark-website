@@ -46,3 +46,18 @@ test('caretta asks one Noul about the live partial, leaves out empty history, an
   assert.equal((await h({request:make(carettaBody('and does it',['we use Salesforce today']))})).status,200);
   assert.deepEqual(seen,[{buyer_speaking_now:'how much does the enterprise plan'},{buyer_speaking_now:'and does it',buyer_said_earlier:['we use Salesforce today']}]);});
 test('caretta rejects bad input and bad answers',async()=>{let calls=0;const h=createHandler(()=>{calls++;throw Error();});for(const body of [carettaBody(''),carettaBody('x'.repeat(601)),carettaBody('hi','nope'),carettaBody('hi',['a','b','c','d','e']),carettaBody('hi',[''])])assert.equal((await h({request:make(body)})).status,400);assert.equal(calls,0);for(const payload of [{answers:{}},{answers:{asking:{noul:1.5},clear:{noul:.5}}},{answers:{asking:{noul:.5}}}])assert.equal((await createHandler(async()=>Response.json(payload))({request:make(carettaBody('hi'))})).status,502);});
+test('caretta escalates only unsure answers code will read, to the cheap OpenRouter model',async()=>{
+  const seen=[];const mk=(asking,clear,reply='Yes.')=>createHandler(async(url,init)=>{if(url.includes('openrouter')){const b=JSON.parse(init.body);seen.push(b.model);assert.equal(b.model,'deepseek/deepseek-v4.1-flash-1017');return Response.json({choices:[{message:{content:reply}}]});}return Response.json({model:'jev-test',answers:{asking:{noul:asking},clear:{noul:clear}}});});
+  const env=h=>h;const body=(now)=>({...carettaBody(now),escalate:true});
+  const call=async(h)=>{const r=await h({request:make(body('how long does'))});assert.equal(r.status,200);return r.json();};
+  // OPENROUTER_API_KEY isn't in the test env by default: no escalation, no error.
+  let b=await call(mk(.5,.5));assert.deepEqual(b.escalated,{});
+  const withKey=fetcher=>{const h=rawCreateHandler(fetcher);const db={prepare(){return {bind(){return {async first(){return {uses:1,reserved_micros:10000}},async run(){return {}}}}}}};return c=>h({...c,env:{JEV_ENABLED:'1',JEV_API_KEY:'test-key-placeholder',JEV_TURNSTILE_SECRET:'t',JEV_KEY_SECRET:'s',JEV_DB:db,OPENROUTER_API_KEY:'or-test'}});};
+  const jevThen=(asking,clear,reply)=>withKey(async(url,init)=>{if(url.includes('siteverify'))return Response.json({success:true,hostname:'ai.rhyslindmark.com',action:'jev_check'});if(url.includes('openrouter')){seen.push(JSON.parse(init.body).messages[1].content.includes('already say')?'clear':'asking');return reply instanceof Error?Promise.reject(reply):Response.json({choices:[{message:{content:reply}}]});}return Response.json({model:'jev-test',answers:{asking:{noul:asking},clear:{noul:clear}}});});
+  seen.length=0;b=await call(jevThen(.5,.5,'Yes'));assert.deepEqual(seen,['asking']);assert.equal(b.escalated.asking.answer,true);assert.ok(!('clear' in b.escalated));
+  seen.length=0;b=await call(jevThen(.9,.5,'no'));assert.deepEqual(seen,['clear']);assert.equal(b.escalated.clear.answer,false);
+  seen.length=0;b=await call(jevThen(.9,.9,'yes'));assert.deepEqual(seen,[]);
+  seen.length=0;b=await call(jevThen(.5,.5,'maybe'));assert.equal(b.escalated.asking.failed,true);
+  seen.length=0;b=await call(jevThen(.5,.5,new Error('down')));assert.equal(b.escalated.asking.failed,true);
+  assert.equal((await jevThen(.5,.5,'yes')({request:make({...carettaBody('hi'),escalate:'yes'})})).status,400);
+});

@@ -2,7 +2,7 @@
 // /api/jev (demo: 'caretta'), which asks Jev one Noul (wording lives in
 // functions/api/jev.js, carettaQuestions). Everything here is plain code:
 // scheduling calls, and the rule that decides when to fetch an answer card.
-import { createFlow } from './flow.js?v=flow-2';
+import { createFlow } from './flow.js?v=flow-3';
 const $ = id => document.getElementById(id);
 const flow = createFlow($('fl-svg'), $('fl-log'));
 const YES = 0.7, NO = 0.3;           // p >= YES reads as yes, p <= NO as no
@@ -37,8 +37,8 @@ function decisionLabel(pt) {
   if (pt.detect) return 'DETECT: get ready';
   if (trigger.stage === 'detected') return 'detected: not clear yet';
   if (trigger.stage === 'fetching') return 'fetching already';
-  if (pt.p >= YES) return `yes, ${trigger.run} of ${trigger.needed}: wait`;
-  if (pt.p <= NO) return 'no: re-armed';
+  if (pt.pa >= YES) return `yes, ${trigger.run} of ${trigger.needed}: wait`;
+  if (pt.pa <= NO) return 'no: re-armed';
   return 'not sure: run reset';
 }
 
@@ -46,7 +46,7 @@ function decisionLabel(pt) {
 let lines = [];          // finished utterances [{text, cards}]
 let now = '';            // what the buyer is saying right now
 let utterance = 0;       // index of the current utterance
-let openCard = null;     // the card waiting for its question to become clear
+let openCard = null, escalations = 0;     // the card waiting for its question to become clear
 let inflight = false, lastSent = '', points = [], cards = [], started = 0, calls = 0, failures = 0;
 let recognition = null, listening = false, sample = null;
 
@@ -64,20 +64,25 @@ async function send(text, utt) {
   flow.sent(text);
   const t0 = performance.now();
   try {
-    const r = await fetch('/api/jev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ demo: 'caretta', now: text, earlier: earlier.length ? earlier : undefined }), signal: AbortSignal.timeout(15000) });
+    const r = await fetch('/api/jev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ demo: 'caretta', now: text, earlier: earlier.length ? earlier : undefined, escalate: $('ct-escalate').checked }), signal: AbortSignal.timeout(15000) });
     let data; try { data = await r.json(); } catch { throw new Error('The server returned an unreadable response.'); }
     if (!r.ok) throw new Error(data.needs_human ? 'Log in to /jev to run this demo.' : (data.error || 'Jev could not answer.'));
     calls++; showError('');
     // A partial from an utterance that has since finished still counts toward its own run only.
     const stale = utt !== utterance;
-    const ev = stale ? {} : decide(data.p, data.clear);
-    const pt = { t, p: data.p, clear: data.clear, text, utt, detect: !!ev.detect, fetch: !!ev.fetch, stale, ms: data.elapsed_ms, rtt: Math.round(performance.now() - t0) };
+    // Cascade: where Jev wasn't sure and the bigger model answered, code uses its answer.
+    const esc = data.escalated || {};
+    const use = (p, e) => e && !e.failed ? (e.answer ? 1 : 0) : p;
+    const pa = use(data.p, esc.asking), pc = use(data.clear, esc.clear);
+    if (esc.asking || esc.clear) escalations++;
+    const ev = stale ? {} : decide(pa, pc);
+    const pt = { t, p: data.p, clear: data.clear, pa, pc, esc, text, utt, detect: !!ev.detect, fetch: !!ev.fetch, stale, ms: data.elapsed_ms, rtt: Math.round(performance.now() - t0) };
     pt.fired = pt.detect;
     points.push(pt);
     if (ev.dropped) closeCard('The buyer moved on before the question was clear.');
     if (ev.detect) addCard(pt);
     if (ev.fetch) fetchCard(pt);
-    flow.answered({ p: pt.p, clear: pt.clear, band: band(pt.p), ms: pt.ms, rtt: pt.rtt, decision: decisionLabel(pt), detect: pt.detect, fetch: pt.fetch, text, t });
+    flow.answered({ esc, p: pt.p, clear: pt.clear, band: band(pt.pa), ms: pt.ms, rtt: pt.rtt, decision: decisionLabel(pt), detect: pt.detect, fetch: pt.fetch, text, t });
     renderCall(data, pt);
     renderChart();
   } catch (e) {
@@ -208,7 +213,8 @@ function renderCall(data, pt) {
   $('wb-p').textContent = `${pt.p.toFixed(2)} · ${pt.clear.toFixed(2)}`;
   const b = band(pt.p); $('wb-band').textContent = 'asking · clear'; $('wb-band').className = `wb-band ${b}`;
   $('wb-ms').textContent = `${pt.ms} ms at the server`;
-  $('wb-decision').textContent = decisionLabel(pt);
+  const escNote = ['asking', 'clear'].filter(k => pt.esc[k]).map(k => pt.esc[k].failed ? `${k}: bigger model failed, kept Jev's answer` : `${k}: bigger model said ${pt.esc[k].answer ? 'yes' : 'no'} (${pt.esc[k].ms} ms)`).join(' · ');
+  $('wb-decision').textContent = decisionLabel(pt) + (escNote ? `\n↑ ${escNote}` : '');
   $('wb').classList.toggle('fired', pt.detect || pt.fetch);
   $('wb-run').textContent = `run = ${trigger.run} · armed = ${trigger.armed} · stage = ${trigger.stage}`;
 }
@@ -216,7 +222,7 @@ function renderStats() {
   const answered = points.filter(p => !p.gap);
   const ms = answered.map(p => p.ms).sort((a, b) => a - b);
   const med = ms.length ? ms[Math.floor(ms.length / 2)] : null;
-  $('ct-stats').textContent = calls ? `${calls} calls${med !== null ? ` · median ${med} ms` : ''}${failures ? ` · ${failures} failed` : ''}` : '';
+  $('ct-stats').textContent = calls ? `${calls} calls${med !== null ? ` · median ${med} ms` : ''}${escalations ? ` · ${escalations} sent to the bigger model` : ''}${failures ? ` · ${failures} failed` : ''}` : '';
 }
 function renderChart() {
   const svg = $('ct-chart'), W = svg.clientWidth || 700, H = 160, L = 34, R = 8, T = 8, B = 22;
@@ -241,7 +247,7 @@ function renderChart() {
     if (p.gap) continue;
     const c2 = add('circle', { cx: x(p.t), cy: y(p.clear), r: p.fetch ? 6 : 3, class: `pt2${p.fetch ? ' fetch' : ''}` });
     const t2 = document.createElementNS(ns, 'title'); t2.textContent = `${p.t.toFixed(1)} s · clear ${p.clear.toFixed(2)} · “${p.text}”`; c2.append(t2);
-    const c = add('circle', { cx: x(p.t), cy: y(p.p), r: p.fired ? 6 : 3.5, class: `pt ${band(p.p)}${p.fired ? ' fire' : ''}` });
+    const c = add('circle', { cx: x(p.t), cy: y(p.p), r: p.fired ? 6 : 3.5, class: `pt ${band(p.p)}${p.fired ? ' fire' : ''}${p.esc && (p.esc.asking || p.esc.clear) ? ' esc' : ''}` });
     const title = document.createElementNS(ns, 'title'); title.textContent = `${p.t.toFixed(1)} s · p ${p.p.toFixed(2)} · “${p.text}”`; c.append(title);
   }
 }
@@ -251,7 +257,7 @@ $('ct-mic').onclick = startMic;
 $('ct-sample').onclick = startSample;
 $('ct-stop').onclick = stopAll;
 $('ct-clear').onclick = () => {
-  stopAll(); lines = []; now = ''; points = []; cards = []; openCard = null; calls = 0; failures = 0; started = 0; lastSent = ''; newUtterance(); flow.reset();
+  stopAll(); lines = []; now = ''; points = []; cards = []; openCard = null; escalations = 0; calls = 0; failures = 0; started = 0; lastSent = ''; newUtterance(); flow.reset();
   $('ct-transcript').replaceChildren(el('li', 'ct-empty', 'Cleared.')); $('ct-cards').replaceChildren(el('li', 'ct-empty', 'When code decides the buyer is asking, a card starts here.'));
   $('ct-fired-n').textContent = ''; renderStats(); renderChart();
 };

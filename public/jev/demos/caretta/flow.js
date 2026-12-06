@@ -10,6 +10,7 @@ const NODES = {
   browser: { x: 200, y: 35,  w: 200, h: 100, title: 'Browser', sub: 'speech → text' },
   server:  { x: 560, y: 35,  w: 160, h: 100, title: 'Server',  sub: 'adds the API key' },
   jev:     { x: 880, y: 35,  w: 200, h: 100, title: 'Jev',     sub: 'asking? · clear?', jev: true },
+  big:     { x: 880, y: 196, w: 200, h: 80,  title: 'Bigger model', sub: 'DeepSeek Flash · if not sure' },
   card:    { x: 15,  y: 190, w: 160, h: 76,  title: 'Answer card', sub: 'none yet' },
 };
 const DECIDE = { cx: 345, cy: 228, w: 240, h: 100 };
@@ -28,7 +29,7 @@ export function createFlow(svg, log) {
   // The code | Jev line.
   add('line', { x1: 800, x2: 800, y1: 14, y2: H - 8, class: 'fl-divider' });
   add('text', { x: 788, y: H - 12, class: 'fl-side', 'text-anchor': 'end' }, svg, 'CODE decides');
-  add('text', { x: 812, y: H - 12, class: 'fl-side' }, svg, 'JEV judges');
+  add('text', { x: 812, y: H - 12, class: 'fl-side' }, svg, 'MODELS judge');
 
   // Edges first, so nodes and dots sit on top.
   const edge = (pts, label, lx, ly, anchor = 'middle', head = true) => {
@@ -48,6 +49,7 @@ export function createFlow(svg, log) {
     res1:   edge([[880, RES_Y], [720, RES_Y]], 'answers', 800, RES_Y + 20),
     res2:   edge([[560, RES_Y], [400, RES_Y]], 'asking / clear', 480, RES_Y + 20),
     decide: edge([[345, 135], [345, DECIDE.cy - DECIDE.h / 2]], '', 0, 0),
+    big:    edge([[680, 135], [680, 236], [880, 236]], 'only if Jev is not sure', 780, 228),
     fire:   edge([[DECIDE.cx - DECIDE.w / 2, DECIDE.cy], [175, DECIDE.cy]], 'fire', 200, DECIDE.cy - 10),
   };
 
@@ -94,7 +96,7 @@ export function createFlow(svg, log) {
       N.jev.live.textContent = 'thinking…';
       packet([[400, REQ_Y], [560, REQ_Y], [720, REQ_Y], [880, REQ_Y]], 'req', 360);
     },
-    answered({ p, clear, band, ms, rtt, decision, detect, fetch, text, t }) {
+    answered({ esc = {}, p, clear, band, ms, rtt, decision, detect, fetch, text, t }) {
       calls++; counts();
       const fire = detect || fetch;
       E.req1.g.classList.remove('live'); E.req2.g.classList.remove('live');
@@ -102,7 +104,17 @@ export function createFlow(svg, log) {
       E.res2.t.textContent = `${p.toFixed(2)} / ${clear.toFixed(2)} · ${rtt} ms`;
       N.jev.live.textContent = `${p.toFixed(2)} · ${clear.toFixed(2)}`;
       N.jev.g.dataset.band = band;
-      packet([[880, RES_Y], [720, RES_Y], [560, RES_Y], [400, RES_Y], [345, RES_Y + 36], [345, DECIDE.cy - DECIDE.h / 2]], band, 420);
+      // If the server escalated, the answer detours through the bigger model before coming back.
+      const escKeys = ['asking', 'clear'].filter(k => esc[k]);
+      const detour = escKeys.length ? 520 : 0;
+      if (detour) {
+        packet([[880, RES_Y], [720, RES_Y]], 'unsure', 120);
+        setTimeout(() => packet([[680, 135], [680, 236], [880, 236], [680, 236], [680, 135]], 'esc', 400), 120);
+        N.big.live.textContent = escKeys.map(k => esc[k].failed ? `${k}: failed` : `${k}: ${esc[k].answer ? 'yes' : 'no'}`).join(' · ') + ` · ${Math.max(...escKeys.map(k => esc[k].ms))} ms`;
+        setTimeout(() => restart(N.big.g, 'flash'), 300);
+        E.res2.t.textContent += ' ↑';
+      }
+      setTimeout(() => packet(detour ? [[560, RES_Y], [400, RES_Y], [345, RES_Y + 36], [345, DECIDE.cy - DECIDE.h / 2]] : [[880, RES_Y], [720, RES_Y], [560, RES_Y], [400, RES_Y], [345, RES_Y + 36], [345, DECIDE.cy - DECIDE.h / 2]], band, detour ? 260 : 420), detour);
       setTimeout(() => {
         dLive.textContent = decision;
         dg.dataset.band = fire ? 'fire' : band;
@@ -115,12 +127,13 @@ export function createFlow(svg, log) {
           packet([[DECIDE.cx - DECIDE.w / 2, DECIDE.cy], [175, DECIDE.cy]], 'fire', 160);
           setTimeout(() => restart(N.card.g, 'flash'), 160);
         }
-      }, 420);
-      entries.unshift({ t, text, p, clear, band, rtt, decision, fire });
+      }, 420 + detour);
+      const escText = escKeys.map(k => esc[k].failed ? `${k} ↑ failed` : `${k} ↑ ${esc[k].answer ? 'yes' : 'no'}`).join(', ');
+      entries.unshift({ t, text, p, clear, band, rtt, decision: escText ? `${escText} · ${decision}` : decision, fire, esc: !!escText });
       entries = entries.slice(0, 6);
       log.replaceChildren(...entries.map(e => {
         const li = document.createElement('li');
-        if (e.fire) li.className = 'fire';
+        li.className = [e.fire && 'fire', e.esc && 'esc'].filter(Boolean).join(' ');
         const cell = (cls, s) => { const x = document.createElement('span'); x.className = cls; x.textContent = s; return x; };
         li.append(cell('fl-t', `${e.t.toFixed(1)} s`), cell('fl-q', `“${e.text}”`), cell(`fl-p ${e.band}`, e.p.toFixed(2)), cell(`fl-p ${e.clear >= 0.7 ? 'yes' : ''}`, e.clear.toFixed(2)), cell('fl-ms', `${e.rtt} ms`), cell('fl-d', e.decision));
         return li;
@@ -138,7 +151,7 @@ export function createFlow(svg, log) {
       heard = sent = calls = detected = fetched = 0; entries = []; counts();
       log.replaceChildren();
       N.card.sub.textContent = 'none yet'; N.card.live.textContent = '';
-      N.jev.live.textContent = ''; delete N.jev.g.dataset.band;
+      N.jev.live.textContent = ''; delete N.jev.g.dataset.band; N.big.live.textContent = '';
       dLive.textContent = 'code'; delete dg.dataset.band;
       E.req1.t.textContent = 'POST /api/jev'; E.res1.t.textContent = 'answers'; E.res2.t.textContent = 'asking / clear';
     },

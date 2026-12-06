@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Talk like a buyer on a sales call. Jev answers one yes/no question about every partial transcript, and code decides when to fetch an answer card."><title>Caretta demo: is the buyer asking a question?</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/caretta/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/caretta/caretta.css?v=caretta-4"><meta name="robots" content="noindex"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Talk like a buyer on a sales call. Jev answers one yes/no question about every partial transcript, and code decides when to fetch an answer card."><title>Caretta demo: is the buyer asking a question?</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/caretta/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/caretta/caretta.css?v=caretta-5"><meta name="robots" content="noindex"></head>
 <body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><h1>Is the buyer asking a question?</h1></header>
 <main>
 <p class="ct-lede">Caretta shows a sales rep the answer while the buyer is still asking. The first step is noticing the question before the sentence ends. Here, every partial transcript gets two Jev Nouls (is the buyer asking? do the words say what they want to know yet?), and plain code decides when to get ready and when to fetch an answer. Be the buyer.</p>
@@ -11,6 +11,7 @@
 <button class="chip" id="ct-sample" type="button">Play a sample call</button>
 <button class="chip" id="ct-stop" type="button" disabled>Stop</button>
 <button class="text-button" id="ct-clear" type="button">Clear</button>
+<label class="ct-esc"><input type="checkbox" id="ct-escalate" checked> Not sure → ask a bigger model</label>
 <span class="ct-needed"><span class="note">Fire after</span><span class="seg" id="ct-needed" role="radiogroup" aria-label="Yeses in a row needed"><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button></span><span class="note">yes in a row</span></span>
 </div>
 <p id="ct-error" class="error" role="alert" hidden></p>
@@ -62,6 +63,7 @@ if (asking &lt;= 0.3 || newSentence)                       { armed = true; run =
 <li><strong>One call in flight.</strong> Speech recognition sends a new partial every word or two, faster than calls return. The page sends the newest partial when the last call comes back and skips the ones in between, so Jev is always answering about what the buyer is saying now.</li>
 <li><strong>A failed call is not a no.</strong> It shows as an error and doesn’t touch the run count.</li>
 <li><strong>Two moments, two questions.</strong> At “how long does”, code knows a question is coming but not what it is, so it only gets ready. A second Noul in the same call, “do the words already say what the buyer wants to know?”, decides when there is something to look up. Asking both in one request costs nothing extra: the state is read once.</li>
+<li><strong>Not sure → a bigger model.</strong> When Jev lands between 0.3 and 0.7, the server asks DeepSeek Flash (a cheap open-weight model, via OpenRouter) the same yes/no question, and code uses its answer. It only escalates what code will read: <code>clear</code> only once <code>asking</code> is yes. Watch the cost in the diagram: an escalated call takes about a second instead of ~150 ms, and the one-call-in-flight loop waits for it. That’s Caretta’s cascade pattern, here on a live call.</li>
 <li><strong>Two in a row, not one.</strong> A single partial like “so how” can read as a question and then turn into a statement. Waiting for a second yes costs one call (~100–300 ms) and drops most false starts. Try 1 and 3 to feel the tradeoff.</li>
 <li><strong>Re-arm on a no, or a new utterance.</strong> Problem 13 re-arms only on p ≤ 0.3. Here a finished sentence re-arms too, so two questions back to back each get a card.</li>
 </ul>
@@ -69,5 +71,5 @@ if (asking &lt;= 0.3 || newSentence)                       { armed = true; run =
 </main>
 <footer><a href="/jev">Back to Jev</a></footer>
 </div>
-<script type="module" src="/jev/demos/caretta/caretta.js?v=caretta-3"></script>
+<script type="module" src="/jev/demos/caretta/caretta.js?v=caretta-4"></script>
 </body></html>

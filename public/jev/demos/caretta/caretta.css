@@ -110,3 +110,13 @@ pre.wb-v { font-family: var(--jev-font-mono); font-size: 12px; white-space: pre-
 .wb-pre { white-space: pre-line; }
 .fl-log li { grid-template-columns: 52px minmax(0, 1fr) 40px 40px 56px 170px; }
 @media (max-width: 640px) { .fl-log li { grid-template-columns: 44px minmax(0, 1fr) 36px 36px; } }
+
+/* Escalation to a bigger model */
+.ct-esc { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--jev-graphite); }
+.ct-esc input { width: auto; margin: 0; }
+.fl-dot.esc { fill: #7048e8; }
+.fl-log li.esc .fl-d { color: #7048e8; }
+.ct-chart .pt.esc { stroke: #7048e8; stroke-width: 2.5; }
+.wb-code .wb-v { white-space: pre-line; }
+.fl-log li { grid-template-columns: 52px minmax(0, 1fr) 40px 40px 56px 230px; }
+@media (max-width: 640px) { .fl-log li { grid-template-columns: 44px minmax(0, 1fr) 36px 36px; } }
