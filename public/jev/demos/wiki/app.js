@@ -442,7 +442,8 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
   function importanceHtml(o) {
     const imp = o.importance;
     if (!imp) return '';
-    return `<div class="imp"><div class="imp-n">${imp.value}<span>/100</span></div><div class="imp-t"><b>Importance.</b> ${TIER_TEXT[imp.tier] || imp.tier}<br><span class="muted small">Average of Jev’s five judgments below, on tiers fitted to Wikipedia editors’ own ranking (Vital articles)</span></div></div>`;
+    const why = `${TIER_TEXT[imp.tier] || imp.tier}. The average of Jev’s five judgments under “Why it matters this much”, on tiers fitted to Wikipedia editors’ own ranking (Vital articles).`;
+    return `<p class="imp" title="${esc(why)}">Importance <b>${imp.value}</b><span class="muted">/100</span></p>`;
   }
   const section = (pack, rows) => rows.length ? `<section><h3>${PACK_LABELS[pack]}</h3>${rows.map(rowHtml).join('')}</section>` : '';
 

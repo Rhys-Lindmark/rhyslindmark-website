@@ -93,10 +93,9 @@ a:hover { text-decoration: underline; }
 .share { font: inherit; font-size: 12.5px; border: 1px solid var(--border); background: none; color: var(--fg); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
 .share:hover { background: var(--soft); }
 .kind { margin: 0; padding: 2px 14px 10px; border-bottom: 1px solid var(--line); }
-.imp { display: flex; gap: 12px; align-items: center; padding: 4px 14px 10px; }
-.imp-n { font-size: 34px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
-.imp-n span { font-size: 14px; font-weight: 400; color: var(--muted); }
-.imp-t { font-size: 14px; line-height: 1.4; }
+.imp { margin: 0; padding: 0 14px 2px; cursor: help; }
+.imp b { font-variant-numeric: tabular-nums; }
+.imp + .kind { padding-top: 0; }
 .meter-row, .facet { display: grid; grid-template-columns: 112px 1fr auto; column-gap: 8px; align-items: center; padding: 4px 0; font-size: 13.5px; cursor: help; }
 .facet { grid-template-columns: 112px 1fr; }
 .ml { color: var(--muted); }
