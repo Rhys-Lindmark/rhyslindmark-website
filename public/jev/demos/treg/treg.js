@@ -27,8 +27,8 @@ const PEOPLE = {
     ],
   },
   sam: {
-    label: 'Sam Patel (no email)',
-    query: { name: 'Sam Patel', email: '', phone: '(206) 555-0117', note: 'product manager in Seattle, used to work at Northwind' },
+    label: 'Sam Patel (name only)',
+    query: { name: 'Sam Patel', email: '', phone: '', note: 'product manager in Seattle, used to work at Northwind' },
     cands: [
       { source: 'Career History', name: 'Sam Patel', title: 'Senior Product Manager', company: 'Contoso (prev. Northwind)', location: 'Seattle, WA' },
       { source: 'Career History', name: 'Samir Patel', title: 'Product Manager', company: 'Northwind', location: 'Seattle, WA' },
@@ -150,7 +150,7 @@ function renderMatch(q, cands, r) {
   const text = { match: `One person: ${r.best?.members.map(m => m.source).join(' + ')}.${r.best?.hard ? ' Anchored by an exact email or phone match.' : ''}`, ambiguous: 'Two or more different identities look right. Ask the caller for one more detail instead of guessing.', no_match: 'No record is likely to be this person.' }[r.verdict];
   out.replaceChildren(el('strong', '', r.verdict), el('p', 'note', text));
   const alsoYes = r.verdict === 'match' ? r.ranked.filter(g => g !== r.best && g.score >= YES) : [];
-  if (alsoYes.length) out.append(el('p', 'note', `Jev also says yes to ${alsoYes.map(g => g.members.map(m => `${m.name} (${m.source})`).join(', ')).join('; ')}: no email or phone to anchor them, so the exact match wins and they can be merged in.`));
+  if (alsoYes.length) out.append(el('p', 'note', `Jev also says yes to ${alsoYes.map(g => g.members.filter(m => m.p >= YES).map(m => `${m.name} (${m.source})`).join(', ')).join('; ')}: no email or phone to anchor them, so the exact match wins and they can be merged in.`));
   $('idents').replaceChildren(...r.ranked.map(g => {
     const li = el('li', 'k-row');
     li.append(el('span', 'k-p', g.key), el('span', `k-tag ${g.hard ? 'on' : band(g.score)}`, g.hard ? 'exact match · 1.00' : `best ${g.score.toFixed(2)}`), el('span', 'k-sub', g.members.map(m => `${m.name} (${m.source}, Jev ${pct(m.p)})`).join(' · ')));
