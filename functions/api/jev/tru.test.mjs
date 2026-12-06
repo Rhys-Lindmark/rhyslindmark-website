@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { createHandler } from './tru.js';
 import { issueHumanCookie } from '../../_lib/jev-access.js';
-import { extract, keepProse, validUrl, candidates, plainToText } from '../../_lib/tru.js';
+import { extract, keepProse, validUrl, candidates, plainToText, jatsToHtml } from '../../_lib/tru.js';
 
 function database() {
   const raw = new DatabaseSync(':memory:');
@@ -76,6 +76,8 @@ test('urls: public http(s) only; arXiv links read the full-text HTML first', () 
   for (const bad of ['ftp://x.com/a', 'http://localhost/x', 'http://127.0.0.1/', 'http://10.0.0.1/', 'https://user:pw@x.com/', 'https://x.com:8080/', 'javascript:alert(1)', 'not a url', 'http://intranet/']) assert.equal(validUrl(bad), null, bad);
   assert.equal(validUrl('https://www.nytimes.com/2024/a.html#top').toString(), 'https://www.nytimes.com/2024/a.html');
   assert.deepEqual(candidates(validUrl('https://arxiv.org/pdf/1706.03762v7')).map(String), ['https://arxiv.org/html/1706.03762v7', 'https://arxiv.org/abs/1706.03762v7']);
+  assert.deepEqual(candidates(validUrl('https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7106595/')).map(String), ['https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7106595/fullTextXML', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7106595/']);
+  assert.equal(candidates(validUrl('https://pmc.ncbi.nlm.nih.gov/articles/PMC7106595/'))[0].hostname, 'www.ebi.ac.uk');
   assert.equal(plainToText('# Title\n\nFirst para.\r\n  Second   para. '), '== Title ==\nFirst para.\nSecond para.');
 });
 
@@ -139,4 +141,21 @@ test('pdfs and bot checks are refused with a reason; a missing answer is an erro
   const missing = fakeWorld({ drop: 'overclaims' });
   assert.equal((await createHandler(missing.fetcher, () => null)({ request: request({ url: 'https://example.com/coffee' }, await human()), env: env(db) })).status, 502);
   db.raw.close();
+});
+
+test('journal XML (JATS) becomes a page: title, authors, sections; figures and citations go', () => {
+  const xml = `<article><front><journal-meta><journal-title-group><journal-title>Heart</journal-title></journal-title-group></journal-meta><article-meta>
+    <title-group><article-title>Coffee and <italic>mortality</italic></article-title></title-group>
+    <contrib-group><contrib contrib-type="author"><name><surname>Smith</surname><given-names>Jo</given-names></name></contrib></contrib-group>
+    <pub-date><year>2026</year></pub-date><abstract><p>We followed 500,000 adults for ten years to study coffee and death.</p></abstract></article-meta></front>
+    <body><sec><title>Results</title><p>Drinking two cups a day was linked to a 12% lower risk of death <xref ref-type="bibr" rid="B1">[1]</xref>.</p>
+    <fig id="F1"><label>Figure 1</label><caption><p>Risk by cups per day, a figure caption sentence.</p></caption></fig></sec></body>
+    <back><ref-list><ref><mixed-citation>Smith J. An older paper about tea and other drinks.</mixed-citation></ref></ref-list></back></article>`;
+  const page = extract(jatsToHtml(xml));
+  assert.equal(page.title, 'Coffee and mortality');
+  assert.equal(page.byline, 'Jo Smith'); assert.equal(page.journal, 'Heart'); assert.equal(page.date, '2026');
+  const text = keepProse(page.text);
+  assert.match(text, /We followed 500,000 adults/);
+  assert.match(text, /== Results ==\nDrinking two cups a day was linked to a 12% lower risk of death\./);
+  for (const junk of ['[1]', 'Figure 1', 'caption sentence', 'older paper']) assert.equal(text.includes(junk), false, junk);
 });

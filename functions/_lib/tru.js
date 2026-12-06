@@ -12,7 +12,7 @@ import { MODEL, ENDPOINT, PRICE_PER_MTOK, SENTENCE_QUESTIONS, sentenceRequests, 
 import { STOP, MAX_TEXT, splitArticle, isFull } from '../../public/jev/demos/wiki/split.js';
 
 export { MODEL, ENDPOINT, sentenceRequests, sentenceReservation, readSentenceAnswers };
-export const TRU_VERSION = 'tru-2';
+export const TRU_VERSION = 'tru-3';
 export const MIN_TEXT = 300;
 export const MAX_PASTE = MAX_TEXT;
 const MAX_BYTES = 4_000_000;
@@ -38,26 +38,22 @@ export const PAGE_QUESTIONS = [
   ['sources', 'Does `page` name its sources or show evidence for its main claims?',
     'It cites studies, data, documents or named people.',
     'It asserts its main claims without saying where they come from.'],
-  ['overclaims', 'Does `page` claim more than its evidence shows?',
-    'Its conclusions go beyond its data, such as treating a correlation as a cause.',
-    'Its claims are no stronger than its evidence.'],
+  // Probed 2026-12-05 on seven pages: "Does `page` claim more than its
+  // evidence shows?" came out 51-93% on everything; asking about the main
+  // conclusion put Wikipedia's Pickleball at 22% and the Flat Earth FAQ at 93%.
+  ['overclaims', 'Is the main conclusion of `page` stronger than the evidence it gives?',
+    'Its main conclusion goes beyond what its evidence shows.',
+    'Its main conclusion is no stronger than its evidence.'],
   ['one_sided', 'Does `page` give only one side of a question informed people disagree about?',
     'It leaves out serious objections or the other side.',
     'It presents the other side, or the question is not contested.'],
-  ['error', 'Would a careful fact-checker find a factual error in `page`?',
-    'At least one claim is wrong.',
-    'Every claim checks out.'],
-  // Probes (2026-12-05), not shown on the page: rewordings of `error` and
-  // `overclaims`, which came out high on every page.
-  ['error_main', 'Does `page` get a fact wrong that matters to its main point?',
+  // "Would a careful fact-checker find a factual error?" came out 46-97% on
+  // every page (any long page has some slip). Asking about errors that matter
+  // to the main point: 15-26% for a paper, an essay and Wikipedia, 52% for an
+  // ACX post, 60% for NaturalNews, 91% for the Flat Earth FAQ.
+  ['error', 'Does `page` get a fact wrong that matters to its main point?',
     'A claim central to its argument or story is false.',
     'Its central claims are accurate, even if a minor detail might be off.'],
-  ['error_known', 'Does `page` state as fact something that is known to be false?',
-    'It asserts something that experts or the record show is false.',
-    'Everything it states as fact matches what is known.'],
-  ['overclaims_main', 'Is the main conclusion of `page` stronger than the evidence it gives?',
-    'Its main conclusion goes beyond what its evidence shows.',
-    'Its main conclusion is no stronger than its evidence.'],
   ['selling', 'Is `page` trying to sell a product, a service or an investment?',
     'It promotes something to buy or invest in.',
     'It does not sell anything.'],
@@ -126,7 +122,14 @@ export function validUrl(input) {
 
 // arXiv's abstract and PDF links have a full-text HTML version for most
 // papers since late 2023; read that, and fall back to the abstract page.
+// PubMed Central articles: Europe PMC's API serves open-access full text as
+// JATS XML, and it doesn't put a bot check in front of it the way PMC's own
+// pages sometimes do. Falls back to the page itself.
+const PMC = /^\/(?:pmc\/)?articles\/(PMC\d{4,10})\/?$/i;
 export function candidates(u) {
+  const pmc = (/^(www\.ncbi\.nlm\.nih\.gov|pmc\.ncbi\.nlm\.nih\.gov)$/.test(u.hostname) && u.pathname.match(PMC))
+    || (u.hostname === 'europepmc.org' && u.pathname.match(/^\/article\/PMC\/(PMC\d{4,10})\/?$/i));
+  if (pmc) return [new URL(`https://www.ebi.ac.uk/europepmc/webservices/rest/${pmc[1].toUpperCase()}/fullTextXML`), u];
   const m = u.hostname.match(/^(www\.)?arxiv\.org$/) && u.pathname.match(/^\/(abs|pdf|html)\/([\w./-]+?)(\.pdf)?\/?$/);
   if (m) {
     const id = m[2];
@@ -206,10 +209,16 @@ export async function fetchPage(input, fetcher = fetch) {
     const body = await readCapped(res);
     // A bot check instead of the page.
     const shown = (body.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '').trim();
-    if (/^(client challenge|just a moment|attention required|access denied|are you a robot|robot or human|security check|verify you are human|please wait)/i.test(shown) || /captcha-delivery|cf-chl-|challenges\.cloudflare\.com\/turnstile/i.test(body.slice(0, 20000)) && body.length < 60000) {
+    if (/^(client challenge|just a moment|attention required|access denied|are you a robot|robot or human|security check|verify you are human|please wait|checking your browser|recaptcha)/i.test(shown) || /captcha-delivery|cf-chl-|challenges\.cloudflare\.com\/turnstile/i.test(body.slice(0, 20000)) && body.length < 60000) {
       throw new FetchError(`${url.hostname} showed Tru a bot check instead of the page. Paste the text instead.`, 422);
     }
     let page;
+    if (url.hostname === 'www.ebi.ac.uk' && url.pathname.endsWith('/fullTextXML')) {
+      page = extract(jatsToHtml(body));
+      page.url = input.toString();
+      page.site = 'PubMed Central';
+      return await finish(page);
+    }
     if (type.includes('text/plain')) page = { title: url.pathname.split('/').pop() || url.hostname, text: plainToText(body) };
     else {
       page = extract(body);
@@ -269,6 +278,32 @@ export function keepProse(text) {
   }
   // A heading with nothing under it goes.
   return out.filter((l, i) => !/^==/.test(l) || (out[i + 1] && !/^==/.test(out[i + 1]))).join('\n').trim();
+}
+
+// ---------- JATS (journal XML) to HTML ----------
+// Just enough to hand extract() a page: the title, authors, journal and date
+// as citation meta tags, then the abstract and body with <sec><title> as
+// headings. Figures, tables, citations and the back matter go.
+const metaTag = (name, value) => (value ? `<meta name="${name}" content="${value.replace(/<[^>]+>/g, '').replace(/"/g, '&quot;').trim()}">` : '');
+export function jatsToHtml(xml) {
+  const front = xml.match(/<article-meta\b[\s\S]*?<\/article-meta>/i)?.[0] || '';
+  const title = front.match(/<article-title\b[^>]*>([\s\S]*?)<\/article-title>/i)?.[1] || '';
+  const authors = [...front.matchAll(/<contrib\b[^>]*contrib-type="author"[^>]*>[\s\S]*?<\/contrib>|<contrib>[\s\S]*?<\/contrib>/gi)]
+    .map(m => { const g = m[0].match(/<given-names\b[^>]*>([\s\S]*?)<\/given-names>/i)?.[1]; const f = m[0].match(/<surname\b[^>]*>([\s\S]*?)<\/surname>/i)?.[1]; return f ? `${g ? `${g} ` : ''}${f}` : null; })
+    .filter(Boolean);
+  const journal = xml.match(/<journal-title\b[^>]*>([\s\S]*?)<\/journal-title>/i)?.[1];
+  const pub = front.match(/<pub-date\b[^>]*>([\s\S]*?)<\/pub-date>/i)?.[1] || '';
+  const year = pub.match(/<year>(\d{4})<\/year>/)?.[1];
+  const abstract = front.match(/<abstract\b(?![^>]*abstract-type="(?:graphical|teaser)")[^>]*>([\s\S]*?)<\/abstract>/i)?.[1] || '';
+  const body = xml.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] || '';
+  const clean = x => x
+    .replace(/<(fig|table-wrap|ref-list|fn-group|supplementary-material|disp-formula|graphic|media|alternatives)\b[\s\S]*?<\/\1>/gi, '')
+    .replace(/<xref\b[^>]*>[\s\S]*?<\/xref>/gi, '')
+    .replace(/<label\b[^>]*>[\s\S]*?<\/label>/gi, '')
+    .replace(/<title\b[^>]*>([\s\S]*?)<\/title>/gi, '<h2>$1</h2>')
+    .replace(/\s*[\[(]\s*[,;–-]*\s*[\])]/g, '');
+  return `<html><head>${metaTag('citation_title', title)}${authors.map(a => metaTag('citation_author', a)).join('')}${metaTag('citation_journal_title', journal)}${metaTag('citation_publication_date', year)}</head>`
+    + `<body><article>${abstract ? `<h2>Abstract</h2>${clean(abstract)}` : ''}${clean(body)}</article></body></html>`;
 }
 
 // ---------- HTML to text ----------
