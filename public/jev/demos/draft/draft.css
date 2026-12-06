@@ -1,0 +1,13 @@
+.dr-stage { position: relative; display: inline-block; max-width: 100%; margin-top: 6px; border: var(--jev-rule-quiet); background: #14161c; line-height: 0; }
+.dr-stage img { display: block; max-width: 100%; height: auto; }
+.dr-boxes { position: absolute; inset: 0; pointer-events: none; }
+.dr-box { position: absolute; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; pointer-events: auto; }
+.dr-box.pick { border: 3px solid #f0c850; box-shadow: 0 0 16px rgba(240,200,80,.6); }
+.dr-box span { position: absolute; left: -3px; top: -22px; padding: 2px 6px; white-space: nowrap; line-height: 1.4;
+  background: #f0c850; color: #111; font: 700 12px var(--jev-font-mono); }
+.dr-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+@media (max-width: 760px) { .dr-grid { grid-template-columns: 1fr; } }
+.dr-row.pick > span:first-child { font-weight: 600; }
+.dr-row.pick { box-shadow: inset 3px 0 0 #f0c850; padding-left: 8px; }
+.dr-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+#samples .chip[aria-pressed="true"] { background: var(--ink); color: var(--jev-paper); }

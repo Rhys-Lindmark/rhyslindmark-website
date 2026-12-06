@@ -1,0 +1,139 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import { createHandler } from './draft.js';
+import { issueHumanCookie } from '../../_lib/jev-access.js';
+import { normalizeSet, pick, commitment, readRead, buildRead } from '../../_lib/jev-draft.js';
+
+function database() {
+  const raw = new DatabaseSync(':memory:');
+  raw.exec(readFileSync(new URL('../../../jev-schema.sql', import.meta.url), 'utf8'));
+  return { raw, prepare(sql) { return { async first() { return raw.prepare(sql).get() || null; }, bind(...v) { return { async first() { return raw.prepare(sql).get(...v) || null; }, async run() { return raw.prepare(sql).run(...v); } }; } }; } };
+}
+const env = db => ({ JEV_ENABLED: '1', JEV_API_KEY: 'server-only-test-key', JEV_KEY_SECRET: 'salt', JEV_DB: db });
+const IMAGE = '/9j/' + 'A'.repeat(2000);
+const request = (body, cookie) => new Request('https://ai.rhyslindmark.com/api/jev/draft', { method: 'POST', headers: { Origin: 'https://ai.rhyslindmark.com', 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.1', ...(cookie ? { Cookie: cookie } : {}) }, body: JSON.stringify(body) });
+const human = async () => (await issueHumanCookie('salt')).header.split(';')[0];
+const reserved = db => db.raw.prepare('SELECT reserved_micros FROM jev_budget').get().reserved_micros;
+
+const RATINGS = [
+  { name: 'Bolt Phaser', color: 'R', rarity: 'common', types: ['Instant'], ever_drawn_win_rate: 0.60, win_rate: 0.58, avg_seen: 3, url: 'https://x/1.webp' },
+  { name: 'Tribble Swarm', color: 'G', rarity: 'common', types: ['Creature - Tribble'], ever_drawn_win_rate: 0.56, win_rate: 0.55, avg_seen: 6, url: 'https://x/2.webp' },
+  { name: 'Away Team', color: 'W', rarity: 'uncommon', types: ['Creature - Human'], ever_drawn_win_rate: 0.58, win_rate: 0.56, avg_seen: 4, url: 'https://x/3.webp' },
+  { name: 'Warp Core', color: '', rarity: 'common', types: ['Artifact'], ever_drawn_win_rate: null, win_rate: null, avg_seen: 8, url: 'https://x/4.webp' },
+];
+
+// in: which cards Jev sees in the pack / picked pile
+function fakeWorld({ pack = ['Bolt Phaser', 'Tribble Swarm', 'Away Team'], pool = [], isDraft = 0.65, fail = null } = {}) {
+  const calls = { jev: [], ratings: 0 };
+  const fetcher = async (url, init = {}) => {
+    if (String(url).startsWith('https://www.17lands.com/')) { calls.ratings++; return Response.json(RATINGS); }
+    if (String(url).startsWith('https://api.scryfall.com/')) {
+      const names = JSON.parse(init.body).identifiers.map(i => i.name);
+      return Response.json({ data: names.map(name => ({ name, mana_cost: '{1}', cmc: 1, oracle_text: name === 'Bolt Phaser' ? 'Deal 3 damage to target creature.' : 'Vanilla.' })) });
+    }
+    assert.equal(init.headers.Authorization, 'Bearer server-only-test-key');
+    const body = JSON.parse(init.body);
+    calls.jev.push({ body, headers: init.headers });
+    if (fail && calls.jev.length === fail.at) return new Response('nope', { status: fail.status });
+    const answers = {};
+    for (const [id, q] of Object.entries(body.questions)) {
+      if (q.type === 'box') answers[id] = { box: { top: 0.1, bottom: 0.4, left: 0.1, right: 0.2 } };
+      else if (q.type === 'choice') answers[id] = { probabilities: Object.fromEntries(Object.keys(q.criteria).map((k, i) => [k, i === 0 ? 0.9 : 0.1 / (Object.keys(q.criteria).length - 1)])) };
+      else if (id === 'is_draft') answers[id] = { noul: isDraft };
+      else if (id === 'has_pool') answers[id] = { noul: pool.length ? 0.9 : 0.1 };
+      else if (id === 'any_selected') answers[id] = { noul: 0.2 };
+      else if (id.startsWith('pack_')) answers[id] = { noul: pack.includes(RATINGS[+id.slice(5)].name) ? 0.95 : 0.02 };
+      else if (id.startsWith('pool_removal_')) answers[id] = { noul: 0.1 };
+      else if (id.startsWith('pool_')) answers[id] = { noul: pool.includes(RATINGS[+id.slice(5)].name) ? 0.9 : 0.5 };
+      else if (id.startsWith('removal_')) answers[id] = { noul: RATINGS[+id.slice(8)].name === 'Bolt Phaser' ? 0.95 : 0.05 };
+      else if (id.startsWith('synergy_')) answers[id] = { noul: 0.5 };
+    }
+    return Response.json({ model: 'jev-1.14.0', answers, usage: { input_tokens: 1000 } });
+  };
+  return { fetcher, calls };
+}
+
+test('no login: no Jev call and no reservation', async () => {
+  const db = database(); const { fetcher, calls } = fakeWorld();
+  const r = await createHandler(fetcher, () => null)({ request: request({ image: IMAGE }), env: env(db) });
+  assert.equal(r.status, 403); assert.equal((await r.json()).needs_human, true);
+  assert.equal(calls.jev.length, 0); assert.equal(reserved(db), 0);
+  db.raw.close();
+});
+
+test('a screenshot that is not a JPEG is refused before any call', async () => {
+  const db = database(); const { fetcher, calls } = fakeWorld();
+  const r = await createHandler(fetcher, () => null)({ request: request({ image: 'iVBORw0KGgo' + 'A'.repeat(2000) }, await human()), env: env(db) });
+  assert.equal(r.status, 400); assert.equal(calls.jev.length, 0);
+  db.raw.close();
+});
+
+test('a pick: read, then judge and boxes; the key never leaves the server; the image is not echoed', async () => {
+  const db = database(); const { fetcher, calls } = fakeWorld();
+  const r = await createHandler(fetcher, () => null)({ request: request({ image: IMAGE }, await human()), env: env(db) });
+  assert.equal(r.status, 200);
+  const d = await r.json();
+  assert.equal(calls.jev.length, 3);
+  assert.equal(calls.jev[0].headers['TypeSafe-Danger-Zone-Images'], 'true');
+  assert.equal(calls.jev[1].headers['TypeSafe-Danger-Zone-Images'], undefined, 'judge is text only');
+  assert.equal(Object.keys(calls.jev[0].body.questions).length, 2 + 2 * RATINGS.length);
+  assert.deepEqual(d.pack.map(c => c.name).sort(), ['Away Team', 'Bolt Phaser', 'Tribble Swarm']);
+  assert.deepEqual(d.pool, [], 'has_pool is a no, so the 0.5 pool reads are ignored');
+  assert.equal(d.pick.choice, 'Bolt Phaser');
+  assert.equal(d.pick.rows.length, 3);
+  const text = JSON.stringify(d);
+  assert.equal(text.includes('server-only-test-key'), false);
+  assert.equal(text.includes(IMAGE.slice(0, 200)), false);
+  assert.equal(reserved(db), 5000);
+  db.raw.close();
+});
+
+test('not a draft: no pack cards, no second call', async () => {
+  const db = database(); const { fetcher, calls } = fakeWorld({ pack: [], isDraft: 0.02 });
+  const r = await createHandler(fetcher, () => null)({ request: request({ image: IMAGE }, await human()), env: env(db) });
+  const d = await r.json();
+  assert.equal(r.status, 200); assert.equal(calls.jev.length, 1); assert.equal(d.pick, null);
+  db.raw.close();
+});
+
+test('gameplay: cards on the battlefield, but is_draft is a no, so no pick', async () => {
+  const db = database(); const { fetcher, calls } = fakeWorld({ isDraft: 0.02 });
+  const r = await createHandler(fetcher, () => null)({ request: request({ image: IMAGE }, await human()), env: env(db) });
+  const d = await r.json();
+  assert.equal(r.status, 200); assert.equal(d.draft, false); assert.equal(d.pick, null); assert.equal(calls.jev.length, 1);
+  db.raw.close();
+});
+
+test('a failed Jev call is an error, never a pick', async () => {
+  const db = database(); const { fetcher } = fakeWorld({ fail: { at: 2, status: 500 } });
+  const r = await createHandler(fetcher, () => null)({ request: request({ image: IMAGE }, await human()), env: env(db) });
+  assert.equal(r.status, 502); assert.equal((await r.json()).pick, undefined);
+  db.raw.close();
+});
+
+test('the pick table: off color and removal only count once colors settle', () => {
+  const set = normalizeSet('T', RATINGS, { 'Bolt Phaser': { oracle_text: 'Deal 3.' } });
+  const card = n => ({ card: set.cards.find(c => c.name === n), p: 0.95 });
+  // Pick 1: raw power wins.
+  assert.equal(pick(set, [card('Bolt Phaser'), card('Away Team')], []).pick.card.name, 'Bolt Phaser');
+  // One color picked: the second color is still open, so nothing is off color.
+  const mono = Array.from({ length: 12 }, () => card('Away Team'));
+  assert.equal(pick(set, [card('Bolt Phaser'), card('Away Team')], mono).pick.card.name, 'Bolt Phaser');
+  // 12 white and green cards picked: a red card pays the off-color cost.
+  const pile = Array.from({ length: 12 }, (_, i) => card(i % 2 ? 'Away Team' : 'Tribble Swarm'));
+  const r = pick(set, [card('Bolt Phaser'), card('Away Team')], pile);
+  assert.equal(commitment(12), 0.9);
+  assert.equal(r.pick.card.name, 'Away Team');
+  assert.ok(r.rows.find(x => x.card.name === 'Bolt Phaser').terms.some(t => t.name === 'off color'));
+  assert.equal(r.data_top.card.name, 'Bolt Phaser', '17lands alone would still take the red card');
+});
+
+test('a missing answer is an error, not a no', () => {
+  const set = normalizeSet('T', RATINGS);
+  const body = buildRead(set, 'ref', { type: 'image', format: 'jpg', data_base64: 'x' });
+  const answers = Object.fromEntries(Object.keys(body.questions).map(k => [k, { noul: 0.1 }]));
+  delete answers.pack_2;
+  assert.throws(() => readRead({ answers }, set), /pack_2/);
+});

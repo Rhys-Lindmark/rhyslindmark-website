@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Jev Draft: Jev reads a Magic: The Gathering draft screen (which cards are in the pack, which are already picked) and code picks one with 17lands win rates."><title>Jev Draft: read the pack, pick a card</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/draft/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><link rel="stylesheet" href="/jev/demos/draft/draft.css?v=draft-1"><meta name="robots" content="noindex"></head>
+<body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><a href="/jev/demos/">Demos</a><h1>Jev Draft</h1></header>
+<main>
+<p class="k-lede">Jev for games, starting with Magic. Show it a draft screen and it answers about 670 yes/no questions in one look: for every card in the set, is it in the pack on offer, and is it already in the picked pile? Two smaller calls follow: is each pack card removal, does it work with what’s been picked, and where is it on the screen. Then plain code picks, using <a href="https://www.17lands.com/">17lands</a> win rates. About $0.0015 and well under a second per screen.</p>
+<p class="k-source">The set is Star Trek (TRK), the set on Arena now. Card data: 17lands (win rates) and Scryfall (rules text), fetched live and cached for 6 hours. The sample screens are built from 17lands card images with known contents; your own screenshot works too. Jev’s answers are live.</p>
+
+<section class="demo" aria-labelledby="read-title">
+<div class="demo-heading"><h2 id="read-title">1 · Read the screen</h2><p>Pick a sample, or drop in a screenshot of an Arena draft (or a frame of a stream). JPEG or PNG; it’s resized to 1568 px wide, Jev’s limit, before it’s sent.</p></div>
+<div class="k-controls" id="samples"></div>
+<div class="k-controls">
+<label class="inline"><input type="file" id="file" accept="image/png,image/jpeg"> or paste a screenshot (⌘V)</label>
+<button class="run" id="run" type="button">Read the screen</button>
+</div>
+<p id="error" class="error" role="alert" hidden></p>
+<div class="dr-stage" id="stage"><img id="shot" alt="The draft screen Jev reads"><div id="boxes" class="dr-boxes"></div></div>
+<div class="k-stats" id="stats"></div>
+</section>
+
+<section class="demo" aria-labelledby="pick-title">
+<div class="demo-heading"><h2 id="pick-title">2 · What Jev read, and what code picks</h2><p>Jev answers what’s true about the screen and about each card. The pick is a table in code: every reason is in points of win rate, so they add up to the score.</p></div>
+<div id="verdict" class="k-verdict"><span class="note">Read a screen to see the pick.</span></div>
+<div class="k-grid dr-grid">
+<div>
+<h4>Jev’s read <span class="note" id="read-note"></span></h4>
+<ol id="pack" class="k-panel paper k-list"><li class="k-empty">The cards Jev finds in the pack appear here.</li></ol>
+<h4 class="k-mt">Already picked <span class="note" id="pool-note"></span></h4>
+<ol id="pool" class="k-panel paper k-list"><li class="k-empty">The picked pile appears here.</li></ol>
+</div>
+<div>
+<h4>Code’s table <span class="note" id="table-note"></span></h4>
+<ol id="rows" class="k-panel paper k-list"><li class="k-empty">Each pack card, scored.</li></ol>
+</div>
+</div>
+<div class="fl k-mt">
+<h4>The system, live <span class="note">each dot a real call</span></h4>
+<svg id="fl-svg" class="fl-svg" role="img" aria-label="Live diagram of the Jev calls and the code decision"></svg>
+<ol id="fl-log" class="fl-log"></ol>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="lens-title">
+<div class="demo-heading"><h2 id="lens-title">3 · While you watch LSV</h2><p>The same module runs in <a href="/jev/docs/lens/README.md">Jev Lens</a>, the browser extension.</p></div>
+<ul class="k-how">
+<li><strong>On a draft video or stream</strong> (YouTube or Twitch, any title with “draft”, “MTG” or “LSV” in it), Jev Lens grabs a frame every 5 seconds the picture changes. One cheap question first (“is this a draft pick?”, $0.00007), so gameplay costs almost nothing; on a pick, the full read.</li>
+<li><strong>On the video itself</strong>: a gold outline on Jev’s pick, with its score; a panel with the reasons, the runner-up cards and what 17lands alone would take.</li>
+<li><strong>Against the drafter.</strong> Arena raises the card a drafter clicks before the pick is confirmed. Jev answers “has the drafter selected a card, and which one?”, so the panel keeps score: “Jev and the drafter agree on 7 of 9 picks.” On LSV’s Star Trek draft for TCGplayer, at Pack 2 Pick 5, Jev picked Common Goal; LSV clicked Common Goal.</li>
+</ul>
+</section>
+
+<section class="demo" aria-labelledby="sk-title">
+<div class="demo-heading"><h2 id="sk-title">The system, in Excalidraw</h2><p>Drawn from <code>system.excalidraw</code>. Open it at excalidraw.com to move boxes around.</p></div>
+<div class="sk" id="sketch"></div>
+<p class="sk-links"><a href="/jev/demos/draft/system.excalidraw" download>Download system.excalidraw</a><a href="https://excalidraw.com/">Open excalidraw.com</a><span class="note">then File → Open</span></p>
+</section>
+
+<section class="demo" aria-labelledby="code-title">
+<div class="demo-heading"><h2 id="code-title">The code around the calls</h2><p>All of it is one file, <a href="/jev/docs/draft/draft.js">draft/draft.js</a>, shared by this page’s server, Jev Lens and the probe.</p></div>
+<pre class="code k-code">// 1. read: one request, the screen as state
+is_draft, has_pool                      // is this a pick? is a picked pile showing?
+pack_&lt;card&gt;, pool_&lt;card&gt;   × 336 cards   // "Is the card "Common Goal" (Sorcery) one of the cards in the pack on offer?"
+draft screen = is_draft &gt; 0.3 &amp;&amp; pack cards read ≥ 3
+pool = has_pool &gt; 0.3 ? cards with pool_ ≥ 0.7 : []
+
+// 2. judge (rules text, no image) and boxes (image), in parallel
+removal_&lt;card&gt;, synergy_&lt;card&gt;, pool_removal_&lt;card&gt;, box_&lt;card&gt;, any_selected, selected
+
+// 3. pick: points of win rate
+power      = GIH WR − set average  (else GP WR, else ALSA: one pick earlier ≈ 1 point)
+commitment = 0 for picks 1–3, rising to 1 by pick 13
+off color  = −5 × colors outside the pile's top two × commitment
+removal    = +1.5 × commitment   if removal ≥ 0.7 and the pile has &lt; 3
+synergy    = +1.5 × commitment   if synergy ≥ 0.7
+pick       = the highest sum; answers between 0.3 and 0.7 add nothing and are shown as unsure</pre>
+<details class="api"><summary>API calls <span>the latest requests and answers</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code> × 3</h4><pre id="req" class="code">Read a screen to see the requests.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answers appear here.</pre></div></div></details>
+</section>
+
+<section class="demo" aria-labelledby="how-title">
+<div class="demo-heading"><h2 id="how-title">What to notice</h2></div>
+<ul class="k-how">
+<li><strong>Select, don’t generate.</strong> Jev doesn’t write card names. Code knows the 336 cards in the set and asks about each one; Jev says which are there. On a real Arena stream with a webcam over the corner, it found all 14 cards of Pack 1 Pick 1 and 13 picked cards whose names showed.</li>
+<li><strong>670 questions, one look.</strong> The screen is read once and every question runs in parallel, so the big read takes about 400 ms and $0.0012.</li>
+<li><strong>Ask about the null case.</strong> On pick 1 there is no picked pile, and “is this card among the picked ones?” has nothing to look at: dozens of answers drifted to 50%. A companion question, “does the screen show picked cards?”, lets code ignore them.</li>
+<li><strong>The judgment is Jev’s; the strategy is code’s.</strong> Win rates, color commitment and what the deck still needs are numbers you can see and change. “Is this removal?” and “does this work with my picks?” are judgments, and those go to Jev.</li>
+</ul>
+</section>
+</main>
+<footer><a href="/jev/demos/">All demos</a></footer>
+</div>
+<script type="module" src="/jev/demos/draft/draft.js?v=draft-1"></script>
+</body></html>

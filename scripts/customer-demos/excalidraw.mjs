@@ -258,6 +258,28 @@ const SPECS = {
     ],
     notes: [{ x: 0, y: 400, text: 'The two questions every customer asks DevRel:\n"Can I trust Jev\'s numbers on my data?" and "Is my request right?"', size: 17, color: '#1e1e1e' }, ...LEGEND(0, 470)],
   },
+  draft: {
+    name: 'Jev Draft',
+    nodes: [
+      { id: 'screen', kind: 'data', x: 0, y: 30, w: 210, h: 100, label: 'Draft screen', sub: 'Arena screenshot\nor a stream frame', size: 16 },
+      { id: 'set', kind: 'ext', x: 0, y: 220, w: 210, h: 100, label: '17lands + Scryfall', sub: '336 cards: win rates\nand rules text', size: 15 },
+      { id: 'jev1', kind: 'jev', x: 290, y: 30, w: 240, h: 100, label: 'Jev: read', sub: 'in the pack? picked?\n× every card (~670 Nouls)', size: 15 },
+      { id: 'gate', kind: 'code', shape: 'diamond', x: 590, y: 5, w: 260, h: 150, label: 'a draft pick?', sub: 'is_draft > 0.3\nand ≥ 3 pack cards', size: 16 },
+      { id: 'jev2', kind: 'jev', x: 910, y: 30, w: 240, h: 100, label: 'Jev: judge + boxes', sub: 'removal? synergy?\nwhere? selected?', size: 15 },
+      { id: 'pick', kind: 'code', shape: 'diamond', x: 590, y: 215, w: 280, h: 160, label: 'pick()', sub: 'power + off color\n+ removal + synergy', size: 16 },
+      { id: 'out', kind: 'product', x: 920, y: 245, w: 230, h: 100, label: 'The pick', sub: 'outlined on the screen\nscored vs the drafter', size: 16 },
+    ],
+    arrows: [
+      { from: 'screen', to: 'jev1', label: 'image' },
+      { from: 'set', to: 'jev1', label: 'card names', pts: [[211, 250], [250, 200], [330, 131]] },
+      { from: 'jev1', to: 'gate', label: 'p per card' },
+      { from: 'gate', to: 'jev2', label: 'yes' },
+      { from: 'jev2', to: 'pick', label: 'p, boxes' },
+      { from: 'set', to: 'pick', label: 'GIH WR' },
+      { from: 'pick', to: 'out' },
+    ],
+    notes: [{ x: 0, y: 400, text: 'Jev picks the cards out of the set, never writes their names.\nCode holds the strategy: 17lands win rates, colors, what the deck needs.', size: 17, color: '#1e1e1e' }, ...LEGEND(0, 470)],
+  },
 };
 
 for (const [dir, spec] of Object.entries(SPECS)) {
