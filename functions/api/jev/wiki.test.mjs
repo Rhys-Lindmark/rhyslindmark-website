@@ -144,7 +144,7 @@ test('every sentence: split across requests that fit, reserved by estimate, answ
   const data = await r.json();
   assert.equal(calls.jev, requests.length);
   assert.deepEqual(data.questions, SENTENCE_QUESTIONS.map(([id]) => id));
-  assert.equal(data.p.length, 300); assert.deepEqual(data.p[299], [80, 80, 80, 80, 80]);
+  assert.equal(data.p.length, 300); assert.deepEqual(data.p[299], [80, 80, 80, 80]);
   assert.deepEqual(data.h, split.sentences.map(s => s.h));
   // Each question carries its own sentence, and the state only its sections.
   const q = calls.bodies[0].questions['s0.true'];
@@ -163,5 +163,19 @@ test('every sentence: one failed request fails the reading, after one retry, and
   assert.ok(calls.jev >= 3, 'the failed request was retried once');
   const bad = await h({ request: request({ title: 'Ada Lovelace', mode: 'everything' }), env: env(db) });
   assert.equal(bad.status, 400);
+  db.raw.close();
+});
+
+test('only full sentences get questions; fragments stay in the state as context', async () => {
+  const extract = 'Einstein wrote four papers in 1905. The four papers are:\nOn the photoelectric effect\nHe also conducted other experiments with light.\nEinstein conducted other';
+  const db = database(); const { fetcher, calls } = fakeFetch({ page: { pageid: 6, ns: 0, title: 'Albert Einstein', lastrevid: 44, extract: `Albert Einstein was a physicist who ${'worked on many things and '.repeat(12)}changed physics.\n` + extract } }); const h = createHandler(fetcher, memoryCache);
+  const page = await fetchArticle('Albert Einstein', fetcher);
+  const { split } = sentenceRequests(page);
+  assert.deepEqual(split.sentences.filter(s => !s.full).map(s => s.text.slice(0, 24)), ['The four papers are:', 'On the photoelectric eff', 'Einstein conducted other']);
+  const data = await (await h({ request: request({ title: 'Albert Einstein', mode: 'sentences', verification_token: 'tok' }), env: env(db) })).json();
+  assert.equal(data.p.length, split.sentences.filter(s => s.full).length);
+  const asked = Object.values(calls.bodies[0].questions).map(q => q.instructions);
+  assert.ok(!asked.some(q => q.includes('"The four papers are:"')), 'no question about a fragment');
+  assert.match(calls.bodies[0].state.article.sections[0].text, /The four papers are:/);
   db.raw.close();
 });

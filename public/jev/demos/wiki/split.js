@@ -43,6 +43,11 @@ function sentencesOf(para) {
 
 export const normalize = s => s.replace(/\s+/g, ' ').trim();
 
+// A full sentence: starts like one, ends like one, and has at least four
+// words. List items, captions and lead-ins like "The four papers are:" stay
+// in the text Jev reads but get no answers of their own.
+export const isFull = s => /^["“‘(\[]?[A-Z0-9]/.test(s) && /[.!?]["”’')\]]*$/.test(s) && s.split(/\s+/).length >= 4;
+
 // FNV-1a, 32-bit, base 36: short and the same in every runtime.
 export function hash(s) {
   let h = 0x811c9dc5;
@@ -51,8 +56,8 @@ export function hash(s) {
   return (h >>> 0).toString(36);
 }
 
-// { sections: [heading], sentences: [{ section, paragraph, text, h }] }. The
-// lead section is "Introduction".
+// { sections: [heading], sentences: [{ section, paragraph, text, h, full }] }.
+// The lead section is "Introduction".
 export function splitArticle(text) {
   const sections = ['Introduction'];
   const sentences = [];
@@ -64,7 +69,7 @@ export function splitArticle(text) {
     paragraph++;
     for (const s of sentencesOf(line.trim())) {
       if (sentences.length >= MAX_SENTENCES) return { sections, sentences, truncated: true };
-      sentences.push({ section: sections.length - 1, paragraph, text: s, h: hash(s) });
+      sentences.push({ section: sections.length - 1, paragraph, text: s, h: hash(s), full: isFull(s) });
     }
   }
   return { sections, sentences, truncated: text.length > MAX_TEXT };

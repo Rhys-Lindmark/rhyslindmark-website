@@ -153,7 +153,6 @@ section .row:last-child { border-bottom: 0; }
 .sbar i { background: var(--accent); }
 .sbar.false i { background: var(--likely); }
 .sbar.disputed i { background: var(--unclear); }
-.sbar.tell i { background: #8b5cf6; }
 .sdetail { padding: 4px 0 10px 10px; border-left: 2px solid var(--line); margin: 4px 0 6px; font-size: 13px; }
 .sdetail h4 { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 10px 0 3px; }
 .sdetail ol { margin: 0; padding: 0; list-style: none; }
@@ -168,7 +167,6 @@ section .row:last-child { border-bottom: 0; }
 ::highlight(jev-disputed) { background-color: rgba(224, 163, 58, .35); }
 ::highlight(jev-evidence) { background-color: rgba(51, 102, 204, .22); }
 ::highlight(jev-opinion) { background-color: rgba(20, 134, 109, .25); }
-::highlight(jev-tell) { background-color: rgba(139, 92, 246, .28); }
 ::highlight(jev-focus) { background-color: rgba(255, 213, 0, .55); }
 .sent-pop { position: absolute; z-index: 30; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 6px 12px 8px; font-size: 13px; }
 .sent-pop .sp-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }

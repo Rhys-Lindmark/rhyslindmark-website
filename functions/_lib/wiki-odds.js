@@ -422,13 +422,11 @@ export const cacheKey = page => `https://wiki-odds.cache/${QUESTIONS_VERSION}/${
 // true"). The page and this file split the text with the same code
 // (public/jev/demos/wiki/split.js); the API returns one row of odds per
 // sentence and a short hash, and the page lines them up with its own copy.
-export const SENTENCES_VERSION = 'ws-1';
-// Probed 2026-12-05 on Pickleball and Abraham Lincoln: "Would a general reader
-// find this sentence boring?" said yes to 90% of sentences and no to none,
-// and "Would it surprise a general reader?" said yes to most of the same
-// ones. "Worth telling a friend about?" spread them out (about 35% yes) and
-// its top and bottom sentences read right, so it stands for both ends:
-// the page shows its highest as worth telling and its lowest as the dullest.
+export const SENTENCES_VERSION = 'ws-2';
+// Only full sentences get questions (isFull in split.js). ws-2 dropped "Is
+// this sentence worth telling a friend about?" (Rhys, 2026-12-05). Probing
+// before that: "Would a general reader find this sentence boring?" said yes
+// to 90% of sentences and no to none, so there is no boring question.
 export const SENTENCE_QUESTIONS = [
   ['true', 'Is this sentence true?',
     'What it says is accurate.',
@@ -442,9 +440,6 @@ export const SENTENCE_QUESTIONS = [
   ['opinion', 'Does this sentence state an opinion or a judgment rather than a fact?',
     'It praises, criticizes or evaluates.',
     'It reports something that could be checked.'],
-  ['tell', 'Is this sentence worth telling a friend about?',
-    'A striking fact, story or detail people would repeat.',
-    'Routine information, like a rule, a list, a minor date or a technical detail.'],
 ];
 // Tokens run about 4.3 characters of request JSON; 3.8 keeps a margin under
 // Jev 1.14's 64k tokens a request.
@@ -453,8 +448,10 @@ const TOKENS_PER_REQUEST = 50000;
 const sentenceQuestion = (q, heading, text) => `${q}\n\nThe sentence, from the "${heading}" section of \`article\`:\n"${text}"`;
 
 // The article's sentences, cut into requests that fit. Each request's state is
-// just the sections its sentences come from, so every question has the
-// sentences around it. Returns { split, requests: [{ body, from, to, tokens }] }.
+// just the sections its sentences come from, fragments included, so every
+// question has the text around it; only full sentences get questions.
+// Returns { split, requests: [{ body, from, to, tokens }] }, from/to indexing
+// split.sentences.
 export function sentenceRequests(page) {
   const split = splitArticle(page.text);
   const { sections, sentences } = split;
@@ -463,7 +460,7 @@ export function sentenceRequests(page) {
   sentences.forEach((s, i) => {
     const heading = sections[s.section];
     const questions = {};
-    for (const [id, q, yes, no] of SENTENCE_QUESTIONS) {
+    if (s.full) for (const [id, q, yes, no] of SENTENCE_QUESTIONS) {
       questions[`s${i}.${id}`] = { type: 'noul', instructions: sentenceQuestion(q, heading, s.text), criteria: { true: yes, false: no } };
     }
     // Its questions, plus itself in the state.
@@ -507,17 +504,18 @@ export function readSentenceAnswers(page, split, requests, datas) {
     const a = datas[k]?.answers || {};
     tokens += datas[k]?.usage?.input_tokens || 0;
     for (let i = r.from; i < r.to; i++) {
-      p[i] = SENTENCE_QUESTIONS.map(([id]) => {
+      if (!split.sentences[i].full) continue;
+      p.push(SENTENCE_QUESTIONS.map(([id]) => {
         const v = a[`s${i}.${id}`]?.noul;
         if (!isP(v)) throw new Error(`no answer for sentence ${i}, ${id}`);
         return Math.round(v * 100);
-      });
+      }));
     }
   });
   return {
     title: page.title, revid: page.revid, version: SENTENCES_VERSION,
     questions: SENTENCE_QUESTIONS.map(([id]) => id),
-    h: split.sentences.map(s => s.h), p, truncated: split.truncated,
+    h: split.sentences.filter(s => s.full).map(s => s.h), p, truncated: split.truncated,
     calls: requests.length, usage: { tokens, cost: tokens * PRICE_PER_MTOK / 1e6 },
   };
 }

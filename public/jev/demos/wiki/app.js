@@ -3,7 +3,7 @@
 // /api/jev/wiki, which fetches the same article itself and asks Jev. Articles
 // in the Random pool carry recorded answers (pool.json), so a first visit is
 // instant and costs nothing.
-import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-6';
+import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-7';
 
 (() => {
   const BASE = '/jev/demos/wiki';
@@ -152,10 +152,12 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-6';
     disputed: { label: 'Disputed', flag: p => p >= 70, count: n => `${n} disputed`, top: 'Most disputed', color: 'disputed' },
     evidence: { label: 'Gives evidence', flag: p => p >= 70, count: n => `${n} with numbers or sources`, top: 'Most specific', color: 'evidence' },
     opinion: { label: 'Opinion', flag: p => p >= 70, count: n => `${n} opinions`, top: 'Most opinionated', color: 'opinion' },
-    tell: { label: 'Worth telling a friend', flag: p => p >= 70, count: n => `${n} worth telling`, top: 'Most worth telling', bottom: 'Dullest', color: 'tell' },
   };
+  // The questions this page shows, in order. Answers are looked up by name, so
+  // recorded files with an extra question (the dropped "worth telling") still work.
+  const SENT_IDS = Object.keys(SENT_UI);
   let sentIndexPromise = null;
-  const sentIndex = () => (sentIndexPromise ||= fetch(`${BASE}/sentences/index.json?v=wo-6`).then(r => r.ok ? r.json() : []).catch(() => []).then(l => new Set(l)));
+  const sentIndex = () => (sentIndexPromise ||= fetch(`${BASE}/sentences/index.json?v=wo-7`).then(r => r.ok ? r.json() : []).catch(() => []).then(l => new Set(l)));
 
   async function fetchExtract(title) {
     const u = `${WIKI}/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=wiki&redirects=1&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(title)}`;
@@ -169,14 +171,17 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-6';
     const split = splitArticle(text);
     let data = null;
     if (recordedSet.has(title)) {
-      const r = await fetch(`${BASE}/sentences/${hash(title)}.json?v=wo-6`).catch(() => null);
+      const r = await fetch(`${BASE}/sentences/${hash(title)}.json?v=wo-7`).catch(() => null);
       if (r?.ok && /json/.test(r.headers.get('Content-Type') || '')) data = { ...(await r.json()), recorded: true };
     }
     data ||= await callApi({ title, mode: 'sentences' });
     const byHash = new Map();
     data.h.forEach((h, i) => { if (!byHash.has(h)) byHash.set(h, data.p[i]); });
-    const sentences = split.sentences.map(s => ({ ...s, p: byHash.get(s.h) || null }));
-    return { ...data, sections: split.sections, sentences, answered: sentences.filter(s => s.p).length, truncated: split.truncated };
+    // Only full sentences have answers; columns are re-ordered to SENT_IDS.
+    const cols = SENT_IDS.map(id => data.questions.indexOf(id));
+    if (cols.some(c => c < 0)) throw new Error('These answers are from an older version of Wiki Odds.');
+    const sentences = split.sentences.filter(s => s.full).map(s => { const p = byHash.get(s.h); return { ...s, p: p ? cols.map(c => p[c]) : null }; });
+    return { ...data, questions: SENT_IDS, sections: split.sections, sentences, answered: sentences.filter(s => s.p).length, truncated: split.truncated };
   }
 
   // Character-level map of the rendered article's prose, so a sentence's text
@@ -242,7 +247,7 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-6';
     showSentencePop(i, rect);
   }
 
-  // Click a sentence in the article: its five answers.
+  // Click a sentence in the article: its answers.
   function showSentencePop(i, rect) {
     const sd = view.sent, s = sd.sentences[i];
     let pop = $('sent-pop');
@@ -292,7 +297,7 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-6';
       </div>${open ? sentDetailHtml(id, q) : ''}`;
     }).join('');
     return `<section class="sent"><h3>Every sentence</h3>
-      <p class="sent-lede">Jev read ${all} sentences and answered five questions about each. Click a row for the sentences behind it.</p>
+      <p class="sent-lede">Jev read ${all} full sentences and answered four questions about each. Click a row for the sentences behind it.</p>
       ${rows}</section>`;
   }
 
@@ -309,7 +314,6 @@ import { cleanExtract, splitArticle, normalize, hash } from './split.js?v=wo-6';
     const hl = canHighlight ? `<button class="hl-btn ${ui.color}${view.highlight === id ? ' on' : ''}" data-hl="${id}">${view.highlight === id ? 'Hide highlights' : 'Highlight them in the article'}</button>` : '';
     return `<div class="sdetail">${hl}
       <h4>${ui.top}</h4><ol>${scored.slice(0, 5).map(item).join('')}</ol>
-      ${ui.bottom ? `<h4>${ui.bottom}</h4><ol>${scored.slice(-3).reverse().map(item).join('')}</ol>` : ''}
       ${secs.length > 1 ? `<h4>By section</h4>${secs.slice(0, 5).map(([h, v, c]) => `<div class="secrow"><span>${esc(h)}</span><span class="muted">${c} sentences</span><b>${v}%</b></div>`).join('')}` : ''}
     </div>`;
   }

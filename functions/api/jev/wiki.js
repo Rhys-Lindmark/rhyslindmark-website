@@ -5,7 +5,7 @@
 // Wikipedia itself, so the key never reads text a visitor supplied.
 //   { title }                 -> the question packs; cached per article revision
 //   { title, questions: [...] } -> up to 10 of the reader's own yes/no questions
-//   { title, mode: 'sentences' } -> five yes/no questions about every sentence,
+//   { title, mode: 'sentences' } -> four yes/no questions about every full sentence,
 //                                   in parallel requests; cached per revision
 //
 // Cached answers come back with no human check and no cost. Anything that
@@ -64,7 +64,7 @@ export function createHandler(fetcher = (...args) => fetch(...args), getCache = 
     }
 
     const sentences = mode === 'sentences' ? sentenceRequests(page) : null;
-    if (sentences && !sentences.requests.length) return json({ error: 'This article has no sentences Jev can read.', too_short: true, title: page.title }, 422);
+    if (sentences && !sentences.split.sentences.some(s => s.full)) return json({ error: 'This article has no sentences Jev can read.', too_short: true, title: page.title }, 422);
 
     const ip = request.headers.get('CF-Connecting-IP');
     if (!ip || ip.length > 45) return json({ error: 'Human verification is required.' }, 403);
