@@ -6,10 +6,11 @@ export const BUDGET_MICROS = 20000000;
 // Never refund attempted calls: timeouts may already have been billed.
 export const BUDGET_SQL = 'UPDATE jev_budget SET reserved_micros=reserved_micros+? WHERE id=1 AND enabled=1 AND reserved_micros<=? RETURNING reserved_micros';
 
-export async function reserve(db, client, now = Date.now()) {
+// `micros` defaults to one cent; a demo whose calls cost less can reserve less.
+export async function reserve(db, client, now = Date.now(), micros = RESERVATION_MICROS) {
   // No hourly or daily caps (both removed 2026-11-20 at the owner's request).
   // The lifetime budget is now the only usage limit.
-  const budget = await db.prepare(BUDGET_SQL).bind(RESERVATION_MICROS, BUDGET_MICROS - RESERVATION_MICROS).first();
+  const budget = await db.prepare(BUDGET_SQL).bind(micros, BUDGET_MICROS - micros).first();
   if (!budget) return 'Jev is paused: its usage allowance has been reached.';
   // Prune counters left over from the removed rate limits.
   await db.prepare('DELETE FROM jev_limits WHERE expires<?').bind(now).run();

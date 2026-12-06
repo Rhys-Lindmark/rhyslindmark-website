@@ -270,3 +270,20 @@ test('Lean Coffee rewrites client paths while preserving participant JSON text',
  response=await onRequest({request:new Request('https://ai.rhyslindmark.com/tools/lean-coffee/api/rooms/aaaaaaaaaaaaaaaa'),next:()=>{throw new Error('should proxy')}});assert.deepEqual(await response.json(),notes);
  }finally{globalThis.fetch=saved}
 });
+
+test('Wiki Odds is public: articles get the app page with its CSP, files are served as they are, the rest of /jev still needs the login', async () => {
+	const fetched = [];
+	const env = { JEV_VIEW_PASSWORD: 'shared-password', ASSETS: { fetch: async req => { fetched.push(new URL(req.url).pathname); return new Response('ok', { headers: { 'content-type': 'text/html' } }); } } };
+	const run = (path, method = 'GET') => onRequest({ request: new Request(`https://ai.rhyslindmark.com${path}`, { method }), env, next: async () => new Response('next'), params: {} });
+
+	for (const [path, asset] of [['/jev/demos/wiki', '/jev/demos/wiki/'], ['/jev/demos/wiki/Ada_Lovelace', '/jev/demos/wiki/'], ['/jev/demos/wiki/Node.js', '/jev/demos/wiki/'], ['/jev/demos/wiki/AC/DC', '/jev/demos/wiki/'], ['/jev/demos/wiki/app.js', '/jev/demos/wiki/app.js']]) {
+		fetched.length = 0;
+		const r = await run(path);
+		assert.equal(r.status, 200, path);
+		assert.deepEqual(fetched, [asset], path);
+		assert.equal(r.headers.has('Content-Security-Policy'), asset.endsWith('/'), path);
+	}
+	assert.equal((await run('/jev/demos/wiki/Ada_Lovelace', 'POST')).status, 405);
+	assert.equal((await run('/jev/demos/caretta/')).status, 401);
+	assert.equal((await run('/jev/demos/wikipedia')).status, 401);
+});

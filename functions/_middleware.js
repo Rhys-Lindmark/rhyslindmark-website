@@ -16,6 +16,28 @@ const AI_SITES = {
 	'/bubble': 'https://ai-bubble-observatory.rhyslindmark.chatgpt.site',
 };
 
+// Wiki Odds: its own files are served as they are; any other path under it is
+// an article title (/jev/demos/wiki/Ada_Lovelace), answered by the app's page.
+const WIKI_ODDS = '/jev/demos/wiki';
+const WIKI_ODDS_FILES = new Set(['app.js', 'style.css', 'pool.json', 'og.png']);
+const WIKI_ODDS_CSP = "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.wikimedia.org https://en.wikipedia.org; connect-src 'self' https://en.wikipedia.org; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+export async function serveWikiOdds(context, url) {
+	if (!['GET', 'HEAD'].includes(context.request.method)) return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+	const rest = url.pathname.slice(WIKI_ODDS.length + 1);
+	const file = WIKI_ODDS_FILES.has(rest);
+	const asset = new URL(url);
+	asset.search = '';
+	asset.pathname = file ? url.pathname : `${WIKI_ODDS}/`;
+	const upstream = await context.env.ASSETS.fetch(new Request(asset, context.request));
+	const response = new Response(upstream.body, upstream);
+	if (!file) {
+		response.headers.set('Content-Security-Policy', WIKI_ODDS_CSP);
+		response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+	}
+	response.headers.set('X-Content-Type-Options', 'nosniff');
+	return response;
+}
+
 const SENSITIVE_UPSTREAM_HEADERS = [
 	'authorization',
 	'cookie',
@@ -244,6 +266,10 @@ export async function onRequest(context) {
 		const denied = await privateGate(context.request, context.env);
 		if (denied) return denied;
 	}
+
+	// Wiki Odds (/jev/demos/wiki) is public so a link to it can be shared;
+	// the rest of /jev stays behind the login. Its API is /api/jev/wiki.
+	if (url.pathname === WIKI_ODDS || url.pathname.startsWith(`${WIKI_ODDS}/`)) return serveWikiOdds(context, url);
 
 	// /jev/* sits behind one shared login on every host (see _lib/jev-view.js).
 	// /api/jev is outside it: it skips Turnstile for a logged-in viewer and asks everyone else.
