@@ -93,3 +93,70 @@ test('focus questions match the menu-bar app\'s questions.json', async () => {
   assert.deepEqual(app.on_task, FOCUS_ON_TASK);
   assert.deepEqual(app.distractions, FOCUS_DISTRACTIONS);
 });
+
+// ---- Pattern demos: Choices ride with Nouls in one call ---------------------
+function choiceJev() {
+  const calls = { bodies: [] };
+  const fetcher = async (url, init) => {
+    const body = JSON.parse(init.body);
+    calls.bodies.push(body);
+    const answers = Object.fromEntries(Object.entries(body.questions).map(([k, q]) => {
+      if (q.type !== 'choice') return [k, { type: 'noul', noul: .9 }];
+      const keys = Object.keys(q.criteria);
+      return [k, { type: 'choice', choice: keys[1], probabilities: Object.fromEntries(keys.map((o, i) => [o, i === 1 ? .8 : .2 / (keys.length - 1)])), confidence: .8 }];
+    }));
+    return Response.json({ model: 'jev-1.14.0', answers });
+  };
+  return { fetcher, calls };
+}
+const FOLLOWUP = { demo: 'followup', invoice_id: 'INV-2041', terms: 'Net 30', email: 'The second onsite visit was a call.', lines: [{ item: 'Workshop', amount: '$6,400' }, { item: 'Onsite, Oct 14', amount: '$1,600' }, { item: 'Onsite, Oct 28', amount: '$1,600' }] };
+
+test('followup asks both gates and both follow-up Choices in one call, and returns Choices whole', async () => {
+  const db = database(); const { fetcher, calls } = choiceJev();
+  const r = await createHandler(fetcher)({ request: request(FOLLOWUP, await human()), env: env(db) });
+  assert.equal(r.status, 200);
+  const data = await r.json();
+  assert.equal(calls.bodies.length, 1);
+  assert.deepEqual(Object.keys(data.request.questions), ['dispute', 'which_line', 'wants_document', 'which_document']);
+  assert.deepEqual(Object.keys(data.request.questions.which_line.criteria), ['L1', 'L2', 'L3']);
+  assert.equal(data.answers.dispute, .9);
+  assert.equal(data.answers.which_line.choice, 'L2');
+  assert.equal(data.response.answers.which_line.type, 'choice');
+  assert.equal(data.response.answers.dispute.type, 'noul');
+  db.raw.close();
+});
+
+test('a Choice whose pick is not an option is an error, never a guess', async () => {
+  const db = database();
+  const fetcher = async (url, init) => {
+    const body = JSON.parse(init.body);
+    return Response.json({ answers: Object.fromEntries(Object.entries(body.questions).map(([k, q]) => [k, q.type === 'choice' ? { choice: 'L9', probabilities: { L1: 1 } } : { noul: .5 }])) });
+  };
+  const r = await createHandler(fetcher)({ request: request(FOLLOWUP, await human()), env: env(db) });
+  assert.equal(r.status, 502);
+  db.raw.close();
+});
+
+test('intents: one Choice over the menu plus done, and a check on the last pick only when there is one', () => {
+  const first = buildRequest({ demo: 'intents', order: 'a cold brew and a matcha', cart: [] }, 'm');
+  assert.deepEqual(Object.keys(first.questions), ['next']);
+  assert.ok('done' in first.questions.next.criteria);
+  const second = buildRequest({ demo: 'intents', order: 'a cold brew and a matcha', cart: ['cold_brew'], last_added: 'cold_brew' }, 'm');
+  assert.deepEqual(Object.keys(second.questions), ['next', 'check_last']);
+  assert.equal(second.state.last_added, 'Cold brew coffee');
+  assert.deepEqual(second.state.cart, ['Cold brew coffee']);
+  assert.equal(buildRequest({ demo: 'intents', order: 'x latte', cart: ['matcha'] }, 'm'), null);
+  assert.equal(buildRequest({ demo: 'intents', order: 'x latte', cart: [], last_added: 'latte' }, 'm'), null);
+});
+
+test('keylines: whole document once with a Noul per line, or one line alone', () => {
+  const lines = ['Refunds & Cancellations', 'Monthly plans can be cancelled anytime.', 'Annual plans are prorated if cancelled within 60 days.'];
+  const whole = buildRequest({ demo: 'keylines', ask: 'answers', question: 'Can I get money back?', lines }, 'm');
+  assert.deepEqual(Object.keys(whole.state.doc), ['L1', 'L2', 'L3']);
+  assert.deepEqual(Object.keys(whole.questions), ['q_L1', 'q_L2', 'q_L3']);
+  const alone = buildRequest({ demo: 'keylines', ask: 'answers', question: 'Can I get money back?', lines, only: 3 }, 'm');
+  assert.deepEqual(alone.state.doc, { L3: lines[2] });
+  assert.deepEqual(Object.keys(alone.questions), ['q_L3']);
+  assert.equal(buildRequest({ demo: 'keylines', ask: 'root_cause', lines, question: 'x?' }, 'm'), null);
+  assert.equal(buildRequest({ demo: 'keylines', ask: 'answers', question: 'Can I?', lines, only: 4 }, 'm'), null);
+});

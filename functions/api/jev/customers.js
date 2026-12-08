@@ -1,5 +1,6 @@
 // POST /api/jev/customers — the live Jev call behind each customer demo
-// (/jev/demos/elise, parallel, treg, pydantic, devrel). The questions are built
+// (/jev/demos/elise, parallel, treg, pydantic, devrel, bio) and the pattern demos
+// (/jev/demos/patterns/*). The questions are built
 // on the server (_lib/customer-demos.js); the page sends only the inputs.
 //
 // The demos sit behind the /jev login, so a call needs a logged-in /jev viewer
@@ -78,7 +79,7 @@ export function createHandler(fetcher = (...args) => fetch(...args)) {
     if (!answers) return json({ error: 'Jev returned an unexpected response. Please try again.' }, 502);
     const model = typeof data.model === 'string' ? data.model : MODEL;
     const usage = data.usage && typeof data.usage === 'object' ? data.usage : undefined;
-    return json({ model, answers, elapsed_ms, request: upstream, response: { model, answers: Object.fromEntries(Object.entries(answers).map(([k, p]) => [k, { type: 'noul', noul: p }])), ...(usage ? { usage } : {}) } });
+    return json({ model, answers, elapsed_ms, request: upstream, response: { model, answers: Object.fromEntries(Object.entries(answers).map(([k, p]) => [k, typeof p === 'number' ? { type: 'noul', noul: p } : { type: 'choice', ...p }])), ...(usage ? { usage } : {}) } });
   };
 }
 

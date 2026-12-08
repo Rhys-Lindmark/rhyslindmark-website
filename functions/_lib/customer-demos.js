@@ -15,8 +15,14 @@
 //   focus     Jev Focus (/jev/demos/craz): is the front window work, or a distraction?
 //   bio       Biology (/jev/demos/bio): four typed questions that each stand in for
 //             an experiment, plus the jaggedness run (one fact, six ways, one call)
+//   followup  Pattern (/jev/demos/patterns/followups): gates and their follow-up
+//             Choices in one call; code reads a follow-up only if its gate is open
+//   intents   Pattern (/jev/demos/patterns/intents): one Choice over the menu plus
+//             `done`, called in a loop; a Noul checks the previous pick
+//   keylines  Pattern (/jev/demos/patterns/keylines): the whole document in state
+//             once, one Noul per line
 
-export const DEMOS = ['elise', 'parallel', 'treg', 'treg_src', 'tools', 'browser', 'calib', 'focus', 'bio'];
+export const DEMOS = ['elise', 'parallel', 'treg', 'treg_src', 'tools', 'browser', 'calib', 'focus', 'bio', 'followup', 'intents', 'keylines'];
 
 const str = (v, max, min = 1) => typeof v === 'string' && v.trim().length >= min && v.length <= max;
 const opt = (v, max) => v === undefined || v === '' || (typeof v === 'string' && v.length <= max);
@@ -314,7 +320,92 @@ function bio(b) {
   return { state: { domain: BIO_FRAME, pairs: [pair] }, questions: { answer: noul(k.ask, k) } };
 }
 
-const BUILD = { elise, parallel, treg, treg_src: tregSrc, tools, browser, calib, focus, bio };
+// ---- Patterns (TypeSafe "Jev Patterns" cards) --------------------------------
+// Unlike the customer demos above, these ask Choices as well as Nouls. A Choice
+// answer comes back as { choice, probabilities }; a Noul as a number.
+const choice = (instructions, criteria) => ({ type: 'choice', instructions: `${instructions} ${DATA}`, criteria });
+const yesno = (instructions, t, f) => ({ type: 'noul', instructions: `${instructions} ${DATA}`, ...(t ? { criteria: { true: t, false: f } } : {}) });
+
+// Pattern 1: ask follow-up questions in the same request. Two gates, each with
+// the follow-up Choice that only matters when the gate is open.
+export const FOLLOWUP_MAX_LINES = 8;
+export const FOLLOWUP_DOCUMENTS = {
+  w9: 'A W-9 or other tax form',
+  receipt: 'A receipt or proof of payment',
+  timesheet: 'A timesheet or a log of hours worked',
+  purchase_order: 'A purchase order or PO number',
+};
+function followup(b) {
+  if (!str(b.email, 800, 5) || !str(b.invoice_id, 30) || !opt(b.terms, 60) || !list(b.lines, FOLLOWUP_MAX_LINES) || b.lines.length < 2) return null;
+  const lines = {};
+  for (const [i, l] of b.lines.entries()) {
+    if (!l || !str(l.item, 80) || !str(l.amount, 20)) return null;
+    lines[`L${i + 1}`] = `${l.item.trim()} · ${l.amount.trim()}`;
+  }
+  const invoice = { id: b.invoice_id.trim(), ...(b.terms?.trim() ? { terms: b.terms.trim() } : {}), lines };
+  return {
+    state: { invoice, email: b.email.trim() },
+    questions: {
+      dispute: yesno('Does `email` dispute a charge on `invoice`?',
+        'The sender says a charge or line on the invoice is wrong, should not be there, or should be a different amount.',
+        'The sender accepts the charges, only asks a question, or writes about something else.'),
+      which_line: choice('Which line of `invoice` does `email` dispute?', lines),
+      wants_document: yesno('Does `email` ask for a W-9, receipt, timesheet, or purchase order?'),
+      which_document: choice('Which document does `email` ask for?', FOLLOWUP_DOCUMENTS),
+    },
+  };
+}
+
+// Pattern 2: handle multiple intents from one message. One Choice over every
+// menu item plus `done`; the page adds the pick to the cart and calls again.
+export const INTENTS_MENU = {
+  oat_latte: 'Oat latte: espresso with steamed oat milk',
+  latte: 'Latte: espresso with steamed dairy milk',
+  cappuccino: 'Cappuccino',
+  cold_brew: 'Cold brew coffee',
+  hot_chocolate: 'Hot chocolate (no coffee)',
+  apple_juice: 'Apple juice (no coffee)',
+  blueberry_muffin: 'Blueberry muffin',
+  croissant: 'Butter croissant',
+  banana_bread: 'Banana bread slice',
+};
+export const INTENTS_DONE = 'Everything `order` asks for is already in `cart`.';
+const MENU_NAME = id => INTENTS_MENU[id].split(':')[0].replace(/ \(.*\)$/, '');
+function intents(b) {
+  if (!str(b.order, 400, 3) || !list(b.cart, 10) || !b.cart.every(k => INTENTS_MENU[k])) return null;
+  if (b.last_added !== undefined && !(INTENTS_MENU[b.last_added] && b.cart.includes(b.last_added))) return null;
+  const state = { order: b.order.trim(), cart: b.cart.map(MENU_NAME) };
+  const questions = { next: choice('Which menu item does `order` still ask for that is not in `cart`?', { ...INTENTS_MENU, done: INTENTS_DONE }) };
+  if (b.last_added) {
+    state.last_added = MENU_NAME(b.last_added);
+    questions.check_last = yesno('Does `order` ask for `last_added`, by name or by description?',
+      'The order names this item, or describes something this item is: "something for my kid who doesn\'t drink coffee" can be a hot chocolate.',
+      'The order asks for something else that `last_added` was only the nearest match to, or does not ask for it at all.');
+  }
+  return { state, questions };
+}
+
+// Pattern 3: find the key lines in a document. Number the lines, put the whole
+// document in state once, ask the same question about every line. `only` sends
+// one line alone, so the page can show what the context is worth.
+export const KEYLINES_MAX = 12;
+export const KEYLINES_ASKS = {
+  answers: n => `Does line ${n} of \`doc\` answer \`question\`?`,
+  root_cause: n => `Is line ${n} of \`doc\` the root cause of the failures in the log, rather than a symptom of them?`,
+};
+function keylines(b) {
+  const ask = KEYLINES_ASKS[b.ask];
+  if (!ask || !list(b.lines, KEYLINES_MAX) || b.lines.length < 2 || !b.lines.every(l => str(l, 240))) return null;
+  if (b.ask === 'answers' ? !str(b.question, 300, 3) : b.question !== undefined) return null;
+  if (b.only !== undefined && !(Number.isInteger(b.only) && b.only >= 1 && b.only <= b.lines.length)) return null;
+  const nums = b.only ? [b.only] : b.lines.map((_, i) => i + 1);
+  const doc = Object.fromEntries(nums.map(n => [`L${n}`, b.lines[n - 1].trim()]));
+  const state = { ...(b.question ? { question: b.question.trim() } : {}), doc };
+  const questions = Object.fromEntries(nums.map(n => [`q_L${n}`, yesno(ask(`L${n}`))]));
+  return { state, questions };
+}
+
+const BUILD = { elise, parallel, treg, treg_src: tregSrc, tools, browser, calib, focus, bio, followup, intents, keylines };
 export const ERRORS = {
   elise: 'Send one utterance (up to 400 characters), the speaker, and up to 3 earlier lines.',
   parallel: `Send a claim and 1 to ${PARALLEL_MAX_SOURCES} sources, each a URL and up to 1,200 characters of text.`,
@@ -324,6 +415,9 @@ export const ERRORS = {
   browser: `Send the step and up to ${BROWSER_MAX_ELEMENTS} visible elements, each with an id, role and text.`,
   calib: 'Send a support message and one of the calibration questions.',
   focus: 'Send a goal (3 to 200 characters), the app name, and optionally the window title and URL.',
+  followup: `Send an email and an invoice id with 2 to ${FOLLOWUP_MAX_LINES} lines, each an item and an amount.`,
+  intents: 'Send the order (3 to 400 characters), the cart as menu item ids, and optionally the last item added.',
+  keylines: `Send an ask (${Object.keys(KEYLINES_ASKS).join(', ')}), 2 to ${KEYLINES_MAX} lines, a question for "answers", and optionally one line number to send alone.`,
   bio: `Send a kind (${Object.keys(BIO_KINDS).join(', ')}) with two names, or kind "jagged" with a fact (${Object.keys(BIO_FACTS).join(', ')}) and a condition (ask, resolved).`,
 };
 
@@ -335,10 +429,20 @@ export function buildRequest(body, model) {
 }
 
 // Every question must come back as a probability; a missing answer is an error, never a no.
+// A Noul comes back as a number. A Choice comes back as { choice, probabilities }, with
+// every option present and the pick one of them.
 export function readNouls(request, data) {
   const out = {};
-  for (const id of Object.keys(request.questions)) {
-    const p = data?.answers?.[id]?.noul;
+  for (const [id, q] of Object.entries(request.questions)) {
+    const a = data?.answers?.[id];
+    if (q.type === 'choice') {
+      const keys = Object.keys(q.criteria);
+      const ps = a?.probabilities;
+      if (!keys.includes(a?.choice) || !ps || !keys.every(k => typeof ps[k] === 'number' && Number.isFinite(ps[k]) && ps[k] >= 0 && ps[k] <= 1)) return null;
+      out[id] = { choice: a.choice, probabilities: Object.fromEntries(keys.map(k => [k, ps[k]])) };
+      continue;
+    }
+    const p = a?.noul;
     if (typeof p !== 'number' || !Number.isFinite(p) || p < 0 || p > 1) return null;
     out[id] = p;
   }

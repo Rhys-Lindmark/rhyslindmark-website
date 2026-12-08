@@ -19,6 +19,15 @@
 <div class="k-card"><h3><a href="/jev/demos/bio/">Bio</a></h3><a class="k-thumb" href="/jev/demos/bio/" aria-label="Bio demo"><div class="sk" data-sketch="/jev/demos/bio/system.excalidraw"></div></a><p>Bio foundation models output scores; a funnel needs probabilities. Four typed questions that each stand in for an experiment — is this drug a binder of this protein? is this variant pathogenic? — measured against hand-entered ground truth, plus the jaggedness run: one fact asked six ways in one call.</p><span class="k-meta">calibration · jaggedness · 143 labelled rows</span><span class="sk-links"><a href="/jev/demos/bio/">Open the demo</a><a href="/jev/demos/bio/system.excalidraw" download>system.excalidraw</a></span></div>
 </div>
 
+<section class="demo k-mt" aria-labelledby="patterns-title">
+<div class="demo-heading"><h2 id="patterns-title">Jev Patterns, live</h2><p>Three of TypeSafe’s pattern cards, each run live against Jev: the pattern, then one worked example you can edit.</p></div>
+<div class="k-cards">
+<div class="k-card"><h3><a href="/jev/demos/patterns/followups/">Ask follow-up questions in the same request</a></h3><p>Gates and their follow-up Choices in one call. An invoice email: does it dispute a charge (then which line?), does it ask for a document (then which?). Code reads a follow-up only when its gate is open.</p><span class="k-meta">S1·Nn·Cn · one request, state sent once</span><span class="sk-links"><a href="/jev/demos/patterns/followups/">Open the demo</a></span></div>
+<div class="k-card"><h3><a href="/jev/demos/patterns/intents/">Handle multiple intents from one message</a></h3><p>One Choice over every menu item plus “done”, in a loop, adding each pick to the cart. With the tip: a Noul on the next call checks the last pick, so an off-menu matcha is caught.</p><span class="k-meta">S2·C1 ↻ · one item per call</span><span class="sk-links"><a href="/jev/demos/patterns/intents/">Open the demo</a></span></div>
+<div class="k-card"><h3><a href="/jev/demos/patterns/keylines/">Find the key lines in a document</a></h3><p>The whole document in state once, a Noul per line. A help article and a log, each line scored alone and with the whole document in view.</p><span class="k-meta">S1·Nn · line alone → whole doc</span><span class="sk-links"><a href="/jev/demos/patterns/keylines/">Open the demo</a></span></div>
+</div>
+</section>
+
 <section class="demo k-mt" aria-labelledby="shape-title">
 <div class="demo-heading"><h2 id="shape-title">The shape every demo shares</h2></div>
 <ul class="k-how">
