@@ -197,42 +197,32 @@ async function runFast() {
   } finally { lock(false); }
 }
 
-// ---- Part 3: the difference ---------------------------------------------------
+// ---- Part 2a: 1 vs 2 ------------------------------------------------------------
 function diff() {
   const s = runs.slow, f = runs.fast;
   const cost = r => r.tokens * PRICE_PER_MTOK / 1e6 * (PER / r.emails);
-  const rows = [
-    ['wall-clock', r => r.ms, sec],
-    ['calls to Jev', r => r.calls, num],
-    ['questions answered', r => r.questions, num],
-    ['input tokens', r => r.tokens, num],
-    ['$ per 100k emails', cost, v => `$${v.toFixed(2)}`],
-    ['time per 100k emails', r => r.ms * PER / r.emails, hours],
+  const cards = [
+    ['time', r => r.ms, sec, 'faster'],
+    ['calls to Jev', r => r.calls, num, 'fewer calls'],
+    ['input tokens', r => r.tokens, num, 'fewer tokens'],
+    ['$ per 100k emails', cost, v => `$${v.toFixed(2)}`, 'cheaper'],
   ];
-  $('diff').replaceChildren(...rows.map(([label, get, fmt], row) => {
+  $('diff').replaceChildren(...cards.map(([label, get, fmt, word]) => {
     const a = s ? get(s) : null, b = f ? get(f) : null;
-    const max = Math.max(a ?? 0, b ?? 0) || 1;
-    const line = el('div', 'bt-drow');
-    const side = (v, cls, who) => {
-      const d = el('div', `bt-dside ${cls}`);
-      const bar = el('span', 'pt-bar'), fill = el('i', cls === 'fast' ? 'pink' : '');
-      fill.style.width = v == null ? '0' : `${Math.max(1, (v / max) * 100)}%`;
-      bar.append(fill);
-      if (!row) d.append(el('small', '', who));
-      d.append(bar, el('span', 'pt-num', v == null ? 'run it' : fmt(v)));
-      return d;
-    };
-    line.append(el('span', 'bt-dlabel', label), side(a, 'slow', 'one question per call'), side(b, 'fast', 'one call per email'));
-    return line;
+    const card = el('div', 'bt-meter');
+    const vs = el('div', 'bt-vs');
+    vs.append(el('em', '', a == null ? '1: —' : fmt(a)), el('b', '', '→'), el('strong', '', b == null ? '2: —' : fmt(b)));
+    card.append(el('span', '', label), vs, el('small', a && b ? 'bt-x' : '', a && b ? `${(a / b).toFixed(1)}× ${word}` : 'run 1 and 2'));
+    return card;
   }));
   if (!s || !f) { $('verdict').textContent = ''; return; }
   const same = s.routes.every((r, i) => r.route === f.routes[i].route && (r.also || []).join() === (f.routes[i].also || []).join());
   const diffs = INBOX.filter((_, i) => s.routes[i].route !== f.routes[i].route).map(m => `“${m.subject}”`);
-  $('verdict').textContent = `${same ? 'Same routing for all 8 emails.' : `Routing differed on ${diffs.join(', ') || 'a follow-up'} (a Noul near 0.5 can flip).`} `
-    + `${(s.ms / f.ms).toFixed(1)}× faster, ${(s.tokens / f.tokens).toFixed(1)}× fewer tokens, ${(f.questions / s.questions).toFixed(1)}× more answers.`;
+  $('verdict').textContent = `${same ? 'Same routing for all 8 emails' : `Routing differed on ${diffs.join(', ') || 'a follow-up'} (a Noul near 0.5 can flip)`}, `
+    + `and part 2 answered ${(f.questions / s.questions).toFixed(1)}× as many questions (${f.questions} vs ${s.questions}).`;
 }
 
-// ---- Part 4: 1 to 100 questions in one call --------------------------------------
+// ---- Part 3: 1 to 100 questions in one call --------------------------------------
 const STEPS = [1, 10, 25, 50, 100];
 async function runMany() {
   if (busy) return;

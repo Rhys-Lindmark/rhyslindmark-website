@@ -140,14 +140,13 @@ input.pt-bubble { padding: 10px 16px; }
 .bt-legend .bt-cell:first-child { margin-left: 0; }
 @media (max-width: 760px) { .bt-row { grid-template-columns: 1fr; } .bt-path { grid-column: 1; } }
 
-.bt-diff { display: grid; gap: 0; }
-.bt-drow { display: grid; grid-template-columns: 170px minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--pt-line); }
-.bt-dlabel { font: 13px var(--jev-font-mono); }
-.bt-dside { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 2px 10px; align-items: center; }
-.bt-dside small { grid-column: 1 / -1; font: 11px var(--jev-font-mono); color: var(--steel); }
-.bt-dside .pt-num { font: 600 15px var(--jev-font-mono); }
-.bt-dside.slow .pt-num { color: var(--jev-graphite); font-weight: 500; }
-@media (max-width: 760px) { .bt-drow { grid-template-columns: 1fr; gap: 6px; } }
+/* Part 2a: 1 vs 2, one meter card per measure. */
+.bt-step { min-width: 28px; width: auto; padding: 0 5px; box-sizing: border-box; }
+.bt-vs { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.bt-vs em { font: 500 20px/1.15 var(--jev-font-display); font-style: normal; color: var(--steel); }
+.bt-vs b { font: 500 16px var(--jev-font-mono); color: var(--pt-pink); }
+.bt-vs strong { margin: 0; }
+.bt-meter small.bt-x { display: inline-block; background: var(--pt-pink); color: #111; padding: 1px 6px; }
 
 .bt-many { margin: 0; padding: 0; list-style: none; }
 .bt-mrow { display: grid; grid-template-columns: 110px minmax(0, 1fr) 70px 80px 80px 60px; gap: 4px 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--pt-line); font: 13px var(--jev-font-mono); }
