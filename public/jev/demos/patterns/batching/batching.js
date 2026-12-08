@@ -67,7 +67,7 @@ function layout(which, elapsed, done = false) {
       b.el.style.width = `max(3px, ${((end - b.start) / scale) * 100}%)`;
     }
   }
-  $(`axis-${which}`).textContent = `time → 0 to ${sec(scale)} · one gridline per second`;
+  $(`axis-${which}`).textContent = `0–${sec(scale)} · gridline = 1 s`;
 }
 
 function addBar(which, i, start, cls = '') {
@@ -83,10 +83,10 @@ function meters(which, run, elapsed) {
   const done = run.done;
   const per = done && run.emails ? PER / run.emails : null;
   $(`meters-${which}`).replaceChildren(
-    box('wall-clock', sec(elapsed), done ? `${run.emails} emails` : run.failed ? 'stopped by an error' : 'running…'),
+    box('wall-clock', sec(elapsed), done ? `${run.emails} emails` : run.failed ? 'stopped: error' : 'running…'),
     box('calls to Jev', num(run.calls), `${run.questions} questions answered`),
     box('input tokens', num(run.tokens), run.tokens ? `$${(run.tokens * PRICE_PER_MTOK / 1e6).toFixed(5)} this run` : ''),
-    box('per 100k emails', per ? `$${(run.tokens * PRICE_PER_MTOK / 1e6 * per).toFixed(2)}` : '—', per ? `${hours(elapsed * per)} one email at a time` : 'at this rate'),
+    box('per 100k emails', per ? `$${(run.tokens * PRICE_PER_MTOK / 1e6 * per).toFixed(2)}` : '—', per ? `${hours(elapsed * per)} total` : 'at this rate'),
   );
 }
 
@@ -142,7 +142,7 @@ async function runSlow() {
     run.ms = performance.now() - run.t0; run.done = true;
     runs.slow = run;
     layout('slow', run.ms, true); meters('slow', run, run.ms);
-    $('status-slow').textContent = `${run.calls} calls, one after another.`;
+    $('status-slow').textContent = `${run.calls} calls, in series.`;
     // Re-scale part 2 to this axis if it already ran.
     if (runs.fast) layout('fast', runs.fast.ms, true);
     diff();
@@ -190,7 +190,7 @@ async function runFast() {
     run.ms = performance.now() - run.t0; run.done = true;
     runs.fast = run;
     layout('fast', run.ms, true); meters('fast', run, run.ms);
-    $('status-fast').textContent = `${run.calls} calls, ${run.questions} answers.`;
+    $('status-fast').textContent = `${run.calls} calls.`;
     diff();
   } catch (e) {
     run.failed = true; errors.fast(e.message); $('status-fast').textContent = ''; meters('fast', run, performance.now() - run.t0);
@@ -228,9 +228,8 @@ function diff() {
   if (!s || !f) { $('verdict').textContent = ''; return; }
   const same = s.routes.every((r, i) => r.route === f.routes[i].route && (r.also || []).join() === (f.routes[i].also || []).join());
   const diffs = INBOX.filter((_, i) => s.routes[i].route !== f.routes[i].route).map(m => `“${m.subject}”`);
-  $('verdict').textContent = `${same ? 'Same routing for all 8 emails.' : `Routing differed on ${diffs.join(', ') || 'a follow-up action'}: a Noul near the 0.5 gate can land on either side between calls.`} `
-    + `Batched was ${(s.ms / f.ms).toFixed(1)}× faster and sent ${(s.tokens / f.tokens).toFixed(1)}× fewer tokens, `
-    + `while answering ${(f.questions / s.questions).toFixed(1)}× as many questions (${f.questions} against ${s.questions}).`;
+  $('verdict').textContent = `${same ? 'Same routing for all 8 emails.' : `Routing differed on ${diffs.join(', ') || 'a follow-up'} (a Noul near 0.5 can flip).`} `
+    + `${(s.ms / f.ms).toFixed(1)}× faster, ${(s.tokens / f.tokens).toFixed(1)}× fewer tokens, ${(f.questions / s.questions).toFixed(1)}× more answers.`;
 }
 
 // ---- Part 4: 1 to 100 questions in one call --------------------------------------
@@ -269,8 +268,8 @@ async function runMany() {
       draw();
     }
     const a = out[0], z = out[out.length - 1];
-    $('verdict-many').textContent = `1 question took ${a.rtt} ms; 100 questions took ${z.rtt} ms in the same single call.`
-      + (a.tokens && z.tokens ? ` Tokens grow only with the question text (${Math.round(a.tokens)} for one, ${num(z.tokens)} for 100), so each question cost ${Math.round(a.tokens)} tokens alone and ${Math.round(z.tokens / 100)} in the batch. Asking those 100 one per call would be 100 round trips and about ${num(a.tokens * 100)} tokens.` : '');
+    $('verdict-many').textContent = `1 question: ${a.rtt} ms. 100 questions: ${z.rtt} ms.`
+      + (a.tokens && z.tokens ? ` ${Math.round(a.tokens)} tokens per question alone, ${Math.round(z.tokens / 100)} batched.` : '');
     $('status-many').textContent = '';
   } catch (e) {
     errors.many(e.message); $('status-many').textContent = '';
