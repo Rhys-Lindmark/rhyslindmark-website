@@ -19,6 +19,10 @@ const ENDPOINT = 'https://api.typesafe.ai/v1/systemone';
 // These requests are small (a few thousand characters at most), so each reserves
 // a tenth of the default one-cent reservation; that is still ~10x the largest charge.
 const RESERVATION_MICROS = 1000;
+// The batching pattern makes many small calls on purpose (the one-question-per-call
+// half asks ~37 per run). Its largest request (a 1,200-character email and 100
+// topic Nouls) is ~3,500 input tokens, about 150 micros, so it reserves 400.
+const RESERVE = { batching: 400 };
 
 function json(body, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' } });
@@ -53,7 +57,7 @@ export function createHandler(fetcher = (...args) => fetch(...args)) {
       const allowed = (await isJevViewer(request, env)) || (await humanCookieExpiry(request.headers.get('Cookie'), env.JEV_KEY_SECRET));
       if (!allowed) return json({ error: 'Log in to /jev to run this demo.', needs_human: true }, 403);
       stage = 'reserve_allowance';
-      const limited = await reserve(env.JEV_DB, await clientIdentity(ip, env.JEV_KEY_SECRET), Date.now(), RESERVATION_MICROS);
+      const limited = await reserve(env.JEV_DB, await clientIdentity(ip, env.JEV_KEY_SECRET), Date.now(), RESERVE[body.demo] ?? RESERVATION_MICROS);
       if (limited) return json({ error: limited }, 429);
     } catch (e) {
       console.error(JSON.stringify({ event: 'customer_demo_access_failure', stage, name: e?.name, message: String(e?.message || '').slice(0, 200) }));

@@ -21,8 +21,11 @@
 //             `done`, called in a loop; a Noul checks the previous pick
 //   keylines  Pattern (/jev/demos/patterns/keylines): the whole document in state
 //             once, one Noul per line
+//   batching  Pattern (/jev/demos/patterns/batching): an inbox triaged one question
+//             per call, then every question in one call per email; `tags` asks
+//             1 to 100 help-center topics about one email in one call
 
-export const DEMOS = ['elise', 'parallel', 'treg', 'treg_src', 'tools', 'browser', 'calib', 'focus', 'bio', 'followup', 'intents', 'keylines'];
+export const DEMOS = ['elise', 'parallel', 'treg', 'treg_src', 'tools', 'browser', 'calib', 'focus', 'bio', 'followup', 'intents', 'keylines', 'batching'];
 
 const str = (v, max, min = 1) => typeof v === 'string' && v.trim().length >= min && v.length <= max;
 const opt = (v, max) => v === undefined || v === '' || (typeof v === 'string' && v.length <= max);
@@ -405,7 +408,80 @@ function keylines(b) {
   return { state, questions };
 }
 
-const BUILD = { elise, parallel, treg, treg_src: tregSrc, tools, browser, calib, focus, bio, followup, intents, keylines };
+// Pattern 4: batch your questions. The same triage questions, asked one per call
+// (the anti-pattern: `ask` lists one id) or all in one call (`ask: 'all'`). `tags`
+// asks about the first N help-center topics instead, to show how many questions
+// one call holds. The email is the state either way.
+export const BATCH_INBOX = 'Fieldnote’s shared inbox. Fieldnote is a dashboards and analytics app sold to teams.';
+export const BATCH_DOCUMENTS = {
+  w9: 'A W-9 or other tax form',
+  receipt: 'A receipt or proof of payment',
+  invoice_copy: 'A copy of an invoice',
+  security_report: 'A security report, such as SOC 2',
+};
+export const BATCH_QUESTIONS = {
+  is_spam: yesno('Is `email` spam, phishing or a scam rather than a real message to Fieldnote?',
+    'The email is unsolicited bulk mail or a fake warning, or tries to get the reader to click a link or hand over details.',
+    'A real customer, prospect or vendor writes to Fieldnote about something real.'),
+  is_outage: yesno('Does `email` say Fieldnote is down or unusable for the sender right now?'),
+  is_billing: yesno('Is `email` about a charge, invoice, payment or refund on an existing Fieldnote account?',
+    'The sender writes about money they were charged, an invoice they got, a payment they owe or a refund.',
+    'The sender asks what Fieldnote would cost, or writes about something other than money.'),
+  wants_refund: yesno('Does `email` ask for money back?'),
+  wants_document: yesno('Does `email` ask Fieldnote to send a document, such as a tax form, receipt, invoice copy or security report?'),
+  which_document: choice('Which document does `email` ask Fieldnote to send?', BATCH_DOCUMENTS),
+  threatens_to_cancel: yesno('Does the sender say they might cancel or move to another product?'),
+  is_sales_lead: yesno('Is the sender asking about buying Fieldnote, or buying more of it?'),
+  wants_demo: yesno('Does `email` ask for a demo or a call?'),
+  is_bug: yesno('Does `email` report something in Fieldnote that is broken or behaving wrongly?'),
+  is_feature_request: yesno('Does `email` ask for something Fieldnote does not do yet?'),
+  is_frustrated: yesno('Does the sender sound frustrated or upset?'),
+  has_deadline: yesno('Does `email` say the sender needs something by a particular time?'),
+  mentions_competitor: yesno('Does `email` name another product the sender uses or might switch to?'),
+  is_praise: yesno('Does the sender say something good about Fieldnote?'),
+};
+// Help-center topics for the "how many questions fit in one call" strip.
+export const BATCH_TOPICS = [
+  'signing in or single sign-on', 'resetting a password', 'two-factor authentication', 'inviting teammates', 'user roles and permissions',
+  'the number of seats on a plan', 'upgrading a plan', 'downgrading a plan', 'annual pricing', 'discounts',
+  'nonprofit or education pricing', 'a free trial', 'cancelling a subscription', 'a refund', 'being charged twice',
+  'a failed card payment', 'changing the card on file', 'a billing address', 'invoices', 'tax forms such as a W-9',
+  'purchase orders', 'receipts', 'sales tax or VAT', 'dashboards not loading', 'slow dashboards',
+  'a service outage', 'the status page', 'chart types', 'the date picker', 'time zones',
+  'the first day of the week', 'filters on a dashboard', 'saved views', 'exporting data to CSV', 'scheduled exports',
+  'exporting to Amazon S3', 'exporting to Google Sheets', 'PDF reports', 'emailed reports', 'Slack alerts',
+  'threshold alerts', 'the Postgres connector', 'the MySQL connector', 'the Snowflake connector', 'the BigQuery connector',
+  'the Redshift connector', 'the Salesforce integration', 'the HubSpot integration', 'the Stripe integration', 'Google Analytics data',
+  'uploading a spreadsheet', 'data refresh schedules', 'stale or out-of-date data', 'wrong numbers on a chart', 'missing data',
+  'duplicate rows', 'SQL queries', 'calculated fields', 'joins between tables', 'query timeouts',
+  'the API', 'API keys', 'API rate limits', 'webhooks', 'embedding dashboards in another app',
+  'public share links', 'sharing with people outside the company', 'folders and organizing dashboards', 'dashboard templates', 'the mobile app',
+  'dark mode', 'accessibility', 'languages other than English', 'keyboard shortcuts', 'browser support',
+  'GDPR', 'deleting data or an account', 'where data is stored', 'a SOC 2 report', 'a security questionnaire',
+  'audit logs', 'IP allow lists', 'a data processing agreement', 'uptime guarantees or an SLA', 'onboarding a new team',
+  'training or webinars', 'documentation', 'a product demo', 'talking to sales', 'a partnership',
+  'reselling Fieldnote', 'a press or media inquiry', 'a job application', 'a feature request', 'the product roadmap',
+  'praise for the product', 'a complaint about support', 'moving to a competitor', 'migrating from another tool', 'a conference or event',
+];
+export const BATCH_MAX_TAGS = BATCH_TOPICS.length;
+const BATCH_FIELDS = { from: 120, subject: 160, body: 1200 };
+function batching(b) {
+  const e = b.email;
+  if (!e || typeof e !== 'object' || !str(e.body, BATCH_FIELDS.body, 5) || !opt(e.from, BATCH_FIELDS.from) || !opt(e.subject, BATCH_FIELDS.subject)) return null;
+  let ids;
+  if (b.tags !== undefined) {
+    if (b.ask !== undefined || !Number.isInteger(b.tags) || b.tags < 1 || b.tags > BATCH_MAX_TAGS) return null;
+  } else if (b.ask === 'all') ids = Object.keys(BATCH_QUESTIONS);
+  else if (list(b.ask, Object.keys(BATCH_QUESTIONS).length) && b.ask.length && b.ask.every(k => Object.hasOwn(BATCH_QUESTIONS, k)) && new Set(b.ask).size === b.ask.length) ids = b.ask;
+  else return null;
+  const email = { ...(e.from?.trim() ? { from: e.from.trim() } : {}), ...(e.subject?.trim() ? { subject: e.subject.trim() } : {}), body: e.body.trim() };
+  const questions = ids
+    ? Object.fromEntries(ids.map(k => [k, BATCH_QUESTIONS[k]]))
+    : Object.fromEntries(BATCH_TOPICS.slice(0, b.tags).map((t, i) => [`tag_${i + 1}`, yesno(`Is \`email\` about ${t}?`)]));
+  return { state: { inbox: BATCH_INBOX, email }, questions };
+}
+
+const BUILD = { elise, parallel, treg, treg_src: tregSrc, tools, browser, calib, focus, bio, followup, intents, keylines, batching };
 export const ERRORS = {
   elise: 'Send one utterance (up to 400 characters), the speaker, and up to 3 earlier lines.',
   parallel: `Send a claim and 1 to ${PARALLEL_MAX_SOURCES} sources, each a URL and up to 1,200 characters of text.`,
@@ -418,6 +494,7 @@ export const ERRORS = {
   followup: `Send an email and an invoice id with 2 to ${FOLLOWUP_MAX_LINES} lines, each an item and an amount.`,
   intents: 'Send the order (3 to 400 characters), the cart as menu item ids, and optionally the last item added.',
   keylines: `Send an ask (${Object.keys(KEYLINES_ASKS).join(', ')}), 2 to ${KEYLINES_MAX} lines, a question for "answers", and optionally one line number to send alone.`,
+  batching: `Send an email (a body of 5 to ${BATCH_FIELDS.body} characters, optionally from and subject) and either ask ("all" or a list of question ids) or tags (1 to ${BATCH_MAX_TAGS}).`,
   bio: `Send a kind (${Object.keys(BIO_KINDS).join(', ')}) with two names, or kind "jagged" with a fact (${Object.keys(BIO_FACTS).join(', ')}) and a condition (ask, resolved).`,
 };
 

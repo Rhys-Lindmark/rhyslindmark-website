@@ -160,3 +160,28 @@ test('keylines: whole document once with a Noul per line, or one line alone', ()
   assert.equal(buildRequest({ demo: 'keylines', ask: 'root_cause', lines, question: 'x?' }, 'm'), null);
   assert.equal(buildRequest({ demo: 'keylines', ask: 'answers', question: 'Can I?', lines, only: 4 }, 'm'), null);
 });
+
+test('batching: one question, every question, or 1 to 100 topics, always with the same email state', () => {
+  const email = { from: 'Dana <ap@example.com>', subject: 'W-9', body: 'Our AP team needs your W-9 before we can pay.' };
+  const one = buildRequest({ demo: 'batching', email, ask: ['is_spam'] }, 'm');
+  assert.deepEqual(Object.keys(one.questions), ['is_spam']);
+  const all = buildRequest({ demo: 'batching', email, ask: 'all' }, 'm');
+  assert.equal(Object.keys(all.questions).length, 15);
+  assert.equal(all.questions.which_document.type, 'choice');
+  assert.deepEqual(all.state, one.state);
+  assert.equal(all.state.email.body, email.body);
+  const tags = buildRequest({ demo: 'batching', email, tags: 100 }, 'm');
+  assert.equal(Object.keys(tags.questions).length, 100);
+  assert.deepEqual(tags.state, one.state);
+  for (const bad of [{ ask: ['nope'] }, { ask: [] }, { ask: ['is_spam', 'is_spam'] }, { tags: 0 }, { tags: 101 }, { tags: 5, ask: 'all' }, {}])
+    assert.equal(buildRequest({ demo: 'batching', email, ...bad }, 'm'), null, JSON.stringify(bad));
+  assert.equal(buildRequest({ demo: 'batching', email: { body: 'x'.repeat(1201) }, ask: 'all' }, 'm'), null);
+});
+
+test('batching reserves less than the default per call', async () => {
+  const db = database(); const { fetcher } = choiceJev();
+  const r = await createHandler(fetcher)({ request: request({ demo: 'batching', email: { body: 'Dashboards are down.' }, ask: ['is_outage'] }, await human()), env: env(db) });
+  assert.equal(r.status, 200);
+  assert.equal(reserved(db), 400);
+  db.raw.close();
+});
