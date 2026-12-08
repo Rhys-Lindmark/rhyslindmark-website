@@ -27,7 +27,7 @@
 </section>
 
 <section class="demo" aria-labelledby="jag-title">
-<div class="demo-heading"><h2 id="jag-title">One fact, six ways</h2><p>This is the part a benchmark cannot see. Both runs below ask the <em>same true fact</em> five or six ways in a single call. The answers should be identical. The spread between them is the measurement.</p></div>
+<div class="demo-heading"><h2 id="jag-title">One fact, five ways</h2><p>This is the part a benchmark cannot see. Both runs below ask the <em>same true fact</em> five ways in a single call. The answers should be identical. The spread between them is the measurement.</p></div>
 <div class="k-controls" id="facts"></div>
 <div class="k-controls">
 <button class="run" id="run-ask" type="button">Ask by name</button>
@@ -90,7 +90,7 @@ function route(p) {
 <section class="demo" aria-labelledby="how-title">
 <div class="demo-heading"><h2 id="how-title">What to notice</h2></div>
 <ul class="k-how">
-<li><strong>Where you put the entity is worth 45 points.</strong> Asked as free text, “a binder of the protein with UniProt accession P04626” gets <strong>52%</strong>, while HER2, ERBB2, the full protein name and even the brand name Herceptin all land at 97–99%. Move that same accession into <code>state</code> as a field and it answers 97%. The fact did not change. The string’s location did.</li>
+<li><strong>Where you put the entity is worth 45 points.</strong> Asked as free text, “a binder of the protein with UniProt accession P04626” gets <strong>52%</strong>, while HER2, ERBB2, the full protein name and even the brand name Herceptin all land at 97–99%. Move that same accession into <code>state</code> as a field and it climbs: <strong>97%</strong> when it sits among five other named pairs, <strong>78%</strong> in the single-pair request the <em>accession</em> button above sends. The fact never changed — only where the string lived, and how much company it had. The direction is solid and the size is not, which is the argument for resolving identifiers in code rather than tuning how you ask.</li>
 <li><strong>HGVS numbering is an off-by-one, not a synonym.</strong> HGVS counts the initiator methionine and the legacy literature does not, so the variant everyone calls Glu6Val is Glu7Val in the notation every clinical pipeline emits — and that notation is the worst performer on the most famous point mutation in human genetics (55% against 95%). Adding gene context made it <em>worse</em>, not better: 29%, widening the spread from 42 points to 69. Resolving the notation in code first collapsed it to 4 points and pulled HGVS up to 91%. <strong>A lookup is not a judgment.</strong></li>
 <li><strong>Negation is solid.</strong> “Is trastuzumab unable to bind HER2?” → 2%. “Is it incorrect to say that trastuzumab does not bind HER2?” → 98%. A sign flip here would be silent and catastrophic in a funnel, and it did not happen: 0 points of spread across four polarities.</li>
 <li><strong>The null case is handled inconsistently.</strong> The same invented gene drew 17% as a drug target, 31% as a localization question and 44% as a protein-pair question. All three are defensible as “unknown” and none is a confident yes — but at a 0.3 threshold, the same fabrication passes one gate and fails another. Every probe set here carries invented entities, and it is the cheapest test there is of whether a model is bluffing.</li>
