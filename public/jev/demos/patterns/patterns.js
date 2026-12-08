@@ -22,7 +22,7 @@ function compare(a, p, words) {
   const word = p < a ? words[0] : words[1];
   if (!lo) return `${word}`;
   const r = hi / lo;
-  return r >= 1.95 ? `${r.toFixed(r >= 10 ? 0 : 1)}× ${word}` : `${Math.round((1 - lo / hi) * 100)}% ${word}`;
+  return r >= 1.95 ? `${r.toFixed(r >= 10 ? 0 : 1).replace(/\.0$/, '')}× ${word}` : `${Math.round((1 - lo / hi) * 100)}% ${word}`;
 }
 
 // extra rows: [label, antiValue, patternValue, show(v), { better: 'anti'|'pat'|null, delta }]

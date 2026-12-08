@@ -4,7 +4,7 @@
 // the cart until Jev picks `done`; with the check on, each call also asks whether
 // the order really asked for the previous pick.
 import { $, el, callJev, showApi, errorLine } from '../../kit/kit.js?v=kit-2';
-import { side, drawScore, bar, fmt } from '../patterns.js?v=pt-3';
+import { side, drawScore, bar, fmt } from '../patterns.js?v=pt-4';
 
 const MAX_CALLS = 6, CHECK = 0.5;
 const MENU = {

@@ -3,7 +3,7 @@
 // turn. Pattern: one call to /api/jev/customers (demo 'keylines') with the whole
 // document in state and a Noul per line. Code ranks the lines.
 import { $, el, callJev, showApi, errorLine } from '../../kit/kit.js?v=kit-2';
-import { side, drawScore, bar, fmt } from '../patterns.js?v=pt-3';
+import { side, drawScore, bar, fmt } from '../patterns.js?v=pt-4';
 
 const KEY = 0.5;
 const PRESETS = {
@@ -138,7 +138,9 @@ function score() {
     const what = PRESETS[preset].ask === 'answers' ? 'the answer' : 'the root cause';
     const a = anti.top[0], p = pat.top[0];
     v = a === p
-      ? `Both put ${p} first, but alone it scores ${fmt(anti.scores[p])}${anti.scores[p] < KEY ? ', under the bar' : ''}; with the whole doc, ${fmt(pat.scores[p])}. One request instead of ${anti.s.calls}.`
+      ? (anti.scores[p] < KEY
+        ? `Both put ${p} first, but alone it scores ${fmt(anti.scores[p])}, under the bar; with the whole doc, ${fmt(pat.scores[p])}. One request instead of ${anti.s.calls}.`
+        : `Both find ${p} (${fmt(anti.scores[p])} alone, ${fmt(pat.scores[p])} with the whole doc). Same answer, one request instead of ${anti.s.calls}.`)
       : `Alone, ${a} wins (${fmt(anti.top[1])}). With the whole doc, ${p} is ${what} (${fmt(pat.top[1])}). One request instead of ${anti.s.calls}.`;
   }
   $('verdict').textContent = v;

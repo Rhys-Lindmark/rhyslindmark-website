@@ -3,7 +3,7 @@
 // second (state sent again). Pattern: all four in one request, and code reads a
 // follow-up only if its gate is open. Both go to /api/jev/customers, demo 'followup'.
 import { $, el, callJev, showApi, errorLine } from '../../kit/kit.js?v=kit-2';
-import { side, drawScore, bar, fmt } from '../patterns.js?v=pt-3';
+import { side, drawScore, bar, fmt } from '../patterns.js?v=pt-4';
 
 const GATE = 0.5;
 const INVOICE = {
