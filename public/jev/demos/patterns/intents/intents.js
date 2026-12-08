@@ -1,8 +1,10 @@
 // Pattern 2: handle multiple intents from one user message.
-// The page runs the loop: one call to /api/jev/customers (demo 'intents') per
-// item, adding each pick to the cart, until Jev picks `done`. With the check on,
-// each call also asks whether the order really asked for the previous pick.
+// Anti-pattern: one call, take the top pick. Pattern: the page runs the loop,
+// one call to /api/jev/customers (demo 'intents') per item, adding each pick to
+// the cart until Jev picks `done`; with the check on, each call also asks whether
+// the order really asked for the previous pick.
 import { $, el, callJev, showApi, errorLine } from '../../kit/kit.js?v=kit-2';
+import { side, drawScore, bar, fmt } from '../patterns.js?v=pt-3';
 
 const MAX_CALLS = 6, CHECK = 0.5;
 const MENU = {
@@ -12,51 +14,36 @@ const MENU = {
 };
 const PRESETS = [
   ['Latte, muffin, kid', "an oat latte and a blueberry muffin, plus something for my kid who doesn't drink coffee"],
-  ['Something off the menu', 'a cold brew and a matcha'],
+  ['Off the menu', 'a cold brew and a matcha'],
   ['Breakfast for two', "two of us: I'll have a cappuccino and a croissant, she wants banana bread and an apple juice"],
   ['Just one', 'just a cold brew please'],
 ];
 
-const showError = errorLine($('error'));
-const fmt = p => p >= 0.995 ? '1.00' : p.toFixed(2).replace(/^0/, '');
+const err = { anti: errorLine($('error-anti')), pat: errorLine($('error-pat')) };
+const runs = { anti: null, pat: null };
 
 function drawPresets(active) {
   $('presets').replaceChildren(...PRESETS.map(([label, text], i) => {
     const b = el('button', `chip${i === active ? ' on' : ''}`, label);
     b.type = 'button';
-    b.onclick = () => { $('order').value = text; drawPresets(i); };
+    b.onclick = () => { $('order').value = text; drawPresets(i); reset(); };
     return b;
   }));
 }
 
-function drawMenu() {
-  $('menu').replaceChildren(...[...Object.entries(MENU), ['done', 'no more needed']].map(([id, name]) => {
-    const li = el('li', 'pt-row');
-    li.style.gridTemplateColumns = '180px minmax(0,1fr)';
-    li.append(el('b', '', id), el('span', '', name));
-    li.lastChild.style.color = 'var(--steel)';
-    return li;
-  }));
-}
-
-function bar(p, cls = '') {
-  const b = el('span', 'pt-bar'), f = el('i', cls);
-  f.style.width = `${Math.round(p * 100)}%`;
-  b.append(f); return b;
-}
 function opt(label, p, dim, pink) {
   const r = el('div', `pt-opt${dim ? ' dim' : ''}`);
   r.append(el('span', '', label), bar(p, pink ? 'pink' : ''), el('span', 'pt-num', fmt(p)));
   return r;
 }
 
-// One card per call: what was in state, the top two options, what code did.
+// One card per call: what was in state, the top options, what code did.
 function card(n, cart, lastAdded) {
   const c = el('div', 'pt-call pt-thinking');
   const st = el('div', 'cart');
   if (lastAdded) {
     st.append(el('div', 'lbl', 'state.last_added'));
-    const u = el('u', '', MENU[lastAdded]); const d = el('div'); d.append(u); st.append(d);
+    const d = el('div'); d.append(el('u', '', MENU[lastAdded])); st.append(d);
   }
   st.append(el('div', 'lbl', 'state.cart'));
   if (cart.length) for (const id of cart) st.append(el('div', '', MENU[id]));
@@ -66,71 +53,107 @@ function card(n, cart, lastAdded) {
   c.append(el('div', '', `call ${n}`), st, opts, act);
   return { c, opts, act };
 }
+const ranked = next => Object.entries(next.probabilities).sort((a, b) => b[1] - a[1]);
 
-async function run() {
-  showError('');
+async function runAnti() {
+  err.anti(''); $('run-anti').disabled = true;
+  const box = $('anti');
+  try {
+    const order = $('order').value;
+    const k = card(1, [], null);
+    box.replaceChildren(k.c);
+    const s = side();
+    const d = s.add(await callJev({ demo: 'intents', order, cart: [] }));
+    s.done();
+    showApi($('req'), $('res'), d);
+    k.c.classList.remove('pt-thinking');
+    k.opts.replaceChildren(...ranked(d.answers.next).slice(0, 3).map(([id, p], i) => opt(id, p, i > 0, false)));
+    const pick = d.answers.next.choice;
+    const cart = pick === 'done' ? [] : [pick];
+    k.act.textContent = cart.length ? '→ add, stop' : '→ stop';
+    const rest = ranked(d.answers.next).slice(1).filter(([id, p]) => id !== 'done' && p >= 0.05).map(([id]) => MENU[id]);
+    if (rest.length) k.act.append(el('small', '', `dropped: ${rest.join(', ')}`));
+    runs.anti = { s, cart, flagged: null };
+  } catch (e) { err.anti(e.message); box.replaceChildren(el('p', 'pt-empty', 'error (not a no)')); }
+  finally { $('run-anti').disabled = false; score(); }
+}
+
+async function runPat() {
+  err.pat('');
   const order = $('order').value;
   const checkOn = $('check').checked;
-  const calls = $('calls');
-  calls.replaceChildren();
-  $('done').hidden = true;
-  $('run').disabled = true;
+  const box = $('pat');
+  box.replaceChildren();
+  $('run-pat').disabled = true;
   const cart = [];
-  let lastAdded = null, removed = null, total = 0, n = 0, end = '';
+  let lastAdded = null, flagged = null, n = 0;
+  const s = side();
   try {
     while (n < MAX_CALLS) {
       n++;
-      if (n > 1) calls.append(el('div', 'pt-link'));
+      if (n > 1) box.append(el('div', 'pt-link'));
       const k = card(n, cart, checkOn ? lastAdded : null);
-      calls.append(k.c);
-      $('status').textContent = `call ${n}…`;
-      const data = await callJev({ demo: 'intents', order, cart, ...(checkOn && lastAdded ? { last_added: lastAdded } : {}) });
-      total += data.elapsed_ms;
-      showApi($('req'), $('res'), data);
+      box.append(k.c);
+      $('status-pat').textContent = `call ${n}…`;
+      const d = s.add(await callJev({ demo: 'intents', order, cart, ...(checkOn && lastAdded ? { last_added: lastAdded } : {}) }));
+      showApi($('req'), $('res'), d);
       k.c.classList.remove('pt-thinking');
-      const next = data.answers.next;
-      const ranked = Object.entries(next.probabilities).sort((a, b) => b[1] - a[1]);
-      const name = id => id === 'done' ? 'done' : id;
+      const next = d.answers.next;
       k.opts.replaceChildren();
-      const failed = checkOn && lastAdded && data.answers.check_last < CHECK;
-      if (checkOn && lastAdded) k.opts.append(opt(`check: ${MENU[lastAdded]}`, data.answers.check_last, false, false));
-      if (failed) {
-        k.opts.append(opt(`next pick`, 0, true));
-        k.opts.lastChild.lastChild.textContent = '';
-        k.opts.lastChild.children[1].replaceChildren(el('span', 'lbl', 'not used'));
+      if (checkOn && lastAdded) k.opts.append(opt(`check: ${MENU[lastAdded]}`, d.answers.check_last, false, false));
+      if (checkOn && lastAdded && d.answers.check_last < CHECK) {
         k.c.classList.add('white');
-        k.act.replaceChildren(el('s', '', MENU[lastAdded]), el('small', '', 'remove, stop'));
-        removed = lastAdded; cart.pop();
-        end = 'invalid';
+        k.act.replaceChildren(el('s', '', MENU[lastAdded]), el('small', '', 'remove, ask the customer'));
+        flagged = cart.pop();
         break;
       }
-      ranked.slice(0, 2).forEach(([id, p], i) => k.opts.append(opt(name(id), p, i > 0, i === 0 && id === 'done')));
-      if (next.choice === 'done') { k.act.textContent = '→ stop'; end = 'done'; break; }
-      if (cart.includes(next.choice)) { k.act.textContent = '→ stop (already in cart)'; end = 'repeat'; break; }
+      ranked(next).slice(0, 2).forEach(([id, p], i) => k.opts.append(opt(id, p, i > 0, i === 0 && id === 'done')));
+      if (next.choice === 'done') { k.act.textContent = '→ stop'; break; }
+      if (cart.includes(next.choice)) { k.act.textContent = '→ stop (already in cart)'; break; }
       k.act.textContent = '→ add';
       cart.push(next.choice); lastAdded = next.choice;
     }
-    if (!end) end = 'cap';
-    $('cart').replaceChildren(...cart.map(id => el('span', '', MENU[id])), ...(removed ? [el('span', 'removed', MENU[removed])] : []));
-    $('verdict').textContent = {
-      done: `Jev picked done on call ${n}: ${cart.length} item${cart.length === 1 ? '' : 's'} in the cart, one per call.`,
-      invalid: `The check came back low: the order never asked for a ${MENU[removed].toLowerCase()}; it was only the nearest match to something not on the menu. Code removed it and stops here. Next step: hand the order, the cart and “an item in the order is not on the menu” to an LLM to write the clarifying question.`,
-      repeat: 'Jev picked an item already in the cart, so code stopped the loop rather than add it twice.',
-      cap: `Code stopped at its cap of ${MAX_CALLS} calls.`,
-    }[end];
-    $('stats').innerHTML = `<span><b>${n}</b> calls</span><span>Jev <b>${total} ms</b> in all</span>`;
-    $('done').hidden = false;
+    s.done();
+    runs.pat = { s, cart, flagged };
   } catch (e) {
-    showError(e.message);
-    const last = calls.lastElementChild;
-    if (last) { last.classList.remove('pt-thinking'); last.querySelector('.pt-opts').replaceChildren(el('span', 'lbl', 'error (not a no)')); }
-  } finally {
-    $('run').disabled = false; $('status').textContent = '';
+    err.pat(e.message);
+    const last = box.lastElementChild;
+    if (last?.querySelector) { last.classList.remove('pt-thinking'); last.querySelector('.pt-opts')?.replaceChildren(el('span', 'lbl', 'error (not a no)')); }
+  } finally { $('run-pat').disabled = false; $('status-pat').textContent = ''; score(); }
+}
+
+function score() {
+  const { anti, pat } = runs;
+  const names = r => r.cart.length ? r.cart.map(id => MENU[id]).join(', ') : 'empty';
+  const caught = r => r.flagged ? `${MENU[r.flagged]} ✕` : 'none';
+  drawScore($('score'), anti?.s, pat?.s, [
+    ['items in cart', anti?.cart.length, pat?.cart.length, v => String(v), { better: anti && pat && anti.cart.length !== pat.cart.length ? (pat.cart.length > anti.cart.length ? 'pat' : 'anti') : null, delta: anti && pat ? (pat.cart.length === anti.cart.length ? 'same' : `${pat.cart.length - anti.cart.length > 0 ? '+' : ''}${pat.cart.length - anti.cart.length}`) : '' }],
+    ['cart', anti && names(anti), pat && names(pat), v => v, { better: null, delta: '' }],
+    ['bad pick caught', anti && caught(anti), pat && caught(pat), v => v, { better: pat?.flagged ? 'pat' : null, delta: '' }],
+  ]);
+  let v = '';
+  if (anti && pat) {
+    const missed = pat.cart.length - anti.cart.length;
+    v = missed > 0
+      ? `Classify-once makes 1 call instead of ${pat.s.calls}, and drops ${missed} of the ${pat.cart.length} items. The loop pays one call per item, plus one to hear “done.”`
+      : pat.flagged
+        ? `Same cart size, but classify-once never notices the order asked for something off the menu. The loop flags ${MENU[pat.flagged].toLowerCase()} as a stand-in and asks the customer.`
+        : 'One item, so classify-once is enough here, and cheaper. The loop pays one extra call to hear “done.”';
   }
+  $('verdict').textContent = v;
+}
+
+function reset() {
+  runs.anti = runs.pat = null;
+  $('anti').replaceChildren(el('p', 'pt-empty', 'Not run yet.'));
+  $('pat').replaceChildren(el('p', 'pt-empty', 'Not run yet.'));
+  score();
 }
 
 $('order').value = PRESETS[0][1];
 drawPresets(0);
-drawMenu();
-$('run').onclick = run;
-$('order').oninput = () => drawPresets(-1);
+$('order').oninput = () => { drawPresets(-1); reset(); };
+$('run-anti').onclick = runAnti;
+$('run-pat').onclick = runPat;
+$('run-both').onclick = async () => { await runAnti(); await runPat(); };
+reset();

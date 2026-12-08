@@ -1,51 +1,52 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Jev Patterns, live: number the lines, put the whole document in state once, and ask the same Noul about every line in one call."><title>Pattern: find the key lines in a document</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/patterns/keylines/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><link rel="stylesheet" href="/jev/demos/patterns/patterns.css?v=pt-2"><meta name="robots" content="noindex"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Jev Patterns, live: one call per line (no context) against the whole document in state once with a Noul per line. Compare calls, time, cost and which line wins."><title>Pattern: find the key lines in a document</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/patterns/keylines/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><link rel="stylesheet" href="/jev/demos/patterns/patterns.css?v=pt-3"><meta name="robots" content="noindex"></head>
 <body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><a href="/jev/demos/">Demos</a><h1>Find the key lines in a document</h1></header>
 <main>
 <p class="pt-top"><span class="pt-badge">S1·Nn</span><span>Jev Patterns · <b>3/4</b></span></p>
-<p class="pt-rule">Number the lines, put the whole document in state once, and ask the same question about every line in one call. Each question names one line, but it is answered with the full document in view, so lines that only make sense in context score correctly.</p>
+<p class="pt-rule">Put the whole document in state once. Ask the same Noul about every line, in one call.</p>
 <p class="pt-use">use it for: <b>help articles</b> · <b>logs</b> · contracts · transcripts · PR diffs · long articles</p>
 
-<section class="demo" aria-labelledby="live-title">
-<div class="demo-heading"><h2 id="live-title">Live: line alone → whole doc</h2><p>One call with the whole document and a Noul per line, next to the same question asked about each line on its own (one call per line, nothing else in state). The gap between the two columns is what the context is worth.</p></div>
+<section class="demo" aria-labelledby="state-title">
+<div class="demo-heading"><h2 id="state-title">The state</h2><p id="ask-text"></p></div>
 <div class="pt-controls" id="presets"></div>
 <div class="pt-state" id="q-wrap"><label for="question">state.question</label><input id="question" class="pt-bubble" type="text" maxlength="300"></div>
-<p class="note" id="ask-text"></p>
-<details><summary class="note">Edit the document <span>(one line per line, up to 12)</span></summary><textarea id="lines" class="pt-lines" rows="8"></textarea></details>
-<div class="pt-controls k-mt"><button class="run" id="run" type="button">Ask Jev</button><span class="note" id="status"></span></div>
-<p id="error" class="error" role="alert" hidden></p>
-<div class="pt-panel pt-doc"><div class="pt-head"><span id="doc-head">state.doc</span><span>line alone → <b style="color:var(--ink)">whole doc</b></span></div><ol class="pt-rows" id="doc"></ol></div>
+<details><summary class="note">Edit the document <span>(a line per line, up to 12)</span></summary><textarea id="lines" class="pt-lines" rows="8"></textarea></details>
+</section>
+
+<section class="demo" aria-labelledby="anti-title">
+<div class="demo-heading"><h2 id="anti-title"><span class="bt-step">1</span>Anti-pattern: one line per call</h2><p>Each line asked on its own. No context, a request per line.</p></div>
+<div class="pt-side">
+<div class="pt-panel dashed"><pre class="pt-code">for (const [id, line] of lines)
+  await client.systemOne({ state: { question, doc: { [id]: <u>line</u> } }, questions: { [`q_${id}`]: ask(id) } })</pre></div>
+<div class="pt-controls"><button class="run" id="run-anti" type="button">Run · one line per call</button><span class="note" id="status-anti"></span></div>
+<p id="error-anti" class="error" role="alert" hidden></p>
+<div class="pt-panel pt-doc one"><div class="pt-head"><span class="doc-head">state.doc</span><span>line alone</span></div><ol class="pt-rows" id="anti"></ol></div>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="pat-title">
+<div class="demo-heading"><h2 id="pat-title"><span class="bt-step pink">2</span>Pattern: whole doc, one call</h2><p>Every line is scored with the whole document in view.</p></div>
+<div class="pt-side">
+<div class="pt-panel strong"><pre class="pt-code">await client.systemOne({ state: { question, doc: <u>allLines</u> }, questions: { q_L1, q_L2, …, q_L7 } })</pre></div>
+<div class="pt-controls"><button class="run" id="run-pat" type="button">Run · whole doc</button><span class="note" id="status-pat"></span></div>
+<p id="error-pat" class="error" role="alert" hidden></p>
+<div class="pt-panel pt-doc one"><div class="pt-head"><span class="doc-head">state.doc</span><span>whole doc</span></div><ol class="pt-rows" id="pat"></ol></div>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="diff-title">
+<div class="demo-heading"><h2 id="diff-title"><span class="bt-step">3</span>The difference</h2><p>Run both. <button class="chip" id="run-both" type="button">Run both</button></p></div>
+<div class="pt-panel" id="score"></div>
 <p class="pt-verdict" id="verdict"></p>
-<div class="pt-stats" id="stats"></div>
-<details class="api"><summary>API call <span>the whole-document request and response</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="req" class="code">Run it to see the request.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answers appear here.</pre></div></div></details>
-</section>
-
-<section class="demo" aria-labelledby="code-title">
-<div class="demo-heading"><h2 id="code-title">The code around the call</h2></div>
-<pre class="code k-code">const doc = Object.fromEntries(lines.map((text, i) =&gt; [`L${i + 1}`, text]));
-const questions = Object.fromEntries(Object.keys(doc).map(id =&gt; [
-  `q_${id}`, { type: 'noul', instructions: `Does line ${id} of \`doc\` answer \`question\`?` },
-]));
-const { answers } = await client.systemOne({ state: { question, doc }, questions });
-
-// Code ranks the lines and keeps the ones over the bar.
-const key = Object.keys(doc)
-  .map(id =&gt; ({ id, p: answers[`q_${id}`].noul }))
-  .filter(l =&gt; l.p &gt;= 0.5)
-  .sort((a, b) =&gt; b.p - a.p);</pre>
-</section>
-
-<section class="demo" aria-labelledby="how-title">
-<div class="demo-heading"><h2 id="how-title">What to notice</h2></div>
-<ul class="pt-takeaways">
-<li><strong>Keyword search returns the wrong line.</strong> In the help article the only line that says “refund” is about how long refunds take to reach your card. The line that answers a customer 40 days into a yearly plan never says “refund” at all.</li>
-<li><strong>Alone, a line answers a different question.</strong> “You keep access until the current period ends” sounds like an answer about cancelling. Next to the line about annual plans, it’s clearly the monthly rule, and its score drops.</li>
-<li><strong>Causes only look like causes in context.</strong> In the log, <code>timeout = 50ms (was 5000)</code> is a routine INFO line by itself. With the timeouts and failed checkouts after it in view, it’s the root cause, and the WARN and ERROR lines score low because the question asks for a cause, not a symptom.</li>
-<li><strong>One call, however long the list.</strong> The document is sent once and every line gets its own probability, so code can rank, threshold or highlight without a second pass.</li>
+<ul class="pt-takeaways k-mt">
+<li><strong>Alone, a line answers a different question.</strong> “You keep access until the period ends” looks like a refund answer until the annual-plan line is in view.</li>
+<li><strong>Causes only look like causes in context.</strong> <code>timeout = 50ms</code> is a routine INFO line until the failures after it are in state.</li>
+<li><strong>Parallel calls close the time gap, not the context gap.</strong> The anti-pattern here awaits each call in turn, as a plain loop does.</li>
 </ul>
+<details class="api"><summary>API call <span>the last request and response</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="req" class="code">Run it to see the request.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answers appear here.</pre></div></div></details>
 </section>
 </main>
 <footer><a href="/jev/demos/patterns/intents/">Previous: multiple intents</a> · <a href="/jev/demos/patterns/batching/">Next: batch your questions</a> · <a href="/jev/demos/">All demos</a> · <a href="/jev">Back to Jev</a></footer>
 </div>
-<script type="module" src="/jev/demos/patterns/keylines/keylines.js?v=pt-2"></script>
+<script type="module" src="/jev/demos/patterns/keylines/keylines.js?v=pt-3"></script>
 </body></html>

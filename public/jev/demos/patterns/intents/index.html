@@ -1,68 +1,55 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Jev Patterns, live: handle several intents in one message by asking one Choice over every item plus done, in a loop, adding each pick to state."><title>Pattern: handle multiple intents from one user message</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/patterns/intents/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><link rel="stylesheet" href="/jev/demos/patterns/patterns.css?v=pt-2"><meta name="robots" content="noindex"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Jev Patterns, live: classify a multi-item order once (and drop items) against a loop of one Choice per item plus done. Compare calls, time, cost and what lands in the cart."><title>Pattern: handle multiple intents from one user message</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/patterns/intents/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><link rel="stylesheet" href="/jev/demos/patterns/patterns.css?v=pt-3"><meta name="robots" content="noindex"></head>
 <body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><a href="/jev/demos/">Demos</a><h1>Handle multiple intents from one user message</h1></header>
 <main>
 <p class="pt-top"><span class="pt-badge">S2·C1 ↻</span><span>Jev Patterns · <b>2/4</b></span></p>
-<p class="pt-rule">Put the request and a list of what’s already been chosen in the state. Ask one Choice over every possible item plus a “no more needed” option. Add the answer to the list and call again with the same question. Loop until done.</p>
+<p class="pt-rule">One Choice over every item plus “done.” Add the pick to state and ask again until done.</p>
 <p class="pt-use">use it for: <b>shopping carts</b> · support actions · multi-step commands · intake forms</p>
 
-<section class="demo" aria-labelledby="live-title">
-<div class="demo-heading"><h2 id="live-title">Live: a coffee order, one item per call</h2><p>Which menu item does the order still ask for that is not in the cart? Each answer goes into the cart and the same question goes out again, until Jev says <code>done</code>.</p></div>
+<section class="demo" aria-labelledby="state-title">
+<div class="demo-heading"><h2 id="state-title">The state</h2><p>A coffee order. The menu has no matcha.</p></div>
 <div class="pt-controls" id="presets"></div>
 <div class="pt-state"><label for="order">state.order</label><textarea id="order" class="pt-bubble" rows="2" maxlength="400"></textarea></div>
-<div class="pt-controls">
-<button class="run" id="run" type="button">Run the loop</button>
-<label class="inline"><input type="checkbox" id="check" checked> check each pick on the next call <span class="note">(a Noul rides along)</span></label>
-<span class="note" id="status"></span>
+</section>
+
+<section class="demo" aria-labelledby="anti-title">
+<div class="demo-heading"><h2 id="anti-title"><span class="bt-step">1</span>Anti-pattern: classify once</h2><p>One Choice, take the top pick. Everything else in the order is dropped.</p></div>
+<div class="pt-side">
+<div class="pt-panel dashed"><pre class="pt-code">a = await client.systemOne({ state: { order }, questions: { next: { type: 'choice', criteria: { ...MENU, done } } } })
+cart = [a.answers.next.choice]   <span class="dim">// one item, however many were ordered</span></pre></div>
+<div class="pt-controls"><button class="run" id="run-anti" type="button">Run · classify once</button><span class="note" id="status-anti"></span></div>
+<p id="error-anti" class="error" role="alert" hidden></p>
+<div class="pt-calls" id="anti"><p class="pt-empty">Not run yet.</p></div>
 </div>
-<p id="error" class="error" role="alert" hidden></p>
-<div class="pt-calls" id="calls"><p class="pt-empty">Run the loop to watch the cart fill, one call at a time.</p></div>
-<div id="done" hidden>
-<h4 class="k-mt">The cart</h4><div class="pt-cart-final" id="cart"></div>
+</section>
+
+<section class="demo" aria-labelledby="pat-title">
+<div class="demo-heading"><h2 id="pat-title"><span class="bt-step pink">2</span>Pattern: loop until done</h2><p>Same question each call, with the cart in state. A Noul checks the last pick.</p></div>
+<div class="pt-side">
+<div class="pt-panel strong"><pre class="pt-code">while (true) {
+  a = await client.systemOne({ state: { order, <u>cart</u>, last_added }, questions: { next, check_last } })
+  if (a.answers.check_last?.noul &lt; .5) { cart.pop(); return askToClarify() }
+  if (a.answers.next.choice === 'done') break
+  cart.push(last_added = a.answers.next.choice)
+}</pre></div>
+<div class="pt-controls"><button class="run" id="run-pat" type="button">Run · the loop</button><label class="inline"><input type="checkbox" id="check" checked> check the last pick</label><span class="note" id="status-pat"></span></div>
+<p id="error-pat" class="error" role="alert" hidden></p>
+<div class="pt-calls" id="pat"><p class="pt-empty">Not run yet.</p></div>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="diff-title">
+<div class="demo-heading"><h2 id="diff-title"><span class="bt-step">3</span>The difference</h2><p>Run both. <button class="chip" id="run-both" type="button">Run both</button></p></div>
+<div class="pt-panel" id="score"></div>
 <p class="pt-verdict" id="verdict"></p>
-<div class="pt-stats" id="stats"></div>
-</div>
+<ul class="pt-takeaways k-mt">
+<li><strong>Split odds mean “more than one,” not “unsure.”</strong> Call 1 spreads its probability over every item still missing. Classify-once throws that away.</li>
+<li><strong>A Choice must pick something.</strong> Ask for matcha and you get its nearest match. The check on the next call catches it.</li>
+</ul>
 <details class="api"><summary>API call <span>the last request and response</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="req" class="code">Run it to see the request.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answers appear here.</pre></div></div></details>
 </section>
-
-<section class="demo" aria-labelledby="menu-title">
-<div class="demo-heading"><h2 id="menu-title">The options</h2><p>Every menu item is an option, plus one that means “nothing left to add.” There is no matcha on this menu, on purpose.</p></div>
-<div class="pt-panel"><ol class="pt-rows" id="menu"></ol></div>
-</section>
-
-<section class="demo" aria-labelledby="code-title">
-<div class="demo-heading"><h2 id="code-title">The code around the call</h2><p>The loop is code. Jev only ever answers one question: what’s next?</p></div>
-<pre class="code k-code">const cart = [];
-let lastAdded = null;
-for (let i = 0; i &lt; 6; i++) {
-  const { answers } = await client.systemOne({
-    state: { order, cart, ...(lastAdded &amp;&amp; { last_added: lastAdded }) },
-    questions: {
-      next: { type: 'choice', criteria: { ...MENU, done: 'Everything `order` asks for is already in `cart`.' } },
-      // The tip: check the previous pick alongside the next one.
-      ...(lastAdded &amp;&amp; { check_last: { type: 'noul', instructions: 'Does `order` ask for `last_added`, by name or by description?' } }),
-    },
-  });
-  if (lastAdded &amp;&amp; answers.check_last.noul &lt; 0.5) {  // the last pick was only the nearest match
-    cart.pop();
-    return askToClarify(order, cart);                 // "Sorry, we don't have matcha…"
-  }
-  if (answers.next.choice === 'done') break;
-  cart.push(lastAdded = answers.next.choice);
-}</pre>
-</section>
-
-<section class="demo" aria-labelledby="how-title">
-<div class="demo-heading"><h2 id="how-title">What to notice</h2></div>
-<ul class="pt-takeaways">
-<li><strong>The first call splits its probability.</strong> When two items are still missing, both are right answers to “what’s next?”, so Jev spreads its odds between them. That’s not doubt about the order. Add the top pick and the other one wins the next call.</li>
-<li><strong>Descriptions resolve too.</strong> “Something for my kid who doesn’t drink coffee” has no menu name in it; the Choice still has to land on an item, and it lands on one a kid would drink.</li>
-<li><strong>A Choice must always pick an option, so a nearest match can be wrong.</strong> Ask for a matcha and the loop will add something matcha-adjacent. The check on the next call catches it: if <code>check_last</code> comes back low, code removes the item and asks the customer instead.</li>
-<li><strong>Code owns the loop.</strong> The cap on calls, removing the bad pick and deciding what “done” means are all plain code, so a confused answer can’t loop forever.</li>
-</ul>
-</section>
 </main>
-<footer><a href="/jev/demos/patterns/followups/">Previous: follow-up questions</a> · <a href="/jev/demos/patterns/keylines/">Next: key lines</a> · <a href="/jev/demos/">All demos</a> · <a href="/jev">Back to Jev</a></footer>
+<footer><a href="/jev/demos/patterns/followups/">Previous: follow-ups</a> · <a href="/jev/demos/patterns/keylines/">Next: key lines</a> · <a href="/jev/demos/">All demos</a> · <a href="/jev">Back to Jev</a></footer>
 </div>
-<script type="module" src="/jev/demos/patterns/intents/intents.js?v=pt-2"></script>
+<script type="module" src="/jev/demos/patterns/intents/intents.js?v=pt-3"></script>
 </body></html>

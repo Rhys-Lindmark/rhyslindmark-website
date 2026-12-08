@@ -332,6 +332,7 @@ const yesno = (instructions, t, f) => ({ type: 'noul', instructions: `${instruct
 // Pattern 1: ask follow-up questions in the same request. Two gates, each with
 // the follow-up Choice that only matters when the gate is open.
 export const FOLLOWUP_MAX_LINES = 8;
+export const FOLLOWUP_IDS = ['dispute', 'which_line', 'wants_document', 'which_document'];
 export const FOLLOWUP_DOCUMENTS = {
   w9: 'A W-9 or other tax form',
   receipt: 'A receipt or proof of payment',
@@ -346,17 +347,19 @@ function followup(b) {
     lines[`L${i + 1}`] = `${l.item.trim()} · ${l.amount.trim()}`;
   }
   const invoice = { id: b.invoice_id.trim(), ...(b.terms?.trim() ? { terms: b.terms.trim() } : {}), lines };
-  return {
-    state: { invoice, email: b.email.trim() },
-    questions: {
-      dispute: yesno('Does `email` dispute a charge on `invoice`?',
-        'The sender says a charge or line on the invoice is wrong, should not be there, or should be a different amount.',
-        'The sender accepts the charges, only asks a question, or writes about something else.'),
-      which_line: choice('Which line of `invoice` does `email` dispute?', lines),
-      wants_document: yesno('Does `email` ask for a W-9, receipt, timesheet, or purchase order?'),
-      which_document: choice('Which document does `email` ask for?', FOLLOWUP_DOCUMENTS),
-    },
+  // `ask` picks a subset, so the page can run the anti-pattern: gates in one
+  // request, then the open gates' follow-ups in a second (state sent again).
+  if (b.ask !== undefined && !(list(b.ask, 4) && b.ask.length && b.ask.every(k => FOLLOWUP_IDS.includes(k)))) return null;
+  const all = {
+    dispute: yesno('Does `email` dispute a charge on `invoice`?',
+      'The sender says a charge or line on the invoice is wrong, should not be there, or should be a different amount.',
+      'The sender accepts the charges, only asks a question, or writes about something else.'),
+    which_line: choice('Which line of `invoice` does `email` dispute?', lines),
+    wants_document: yesno('Does `email` ask for a W-9, receipt, timesheet, or purchase order?'),
+    which_document: choice('Which document does `email` ask for?', FOLLOWUP_DOCUMENTS),
   };
+  const questions = b.ask ? Object.fromEntries(FOLLOWUP_IDS.filter(k => b.ask.includes(k)).map(k => [k, all[k]])) : all;
+  return { state: { invoice, email: b.email.trim() }, questions };
 }
 
 // Pattern 2: handle multiple intents from one message. One Choice over every

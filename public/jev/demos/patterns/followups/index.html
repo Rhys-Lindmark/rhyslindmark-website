@@ -1,77 +1,54 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Jev Patterns, live: put the follow-up questions in the same request as their gates. Code checks the gates first and ignores the follow-ups it doesn't need."><title>Pattern: ask follow-up questions in the same request</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/patterns/followups/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><link rel="stylesheet" href="/jev/demos/patterns/patterns.css?v=pt-2"><meta name="robots" content="noindex"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Jev Patterns, live: two requests (gates, then follow-ups) against one request with everything. Same decision; compare time, tokens and cost."><title>Pattern: ask follow-up questions in the same request</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/patterns/followups/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><link rel="stylesheet" href="/jev/demos/patterns/patterns.css?v=pt-3"><meta name="robots" content="noindex"></head>
 <body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><a href="/jev/demos/">Demos</a><h1>Ask follow-up questions in the same request</h1></header>
 <main>
 <p class="pt-top"><span class="pt-badge">S1·Nn·Cn</span><span>Jev Patterns · <b>1/4</b></span></p>
-<p class="pt-rule">Include follow-up questions with your gates in the initial call. In code, check the gates first, then use only the follow-ups that are needed. Your code simply ignores follow-up answers it doesn’t need.</p>
-
-<div class="pt-compare">
-<div class="pt-panel dashed"><div class="pt-head"><span>two requests</span><span>state sent twice</span></div><pre class="pt-code">a = await client.systemOne({
-  <u>state</u>,
-  questions: { dispute },
-})
-if (a.answers.dispute.noul &gt; .5) {
-  b = await client.systemOne({
-    <u>state</u>,
-    questions: { which_line },
-  })
-}</pre></div>
-<div class="pt-arrow" aria-hidden="true">→</div>
-<div class="pt-panel strong"><div class="pt-head"><span><span class="pt-mark">one request</span></span><span>state sent once</span></div><pre class="pt-code">a = await client.systemOne({
-  <u>state</u>,
-  questions: {
-    dispute, which_line,
-    wants_document, which_document,
-  },
-})
-if (a.answers.dispute.noul &gt; .5) {
-  credit(a.answers.which_line.choice)
-}</pre></div>
-</div>
+<p class="pt-rule">Put the follow-ups in the first call. Code checks the gates and ignores the follow-ups it doesn’t need.</p>
 <p class="pt-use">use it for: <b>invoice emails</b> · security reports · support tickets · intake forms</p>
 
-<section class="demo" aria-labelledby="live-title">
-<div class="demo-heading"><h2 id="live-title">Live: an invoice email</h2><p>Two gates, each with a follow-up, in one call. Edit the email or pick one; code decides which answers to read.</p></div>
+<section class="demo" aria-labelledby="state-title">
+<div class="demo-heading"><h2 id="state-title">The state</h2><p>An invoice and a reply to it. Pick an email or write one.</p></div>
 <div class="pt-controls" id="presets"></div>
 <div class="pt-state"><label for="email">state.email</label><textarea id="email" class="pt-bubble" rows="3" maxlength="800"></textarea></div>
-<div class="pt-controls"><button class="run" id="ask" type="button">Ask Jev · one request</button><span class="note" id="status"></span></div>
-<p id="error" class="error" role="alert" hidden></p>
-
-<div class="pt-grid">
 <div class="pt-panel"><div class="pt-head"><span id="inv-head">state.invoice</span><span></span></div><ol class="pt-rows" id="invoice"></ol></div>
-<div class="pt-panel"><div class="pt-head"><span>one response</span><span>code checks the gates, then uses one path</span></div><ol class="pt-rows" id="answers"><li class="pt-empty">Ask Jev to see all four answers.</li></ol>
-<div class="pt-stats" id="stats"></div></div>
+</section>
+
+<section class="demo" aria-labelledby="anti-title">
+<div class="demo-heading"><h2 id="anti-title"><span class="bt-step">1</span>Anti-pattern: two requests</h2><p>Ask the gates, wait, then ask the follow-ups. The state goes twice.</p></div>
+<div class="pt-side">
+<div class="pt-panel dashed"><pre class="pt-code">a = await client.systemOne({ <u>state</u>, questions: { dispute, wants_document } })
+need = open gates’ follow-ups      <span class="dim">// e.g. { which_line }</span>
+b = await client.systemOne({ <u>state</u>, questions: need })</pre></div>
+<div class="pt-controls"><button class="run" id="run-anti" type="button">Run · two requests</button><span class="note" id="status-anti"></span></div>
+<p id="error-anti" class="error" role="alert" hidden></p>
+<div class="pt-panel"><ol class="pt-rows" id="anti"><li class="pt-empty">Not run yet.</li></ol></div>
 </div>
+</section>
+
+<section class="demo" aria-labelledby="pat-title">
+<div class="demo-heading"><h2 id="pat-title"><span class="bt-step pink">2</span>Pattern: one request</h2><p>All four questions at once. Code reads a follow-up only if its gate is open.</p></div>
+<div class="pt-side">
+<div class="pt-panel strong"><pre class="pt-code">a = await client.systemOne({ <u>state</u>, questions: { dispute, which_line, wants_document, which_document } })
+if (a.answers.dispute.noul &gt; .5)        credit(a.answers.which_line.choice)
+if (a.answers.wants_document.noul &gt; .5) attach(a.answers.which_document.choice)</pre></div>
+<div class="pt-controls"><button class="run" id="run-pat" type="button">Run · one request</button><span class="note" id="status-pat"></span></div>
+<p id="error-pat" class="error" role="alert" hidden></p>
+<div class="pt-panel"><ol class="pt-rows" id="pat"><li class="pt-empty">Not run yet.</li></ol></div>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="diff-title">
+<div class="demo-heading"><h2 id="diff-title"><span class="bt-step">3</span>The difference</h2><p>Run both. <button class="chip" id="run-both" type="button">Run both</button></p></div>
+<div class="pt-panel" id="score"></div>
 <p class="pt-verdict" id="verdict"></p>
-
-<details class="api"><summary>API call <span>the exact request and response</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="req" class="code">Run it to see the request.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answers appear here.</pre></div></div></details>
-</section>
-
-<section class="demo" aria-labelledby="code-title">
-<div class="demo-heading"><h2 id="code-title">The code around the call</h2><p>What this page runs after Jev answers.</p></div>
-<pre class="code k-code">const { answers } = await client.systemOne({
-  state: { invoice, email },
-  questions: { dispute, which_line, wants_document, which_document },
-});
-
-// Gates first. A follow-up is read only when its gate is open;
-// otherwise its answer is ignored, however confident it looks.
-if (answers.dispute.noul &gt; 0.5)        creditLine(answers.which_line.choice);
-if (answers.wants_document.noul &gt; 0.5) attach(answers.which_document.choice);
-if (answers.dispute.noul &lt;= 0.5 &amp;&amp; answers.wants_document.noul &lt;= 0.5) markReadyToPay();</pre>
-</section>
-
-<section class="demo" aria-labelledby="how-title">
-<div class="demo-heading"><h2 id="how-title">What to notice</h2></div>
-<ul class="pt-takeaways">
-<li><strong>A Choice always picks something.</strong> When nobody asked for a document, <code>which_document</code> still names one, sometimes confidently. That answer is not wrong so much as unasked; the gate is what tells code not to read it.</li>
-<li><strong>State is the expensive part.</strong> The invoice and the email ride once. Asking <code>which_line</code> in a second call would send them again, so one bigger call is usually cheaper than two smaller ones.</li>
-<li><strong>Keep the follow-up’s options in its criteria.</strong> <code>which_line</code>’s options are the invoice’s own line ids, built from the same data that’s in state, so code can credit the line it gets back without parsing anything.</li>
-<li><strong>Split only when the state depends on an answer.</strong> If the second question needs the first pick inside its state (“does the email describe <em>this</em> line?”), it can’t be asked up front. That is the one case for two calls.</li>
+<ul class="pt-takeaways k-mt">
+<li><strong>A Choice always picks something.</strong> <code>which_document</code> names a document even when nobody asked. The gate tells code not to read it.</li>
+<li><strong>Split only when state depends on an answer.</strong> If the second question needs the first pick inside its state, that’s a second call.</li>
 </ul>
+<details class="api"><summary>API call <span>the last request and response</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="req" class="code">Run it to see the request.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answers appear here.</pre></div></div></details>
 </section>
 </main>
-<footer><a href="/jev/demos/patterns/intents/">Next pattern: multiple intents</a> · <a href="/jev/demos/">All demos</a> · <a href="/jev">Back to Jev</a></footer>
+<footer><a href="/jev/demos/patterns/intents/">Next: multiple intents</a> · <a href="/jev/demos/">All demos</a> · <a href="/jev">Back to Jev</a></footer>
 </div>
-<script type="module" src="/jev/demos/patterns/followups/followups.js?v=pt-2"></script>
+<script type="module" src="/jev/demos/patterns/followups/followups.js?v=pt-3"></script>
 </body></html>

@@ -185,3 +185,11 @@ test('batching reserves less than the default per call', async () => {
   assert.equal(reserved(db), 400);
   db.raw.close();
 });
+
+test('followup can ask a subset: the gates first, then a follow-up (the anti-pattern path)', () => {
+  const gates = buildRequest({ ...FOLLOWUP, ask: ['wants_document', 'dispute'] }, 'm');
+  assert.deepEqual(Object.keys(gates.questions), ['dispute', 'wants_document']);
+  assert.deepEqual(Object.keys(buildRequest({ ...FOLLOWUP, ask: ['which_line'] }, 'm').questions), ['which_line']);
+  assert.equal(buildRequest({ ...FOLLOWUP, ask: [] }, 'm'), null);
+  assert.equal(buildRequest({ ...FOLLOWUP, ask: ['nope'] }, 'm'), null);
+});
