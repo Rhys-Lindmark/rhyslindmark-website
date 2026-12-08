@@ -280,6 +280,29 @@ const SPECS = {
     ],
     notes: [{ x: 0, y: 400, text: 'Jev picks the cards out of the set, never writes their names.\nCode holds the strategy: 17lands win rates, colors, what the deck needs.', size: 17, color: '#1e1e1e' }, ...LEGEND(0, 470)],
   },
+  bio: {
+    name: 'Bio funnel',
+    nodes: [
+      { id: 'cands', kind: 'data', x: 0, y: 30, w: 215, h: 100, label: 'Candidates', sub: 'variants · protein pairs ·\ncompounds', size: 15 },
+      { id: 'fm', kind: 'ext', x: 0, y: 225, w: 215, h: 110, label: 'Evo 2 · ESM · UniProt', sub: 'likelihoods, embeddings,\nrecords — scores, not odds', size: 14 },
+      { id: 'resolve', kind: 'code', shape: 'diamond', x: 255, y: 205, w: 270, h: 150, label: 'resolve + annotate', sub: 'HGVS · rsID · accession\na lookup, not a judgment', size: 15 },
+      { id: 'jev', kind: 'jev', x: 290, y: 30, w: 240, h: 100, label: 'Jev', sub: 'one typed question\ncalibrated p (~0.3 s)', size: 15 },
+      { id: 'route', kind: 'code', shape: 'diamond', x: 585, y: 5, w: 270, h: 150, label: 'route(p)', sub: 'bands at 0.3 and 0.7\nset by what a miss costs', size: 15 },
+      { id: 'drop', kind: 'product', x: 915, y: 0, w: 235, h: 85, label: 'Drop', sub: 'p ≤ 0.3 · $0', size: 16 },
+      { id: 'assay', kind: 'ext', x: 915, y: 120, w: 235, h: 95, label: 'Assay or curator', sub: 'the middle band · $120', size: 15 },
+      { id: 'keep', kind: 'product', x: 915, y: 250, w: 235, h: 85, label: 'Shortlist', sub: 'p ≥ 0.7 · $0', size: 16 },
+    ],
+    arrows: [
+      { from: 'cands', to: 'jev', label: 'state' },
+      { from: 'fm', to: 'resolve', label: 'raw output' },
+      { from: 'resolve', to: 'jev', label: 'evidence in `state`' },
+      { from: 'jev', to: 'route', label: 'p' },
+      { from: 'route', to: 'drop', label: 'no' },
+      { from: 'route', to: 'assay', label: 'not sure' },
+      { from: 'route', to: 'keep', label: 'yes' },
+    ],
+    notes: [{ x: 0, y: 400, text: 'The bio model supplies the evidence. Jev turns it into a typed, calibrated answer.\nOnly the middle band costs money, and escalate-when-p×value>cost needs a probability:\na likelihood ratio of −2.3 cannot go in that expression at all.', size: 17, color: '#1e1e1e' }, ...LEGEND(0, 500)],
+  },
 };
 
 for (const [dir, spec] of Object.entries(SPECS)) {

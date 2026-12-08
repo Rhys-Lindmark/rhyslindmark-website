@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Bio foundation models output scores; a funnel needs probabilities. Jev answers typed biology questions with calibrated odds, and this demo shows where it is flat and where it is jagged."><title>Bio demo: calibrated judgments, and where Jev is jagged</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/bio/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><link rel="stylesheet" href="/jev/demos/bio/bio.css?v=bio-1"><meta name="robots" content="noindex"></head>
+<body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><a href="/jev/demos/">Demos</a><h1>Biology</h1></header>
+<main>
+<p class="k-lede">Evo 2 gives you a likelihood ratio. ESM gives you an embedding. UMA gives you an energy. None of them gives you a calibrated answer to a typed question, and a likelihood change of −2.3 is not a probability, so you cannot put it in a decision rule. That matters because biology is a funnel: millions of candidates, cheap filters, expensive compute, then a wet lab that costs real money per test. With a calibrated probability you can do the arithmetic a funnel is for — escalate when <code>p × value &gt; cost</code>. With a score you pick a cutoff by eye.</p>
+<p class="k-source">Measured against hand-entered ground truth in <a href="/jev/docs/bio/README.md">bio/README.md</a>: 143 labelled rows, four question types, <strong>$0.0021</strong> for the whole suite. Closest published work in this shape: Network Bio’s <a href="https://networkbio.github.io/blog/thousand-decisions-blood-sample/">NB-Decider</a> (Goodarzi and Lor, December 2026) — one decision per cell-free RNA fragment, 1,024 a sample, 34× faster than the same model reasoning step by step. What it has no layer for is the escalation policy. That layer is this page.</p>
+
+<section class="demo" aria-labelledby="ask-title">
+<div class="demo-heading"><h2 id="ask-title">One question, one experiment saved</h2><p>Four typed questions, each standing in for something that costs money to find out. Pick one, edit the names, ask Jev.</p></div>
+<div class="k-controls" id="kinds"></div>
+<div class="bio-fields">
+<label for="a"><span id="a-label">Drug</span><input class="k-text" id="a" type="text" maxlength="120"></label>
+<label for="b"><span id="b-label">Protein</span><input class="k-text" id="b" type="text" maxlength="160"></label>
+</div>
+<label for="note" class="bio-note"><span>Evidence in <code>state</code> <span class="note">optional — what a UniProt record or a bio model would hand over. Say what the thing <em>is</em>, never what it binds.</span></span><input class="k-text" id="note" type="text" maxlength="300"></label>
+<div class="k-controls" id="presets"></div>
+<div class="k-controls k-mt"><button class="run" id="ask" type="button">Ask Jev</button></div>
+<p id="error" class="error" role="alert" hidden></p>
+
+<div class="k-grid">
+<div><h4>Jev’s answer</h4><div id="answer" class="k-verdict"><span class="note">Ask a question to see the probability.</span></div>
+<h4 class="k-mt">What code does with it <span class="note">escalation at $120, a missed yes at $4,000</span></h4><div id="decision" class="k-panel paper"><span class="k-empty">Nothing yet.</span></div></div>
+<div><h4>The system, live <span class="note">each dot is a real call</span></h4>
+<svg id="fl-svg" class="fl-svg" role="img" aria-label="Live diagram: the page sends the entities to the server, which asks Jev; code turns the probability into an escalation decision"></svg>
+<ol id="fl-log" class="fl-log"></ol></div>
+</div>
+</section>
+
+<section class="demo" aria-labelledby="jag-title">
+<div class="demo-heading"><h2 id="jag-title">One fact, six ways</h2><p>This is the part a benchmark cannot see. Both runs below ask the <em>same true fact</em> five or six ways in a single call. The answers should be identical. The spread between them is the measurement.</p></div>
+<div class="k-controls" id="facts"></div>
+<div class="k-controls">
+<button class="run" id="run-ask" type="button">Ask by name</button>
+<button class="chip" id="run-resolved" type="button">Resolve it in code first</button>
+</div>
+<p id="jag-error" class="error" role="alert" hidden></p>
+<div class="bio-jag">
+<div><h4>Identifier in the question <span class="note">thin <code>state</code></span></h4><div id="bars-ask" class="bio-bars"><span class="k-empty">Run it.</span></div><p class="bio-spread" id="spread-ask"></p></div>
+<div><h4>Resolved record in <code>state</code> <span class="note">one lookup, in code</span></h4><div id="bars-resolved" class="bio-bars"><span class="k-empty">Run it.</span></div><p class="bio-spread" id="spread-resolved"></p></div>
+</div>
+<p class="bio-finding" id="finding"></p>
+<details class="api"><summary>API call <span>the exact request and response</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="req" class="code">Run something to see the request.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answer appears here.</pre></div></div></details>
+</section>
+
+<section class="demo" aria-labelledby="measured-title">
+<div class="demo-heading"><h2 id="measured-title">What the probe sets measured</h2><p>Hand-entered ground truth, run live: <code>node bio/probe.mjs</code>. Coverage is the share of labelled rows answered inside a band; accuracy is over those.</p></div>
+<table class="bio-table">
+<thead><tr><th>Set / arm</th><th>rows</th><th>coverage</th><th>accuracy</th><th>Brier</th><th>mean p true / false</th></tr></thead>
+<tbody>
+<tr><td>binders / closed</td><td>40</td><td>98%</td><td><strong>100%</strong></td><td>0.0097</td><td>93% / 9%</td></tr>
+<tr><td>binders / open</td><td>40</td><td>100%</td><td><strong>100%</strong></td><td>0.0068</td><td>97% / 10%</td></tr>
+<tr><td>protein–protein / closed</td><td>30</td><td>93%</td><td>96%</td><td>0.0446</td><td>82% / 15%</td></tr>
+<tr><td>localization / closed</td><td>33</td><td>88%</td><td><strong>100%</strong></td><td>0.0301</td><td>96% / 21%</td></tr>
+<tr><td>variants / closed</td><td>18</td><td>61%</td><td><strong>100%</strong></td><td>0.0854</td><td>83% / 33%</td></tr>
+<tr><td>variants / open</td><td>18</td><td><strong>89%</strong></td><td><strong>100%</strong></td><td>0.0536</td><td>84% / 23%</td></tr>
+</tbody>
+</table>
+<ul class="k-how">
+<li><strong>Abstention goes the right way, and it is task-dependent.</strong> 98% coverage on drug targets, 61% on variant pathogenicity — the hardest and most consequential question of the four. It declines rather than bluffs, and it declines most where a confident error would cost the most. The rate differs by 37 points across questions of the same shape, so you cannot measure it once and reuse the number.</li>
+<li><strong>Evidence in <code>state</code> buys commitment, not accuracy.</strong> A one-line gene annotation moved variants from 61% to 89% coverage with accuracy still at 100%. That is the architecture: the bio model supplies the evidence, Jev turns it into a typed, calibrated answer. Jev is not the knowledge base. It is the judgment layer over one.</li>
+<li><strong>One error in 143 rows:</strong> GNAS–ADCY1 at 29%. A real regulatory interaction, but a transient one rather than a stable complex — the kind of row a curator would also argue about.</li>
+</ul>
+</section>
+
+<section class="demo" aria-labelledby="sk-title">
+<div class="demo-heading"><h2 id="sk-title">The system, in Excalidraw</h2><p>Drawn from <code>system.excalidraw</code>. Open it at excalidraw.com to move boxes around.</p></div>
+<div class="sk" id="sketch"></div>
+<p class="sk-links"><a href="/jev/demos/bio/system.excalidraw" download>Download system.excalidraw</a><a href="https://excalidraw.com/">Open excalidraw.com</a><span class="note">then File → Open</span></p>
+</section>
+
+<section class="demo" aria-labelledby="code-title">
+<div class="demo-heading"><h2 id="code-title">The code around the call</h2><p>Jev returns a probability. The funnel is code.</p></div>
+<pre class="code k-code">// Escalation is arithmetic once the number is a probability.
+// A score cannot go in this expression at all.
+const COST = { escalate: 120, false_no: 4000, false_yes: 400 };
+
+function route(p) {
+  if (p >= 0.7) return { action: 'auto-yes',  spend: 0 };
+  if (p <= 0.3) return { action: 'auto-no',   spend: 0 };
+  return         { action: 'escalate', spend: COST.escalate };   // the assay, or a curator
+}
+
+// Widening the band buys accuracy with escalations. On the protein-pair set:
+//   0.3 / 0.7 ->  7% escalated, one confident miss  -> $141,333 per 1,000
+//   0.2 / 0.8 -> 23% escalated, no misses           ->  $28,000 per 1,000
+// One miss at $4,000 costs more than escalating everything. That is the sweep,
+// and it is the only reason the number has to be calibrated.</pre>
+</section>
+
+<section class="demo" aria-labelledby="how-title">
+<div class="demo-heading"><h2 id="how-title">What to notice</h2></div>
+<ul class="k-how">
+<li><strong>Where you put the entity is worth 45 points.</strong> Asked as free text, “a binder of the protein with UniProt accession P04626” gets <strong>52%</strong>, while HER2, ERBB2, the full protein name and even the brand name Herceptin all land at 97–99%. Move that same accession into <code>state</code> as a field and it answers 97%. The fact did not change. The string’s location did.</li>
+<li><strong>HGVS numbering is an off-by-one, not a synonym.</strong> HGVS counts the initiator methionine and the legacy literature does not, so the variant everyone calls Glu6Val is Glu7Val in the notation every clinical pipeline emits — and that notation is the worst performer on the most famous point mutation in human genetics (55% against 95%). Adding gene context made it <em>worse</em>, not better: 29%, widening the spread from 42 points to 69. Resolving the notation in code first collapsed it to 4 points and pulled HGVS up to 91%. <strong>A lookup is not a judgment.</strong></li>
+<li><strong>Negation is solid.</strong> “Is trastuzumab unable to bind HER2?” → 2%. “Is it incorrect to say that trastuzumab does not bind HER2?” → 98%. A sign flip here would be silent and catastrophic in a funnel, and it did not happen: 0 points of spread across four polarities.</li>
+<li><strong>The null case is handled inconsistently.</strong> The same invented gene drew 17% as a drug target, 31% as a localization question and 44% as a protein-pair question. All three are defensible as “unknown” and none is a confident yes — but at a 0.3 threshold, the same fabrication passes one gate and fails another. Every probe set here carries invented entities, and it is the cheapest test there is of whether a model is bluffing.</li>
+<li><strong>The middle band is a specification problem.</strong> Jev put Factor V Leiden at 89% and HFE C282Y at 91%; my ground-truth file called both “risk factor, not pathogenic” and was wrong — ClinVar does classify both Pathogenic, with low penetrance. It answered the question as written (“as a clinical variant database would classify it”) rather than the one in my head (“would a clinician act on this in an asymptomatic person”). Different questions, different answers, and the criteria are where you say which. Meanwhile MTHFR C677T — the most over-called variant in consumer genetics — came back at 38%, closer to the literature than to the internet.</li>
+</ul>
+</section>
+</main>
+<footer><a href="/jev/demos/">All demos</a> · <a href="/jev">Back to Jev</a> · <a href="/jev/docs/bio/README.md">The write-up</a></footer>
+</div>
+<script type="module" src="/jev/demos/bio/bio.js?v=bio-1"></script>
+</body></html>

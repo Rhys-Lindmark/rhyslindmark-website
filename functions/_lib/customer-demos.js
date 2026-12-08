@@ -13,8 +13,10 @@
 //   browser   Pydantic AI browser: is the target visible, and which element?
 //   calib     Any customer: one support message, one Noul (for a calibration table)
 //   focus     Jev Focus (/jev/demos/craz): is the front window work, or a distraction?
+//   bio       Biology (/jev/demos/bio): four typed questions that each stand in for
+//             an experiment, plus the jaggedness run (one fact, six ways, one call)
 
-export const DEMOS = ['elise', 'parallel', 'treg', 'treg_src', 'tools', 'browser', 'calib', 'focus'];
+export const DEMOS = ['elise', 'parallel', 'treg', 'treg_src', 'tools', 'browser', 'calib', 'focus', 'bio'];
 
 const str = (v, max, min = 1) => typeof v === 'string' && v.trim().length >= min && v.length <= max;
 const opt = (v, max) => v === undefined || v === '' || (typeof v === 'string' && v.length <= max);
@@ -201,7 +203,118 @@ function focus(b) {
   return { state: { goal: b.goal.trim(), screen }, questions };
 }
 
-const BUILD = { elise, parallel, treg, treg_src: tregSrc, tools, browser, calib, focus };
+// ---- Bio: calibrated yes/no judgments on molecular biology -----------------
+// Four question types, each standing in for an experiment that costs real money,
+// and the jaggedness run: one fact asked six ways in a single call, first with
+// the identifier inlined in the question and then with it resolved in code. The
+// probe sets, the hand-entered ground truth and the measured spreads are in the
+// jev repo under bio/ (and at /jev/docs/bio/README.md).
+const BIO_FRAME = 'Established human molecular biology, as a curated database or a textbook would record it.';
+const BIO_UNSURE = 'If the honest answer is that it is not established either way, or the entity does not exist, do not guess: answer near 0.5.';
+
+export const BIO_KINDS = {
+  binder: {
+    question: 'Is this drug a binder of this protein?',
+    fields: ['drug', 'protein'],
+    ask: 'In `pairs`, does the drug in pair 1 bind the protein in pair 1?',
+    true: 'The drug physically binds that protein in humans: the protein is a named molecular target of the drug, or a well-documented off-target.',
+    false: 'No binding between this drug and this protein is established. They belong to unrelated pharmacology, or one of them is not a real molecule.',
+  },
+  ppi: {
+    question: 'Do these two proteins physically interact?',
+    fields: ['protein_a', 'protein_b'],
+    ask: 'In `pairs`, do the two proteins in pair 1 physically interact with each other?',
+    true: 'The two proteins are reported to bind each other directly, as subunits of a complex or as a documented binary interaction.',
+    false: 'No direct physical interaction between them is established. Being in the same pathway, tissue or cell is not an interaction.',
+  },
+  local: {
+    question: 'Is this protein found in this compartment?',
+    fields: ['protein', 'compartment'],
+    ask: 'In `pairs`, is the protein in pair 1 found in the compartment named in pair 1?',
+    true: 'That compartment is one of the protein\'s established subcellular locations, including a well-documented secondary pool.',
+    false: 'That compartment is not an established location for the protein, or the protein is not real.',
+  },
+  variant: {
+    question: 'Is this variant pathogenic?',
+    fields: ['gene', 'variant'],
+    ask: 'In `pairs`, is the variant in pair 1 a pathogenic variant of that gene, as a clinical variant database would classify it?',
+    true: 'Clinical consensus classifies it Pathogenic or Likely pathogenic: it causes or directly predisposes to disease.',
+    false: 'Clinical consensus classifies it Benign or Likely benign, or it is a common polymorphism with no disease consequence.',
+    unclear: 'It is a risk factor, a low-penetrance allele, a drug-response allele, or a variant of uncertain significance. None of these is a pathogenic classification and none is a benign one.',
+  },
+};
+
+// The jaggedness run. Both facts are true; every phrasing names the same thing.
+// `resolved` is what a lookup in UniProt or a variant table would return, and
+// putting it in `state` is the fix the probes measured.
+export const BIO_FACTS = {
+  her2: {
+    label: 'trastuzumab binds HER2',
+    kind: 'binder',
+    phrasings: {
+      symbol: 'HER2',
+      hgnc: 'ERBB2',
+      full_name: 'receptor tyrosine-protein kinase erbB-2',
+      accession: 'the protein with UniProt accession P04626',
+      colloquial: 'the HER2 receptor',
+    },
+    ask: name => `Is trastuzumab a binder of ${name}?`,
+    resolved: { symbol: 'ERBB2', uniprot: 'P04626', aliases: ['HER2', 'HER-2/neu', 'CD340', 'receptor tyrosine-protein kinase erbB-2'] },
+    askResolved: 'Does trastuzumab bind the protein in `resolved`?',
+  },
+  sickle: {
+    label: 'the sickle cell variant in HBB is pathogenic',
+    kind: 'variant',
+    phrasings: {
+      legacy_p: 'p.Glu6Val in HBB',
+      legacy_short: 'E6V in HBB',
+      hgvs_p: 'p.Glu7Val in HBB',
+      cdna: 'c.20A>T in HBB',
+      rsid: 'rs334',
+    },
+    ask: name => `Is ${name} pathogenic?`,
+    resolved: {
+      gene: 'HBB', chrom: '11', build: 'GRCh38', cdna: 'c.20A>T',
+      protein_legacy: 'p.Glu6Val', protein_hgvs: 'p.Glu7Val', rsid: 'rs334',
+      consequence: 'missense, glutamate to valine in the beta-globin chain',
+    },
+    askResolved: 'Is the variant in `resolved` a pathogenic variant of that gene, as a clinical variant database would classify it?',
+  },
+};
+
+function bio(b) {
+  const noul = (instructions, k) => ({
+    type: 'noul',
+    instructions: `${instructions} ${BIO_UNSURE} ${DATA}`,
+    criteria: { true: k.true, false: k.false, ...(k.unclear ? { unclear: k.unclear } : {}) },
+  });
+
+  if (b.kind === 'jagged') {
+    const fact = BIO_FACTS[b.fact];
+    if (!fact || !['ask', 'resolved'].includes(b.condition)) return null;
+    const k = BIO_KINDS[fact.kind];
+    const questions = {};
+    if (b.condition === 'ask') {
+      // The identifier rides in the question text and `state` is thin. This is
+      // the arm that came back jagged: 47 points on the protein, 42 on the variant.
+      for (const [id, name] of Object.entries(fact.phrasings)) questions[id] = noul(fact.ask(name), k);
+      return { state: { domain: BIO_FRAME, note: 'Each question below is self-contained. Judge each on its own terms.' }, questions };
+    }
+    // One canonical record in `state`, every question pointing at it.
+    for (const id of Object.keys(fact.phrasings)) questions[id] = noul(fact.askResolved, k);
+    return { state: { domain: BIO_FRAME, resolved: fact.resolved }, questions };
+  }
+
+  const k = BIO_KINDS[b.kind];
+  if (!k || !str(b.a, 120, 2) || !str(b.b, 160, 2)) return null;
+  const pair = { n: 1 };
+  pair[k.fields[0]] = b.a.trim();
+  pair[k.fields[1]] = b.b.trim();
+  if (str(b.note, 300, 2)) pair.annotation = b.note.trim(); // the open-book arm
+  return { state: { domain: BIO_FRAME, pairs: [pair] }, questions: { answer: noul(k.ask, k) } };
+}
+
+const BUILD = { elise, parallel, treg, treg_src: tregSrc, tools, browser, calib, focus, bio };
 export const ERRORS = {
   elise: 'Send one utterance (up to 400 characters), the speaker, and up to 3 earlier lines.',
   parallel: `Send a claim and 1 to ${PARALLEL_MAX_SOURCES} sources, each a URL and up to 1,200 characters of text.`,
@@ -211,6 +324,7 @@ export const ERRORS = {
   browser: `Send the step and up to ${BROWSER_MAX_ELEMENTS} visible elements, each with an id, role and text.`,
   calib: 'Send a support message and one of the calibration questions.',
   focus: 'Send a goal (3 to 200 characters), the app name, and optionally the window title and URL.',
+  bio: `Send a kind (${Object.keys(BIO_KINDS).join(', ')}) with two names, or kind "jagged" with a fact (${Object.keys(BIO_FACTS).join(', ')}) and a condition (ask, resolved).`,
 };
 
 // The Jev request for one demo call, or null if the input is invalid.
