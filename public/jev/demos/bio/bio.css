@@ -4,6 +4,8 @@
 .bio-fields label span, .bio-note > span { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
 .bio-note { margin: 12px 0 2px; }
 .bio-note .note { font-weight: 400; }
+/* Which question type and which fact are selected; the kit styles .k-tag.on, not .chip.on. */
+.k-controls .chip.on { background: var(--jev-signal-soft); border-color: var(--jev-signal); color: var(--jev-signal); font-weight: 600; }
 .bio-p { font-variant-numeric: tabular-nums; }
 .bio-p.band-yes { color: var(--jev-signal); }
 .bio-p.band-no { color: var(--steel); }
