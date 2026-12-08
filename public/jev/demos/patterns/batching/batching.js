@@ -83,7 +83,7 @@ function meters(which, run, elapsed) {
   const done = run.done;
   const per = done && run.emails ? PER / run.emails : null;
   $(`meters-${which}`).replaceChildren(
-    box('wall-clock', sec(elapsed), done ? `${run.emails} emails` : 'running…'),
+    box('wall-clock', sec(elapsed), done ? `${run.emails} emails` : run.failed ? 'stopped by an error' : 'running…'),
     box('calls to Jev', num(run.calls), `${run.questions} questions answered`),
     box('input tokens', num(run.tokens), run.tokens ? `$${(run.tokens * PRICE_PER_MTOK / 1e6).toFixed(5)} this run` : ''),
     box('per 100k emails', per ? `$${(run.tokens * PRICE_PER_MTOK / 1e6 * per).toFixed(2)}` : '—', per ? `${hours(elapsed * per)} one email at a time` : 'at this rate'),
@@ -147,7 +147,7 @@ async function runSlow() {
     if (runs.fast) layout('fast', runs.fast.ms, true);
     diff();
   } catch (e) {
-    run.failed = true; errors.slow(e.message); $('status-slow').textContent = '';
+    run.failed = true; errors.slow(e.message); $('status-slow').textContent = ''; meters('slow', run, performance.now() - run.t0);
   } finally { lock(false); }
 }
 
@@ -193,7 +193,7 @@ async function runFast() {
     $('status-fast').textContent = `${run.calls} calls, ${run.questions} answers.`;
     diff();
   } catch (e) {
-    run.failed = true; errors.fast(e.message); $('status-fast').textContent = '';
+    run.failed = true; errors.fast(e.message); $('status-fast').textContent = ''; meters('fast', run, performance.now() - run.t0);
   } finally { lock(false); }
 }
 
