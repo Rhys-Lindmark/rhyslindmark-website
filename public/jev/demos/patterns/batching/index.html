@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="description" content="Jev Patterns, live: triage an inbox one question per call, then with every question in one call per email. Same routing, a fraction of the time and tokens."><title>Pattern: batch your questions</title><link rel="canonical" href="https://ai.rhyslindmark.com/jev/demos/patterns/batching/"><link rel="stylesheet" href="/jev/minimal.css?v=jev-1"><link rel="stylesheet" href="/jev/demos/kit/kit.css?v=kit-2"><link rel="stylesheet" href="/jev/demos/patterns/patterns.css?v=pt-2"><meta name="robots" content="noindex"></head>
+<body><div class="shell"><header><a href="/">Rhys / AI</a><a href="/jev">Jev</a><a href="/jev/demos/">Demos</a><h1>Batch your questions</h1></header>
+<main>
+<p class="pt-top"><span class="pt-badge">S1·Nn·Cn</span><span>Jev Patterns · <b>4/4</b></span></p>
+<p class="pt-rule">If two calls would send the same state with different questions, make them one call. Ask every question you might need up front, even ones code may never read. Each call costs a round trip and pays for the state again; an extra question in the same call adds almost no time.</p>
+
+<div class="pt-compare">
+<div class="pt-panel dashed"><div class="pt-head"><span>one question per call</span><span>email sent up to 7 times</span></div><pre class="pt-code">for (const email of inbox) {
+  const ask = async id =&gt; (await client.systemOne({
+    <u>state: { email }</u>,
+    questions: { [id]: QUESTIONS[id] },
+  })).answers[id]
+  await triage(ask)   // a call per question
+}</pre></div>
+<div class="pt-arrow" aria-hidden="true">→</div>
+<div class="pt-panel strong"><div class="pt-head"><span><span class="pt-mark">one call per email</span></span><span>email sent once</span></div><pre class="pt-code">for (const email of inbox) {
+  const { answers } = await client.systemOne({
+    <u>state: { email }</u>,
+    questions: QUESTIONS,   // all 15
+  })
+  await triage(id =&gt; answers[id])   // no calls
+}</pre></div>
+</div>
+<p class="pt-use">use it for: <b>inbox triage</b> · <b>support tickets</b> · moderation · lead scoring · tagging · any pipeline that asks about the same thing more than once</p>
+
+<section class="demo" aria-labelledby="slow-title">
+<div class="demo-heading"><h2 id="slow-title"><span class="bt-step">1</span>The anti-pattern: one question at a time</h2><p>Eight emails land in Fieldnote’s shared inbox. The triage code walks a decision tree (spam? outage? billing? …) and <code>await</code>s Jev for each question as it reaches it. It only asks what it needs, which feels efficient. Watch the clock.</p></div>
+<div class="pt-controls"><button class="run" id="run-slow" type="button">Triage the inbox · one question per call</button><span class="note" id="status-slow"></span></div>
+<p id="error-slow" class="error" role="alert" hidden></p>
+<div class="bt-meters" id="meters-slow"></div>
+<div class="pt-panel bt-board"><div class="pt-head"><span>inbox · 8 emails</span><span class="bt-axis" id="axis-slow">each bar is one call</span></div><ol class="bt-rows" id="rows-slow"></ol></div>
+</section>
+
+<section class="demo" aria-labelledby="fast-title">
+<div class="demo-heading"><h2 id="fast-title"><span class="bt-step pink">2</span>The pattern: every question in one call</h2><p>The same eight emails, the same 15 questions and the same triage code. Now each email is one call that asks all 15, including tags no branch of the tree reads yet (frustrated? a deadline? names a competitor?). Code walks the tree over answers it already has. The time axis matches part 1.</p></div>
+<div class="pt-controls"><button class="run" id="run-fast" type="button">Triage the inbox · one call per email</button><span class="note" id="status-fast"></span></div>
+<p id="error-fast" class="error" role="alert" hidden></p>
+<div class="bt-meters" id="meters-fast"></div>
+<div class="pt-panel bt-board"><div class="pt-head"><span>inbox · 8 emails</span><span class="bt-axis" id="axis-fast">each bar is one call · each square one answer</span></div><ol class="bt-rows" id="rows-fast"></ol></div>
+<p class="note bt-legend"><span class="bt-cell read"></span> an answer the tree read <span class="bt-cell"></span> an answer it never needed (still came back, for free) · darker means a higher probability</p>
+</section>
+
+<section class="demo" aria-labelledby="diff-title">
+<div class="demo-heading"><h2 id="diff-title"><span class="bt-step">3</span>The difference</h2><p>Both runs routed every email the same way. Here is what each cost. Run both parts to fill it in.</p></div>
+<div class="bt-diff" id="diff"></div>
+<p class="pt-verdict" id="verdict"></p>
+</section>
+
+<section class="demo" aria-labelledby="many-title">
+<div class="demo-heading"><h2 id="many-title"><span class="bt-step">4</span>How many questions fit in one call?</h2><p>One email (“Charged twice”) and Fieldnote’s 100 help-center topics, a Noul each: “Is <code>email</code> about <i>a refund</i>?” Ask the first 1, 10, 25, 50 and then all 100 in a single call, and watch what happens to the time.</p></div>
+<div class="pt-controls"><button class="run" id="run-many" type="button">Ask 1 → 100 questions</button><span class="note" id="status-many"></span></div>
+<p id="error-many" class="error" role="alert" hidden></p>
+<div class="pt-panel"><div class="pt-head"><span>one call each</span><span>Jev time · input tokens · tokens per question</span></div><ol class="bt-many" id="many"><li class="pt-empty">Run it to see five calls of 1 to 100 questions.</li></ol></div>
+<p class="pt-verdict" id="verdict-many"></p>
+</section>
+
+<section class="demo" aria-labelledby="code-title">
+<div class="demo-heading"><h2 id="code-title">The triage code</h2><p>Identical in both halves. Only <code>ask</code> changes: a Jev call per question, or a lookup in answers already in hand.</p></div>
+<pre class="code k-code">async function triage(ask) {
+  const yes = async id =&gt; (await ask(id)) &gt; 0.5;
+  if (await yes('is_spam'))    return 'Quarantine';
+  if (await yes('is_outage'))  return 'Page on-call';
+  if (await yes('is_billing')) {
+    if (await yes('wants_refund'))        refund();
+    if (await yes('wants_document'))      send((await ask('which_document')).choice);
+    if (await yes('threatens_to_cancel')) flagChurnRisk();
+    return 'Billing';
+  }
+  if (await yes('is_sales_lead'))      return (await yes('wants_demo')) ? 'Book a demo' : 'Sales';
+  if (await yes('is_bug'))             return 'Engineering';
+  if (await yes('is_feature_request')) return 'Product board';
+  return 'Support queue';
+}</pre>
+<details class="api"><summary>API call <span>the last batched request and response</span></summary><div class="api-grid"><div><h4><span class="verb">POST</span> <code>https://api.typesafe.ai/v1/systemone</code></h4><pre id="req" class="code">Run part 2 to see the request.</pre></div><div><h4><span class="verb">Response</span></h4><pre id="res" class="code">Jev’s answers appear here.</pre></div></div></details>
+</section>
+
+<section class="demo" aria-labelledby="how-title">
+<div class="demo-heading"><h2 id="how-title">What to notice</h2></div>
+<ul class="pt-takeaways">
+<li><strong>Round trips are the cost you feel.</strong> Jev answers in well under a tenth of a second either way. One question per call spends most of the wall-clock time waiting on the network, once per question, one after another, because each <code>await</code> blocks the next.</li>
+<li><strong>The state rides on every call.</strong> Each call carries the email plus a fixed overhead, so asking 37 questions in 37 calls pays for the email 37 times. The batched run asks more than three times as many questions and still sends fewer tokens.</li>
+<li><strong>“Only ask what you need” is a trap.</strong> The tree stops at the first match, so the one-at-a-time run never learns that the outage email has a 2pm deadline or that the billing email names a competitor. The batched run gets those for free, and adding a new branch later needs no new call.</li>
+<li><strong>Questions don’t see each other.</strong> Each is answered on its own against the state, so batching doesn’t change the answers. TypeSafe’s <a href="https://docs.typesafe.ai/cookbooks/parallel_questions">parallel questions cookbook</a> measured it: 13 questions over one long article came out 12.2× cheaper and 11.8× faster batched, with no change in answers.</li>
+<li><strong>Split only when the state depends on an answer.</strong> If the next question needs something code fetches because of the first answer (the customer’s account, a search result), that is a second call. Everything that reads the same state goes in the first one.</li>
+</ul>
+</section>
+</main>
+<footer><a href="/jev/demos/patterns/keylines/">Previous: key lines</a> · <a href="/jev/demos/patterns/followups/">Back to pattern 1</a> · <a href="/jev/demos/">All demos</a> · <a href="/jev">Back to Jev</a></footer>
+</div>
+<script type="module" src="/jev/demos/patterns/batching/batching.js?v=bt-1"></script>
+</body></html>

@@ -61,8 +61,7 @@ input.pt-bubble { padding: 10px 16px; }
 .pt-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; font: 12px var(--jev-font-mono); color: var(--steel); margin: 10px 0 0; }
 .pt-stats b { color: var(--ink); font-weight: 500; }
 .pt-empty { color: var(--steel); font: 13px var(--jev-font-mono); padding: 14px 0; }
-.pt-grid { display: grid; gap: 18px; }
-@media (min-width: 900px) { .pt-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } }
+.pt-grid { display: grid; gap: 18px; } /* stacked, like the cards: state above, the one response below */
 .pt-takeaways { margin: 0; padding-left: 18px; display: grid; gap: 10px; font-size: 15px; line-height: 1.5; color: var(--jev-graphite); }
 .pt-takeaways strong { color: var(--ink); }
 

@@ -110,8 +110,11 @@ async function run() {
     const [aTop, ap] = rank(result.alone)[0];
     const key = rank(result.whole).filter(([, v]) => v >= KEY).map(([k]) => k);
     const what = p.ask === 'answers' ? 'the answer' : 'the root cause';
+    const wAlone = result.alone[wTop];
     $('verdict').textContent = (aTop === wTop
-      ? `${wTop} is ${what} either way, at ${fmt(wp)} with the whole doc against ${fmt(result.alone[wTop])} alone.`
+      ? (wAlone < KEY
+        ? `${wTop} ranks first either way, but alone it scores ${fmt(wAlone)}, under the bar. With the whole document in state it is ${what} at ${fmt(wp)}.`
+        : `${wTop} is ${what} either way, at ${fmt(wp)} with the whole doc against ${fmt(wAlone)} alone.`)
       : `Alone, ${aTop} scores highest (${fmt(ap)}). With the whole document in state, ${wTop} is ${what} at ${fmt(wp)}, and ${aTop} drops to ${fmt(result.whole[aTop])}.`)
       + ` Code keeps ${key.length ? key.join(', ') : 'no line'} (p ≥ ${KEY}).`;
     $('stats').innerHTML = `<span>whole doc: <b>1</b> call, Jev <b>${whole.elapsed_ms} ms</b></span><span>line alone: <b>${ls.length}</b> calls</span>`;

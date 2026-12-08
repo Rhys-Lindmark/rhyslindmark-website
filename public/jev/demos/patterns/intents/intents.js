@@ -114,7 +114,7 @@ async function run() {
     $('cart').replaceChildren(...cart.map(id => el('span', '', MENU[id])), ...(removed ? [el('span', 'removed', MENU[removed])] : []));
     $('verdict').textContent = {
       done: `Jev picked done on call ${n}: ${cart.length} item${cart.length === 1 ? '' : 's'} in the cart, one per call.`,
-      invalid: `The check came back low: the order never asked for a ${MENU[removed]}; it was only the nearest match to something not on the menu. Code removed it and stops here. Next step: hand the order, the cart and “an item in the order is not on the menu” to an LLM to write the clarifying question.`,
+      invalid: `The check came back low: the order never asked for a ${MENU[removed].toLowerCase()}; it was only the nearest match to something not on the menu. Code removed it and stops here. Next step: hand the order, the cart and “an item in the order is not on the menu” to an LLM to write the clarifying question.`,
       repeat: 'Jev picked an item already in the cart, so code stopped the loop rather than add it twice.',
       cap: `Code stopped at its cap of ${MAX_CALLS} calls.`,
     }[end];
