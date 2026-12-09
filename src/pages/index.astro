@@ -13,7 +13,7 @@ let raw = readFileSync(mdPath, 'utf-8').trim();
 
 // Links to pages we host locally point at the old live domain in the source
 // doc; rewrite them to relative paths so they don't bounce off-site.
-const localPages = ['marriage-counseling-with-capitalism', 'date-me', 'us', 'music-for-18-pianos'];
+const localPages = ['marriage-counseling-with-capitalism', 'us', 'music-for-18-pianos'];
 for (const slug of localPages) {
 	raw = raw.replaceAll(`https://www.rhyslindmark.com/${slug}/`, `/${slug}/`);
 }

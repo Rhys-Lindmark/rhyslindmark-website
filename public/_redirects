@@ -10,3 +10,7 @@
 # --- Known non-post single-segment paths (there is no /p/all-posts on Substack) ---
 /all-posts/ / 302
 /all-posts / 302
+
+# --- Date Me moved to a Google Doc (2026-12-09) ---
+/date-me https://docs.google.com/document/d/17TCMT8PWJDgj1N4UEq8FRcb_lohCK76kPURfs0Z7YZ0/edit?usp=sharing 301
+/date-me/ https://docs.google.com/document/d/17TCMT8PWJDgj1N4UEq8FRcb_lohCK76kPURfs0Z7YZ0/edit?usp=sharing 301

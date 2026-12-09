@@ -6,7 +6,7 @@ Source for [rhyslindmark.com](https://rhyslindmark.com), built with [Astro](http
 
 ```
 src/
-├── pages/            # routes (index, date-me, us, work-with-me, resume, music-for-18-pianos, marriage-counseling-with-capitalism)
+├── pages/            # routes (index, us, work-with-me, resume, music-for-18-pianos, marriage-counseling-with-capitalism)
 ├── layouts/           # shared page layout
 ├── assets/images/     # page imagery
 └── styles/            # global styles
