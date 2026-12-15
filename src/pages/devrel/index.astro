@@ -5,6 +5,7 @@ const { experiments } = data;
 ---
 
 <Layout title="Auto DevRel" description="Small things for coding agents and the people who run them, measured in the open." canonical="https://ai.rhyslindmark.com/devrel" wide>
+<div class="devrel">
 	<h1>Auto DevRel</h1>
 	<p class="lede">A long-running loop that ships small things useful to coding agents and the developers who run them, then counts who comes back. Agents never run analytics scripts, so every request is counted on the server and sorted into humans, agents, scripts and crawlers. No IPs are stored. Agents: read <a href="/devrel.md">/devrel.md</a> or <a href="/llms.txt">/llms.txt</a>.</p>
 
@@ -34,6 +35,7 @@ const { experiments } = data;
 		<div><h2>Where humans came from</h2><ol id="refs" class="plain"></ol></div>
 	</div>
 	<p class="muted small" id="since"></p>
+</div>
 </Layout>
 
 <script>
@@ -55,28 +57,28 @@ const { experiments } = data;
 	}).catch(() => { document.getElementById('totals').textContent = 'Stats unavailable right now.'; });
 </script>
 
-<style>
-	h1 { font-size: 2.25rem; margin-bottom: .5rem; }
-	h2 { margin-top: 2.5rem; }
-	.lede { max-width: 42rem; }
-	.muted { color: var(--muted); }
-	.small { font-size: .85rem; }
-	.totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); font-family: var(--font-sans); }
-	.totals > div { background: var(--bg); padding: 1rem 1.25rem; display: flex; flex-direction: column; }
-	.totals .n { font-size: 2rem; font-variant-numeric: tabular-nums; }
-	.totals .l { color: var(--muted); font-size: .85rem; }
-	.exps { padding-left: 0; list-style: none; }
-	.exps li { border-top: 1px solid var(--rule); padding: 1.25rem 0; }
-	.exps p { margin: .5rem 0 0; }
-	.row { display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; font-family: var(--font-sans); }
-	.status { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; border: 1px solid currentColor; padding: 0 .4em; }
-	.status.live { color: #1a7f37; } .status.building { color: #9a6700; } .status.killed { color: var(--muted); }
-	.meta { font-family: var(--font-sans); font-size: .85rem; }
-	table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: .9rem; font-variant-numeric: tabular-nums; }
-	th, td { text-align: right; padding: .4rem .5rem; border-bottom: 1px solid var(--rule); }
-	th:first-child, td:first-child { text-align: left; }
-	th { font-weight: 500; color: var(--muted); }
-	.two { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-	.plain { padding-left: 1.25rem; font-family: var(--font-sans); font-size: .9rem; }
-	@media (max-width: 640px) { .totals { grid-template-columns: repeat(2, 1fr); } .two { grid-template-columns: 1fr; } }
+<style is:global>
+	.devrel h1 { font-size: 2.25rem; margin-bottom: .5rem; }
+	.devrel h2 { margin-top: 2.5rem; }
+	.devrel .lede { max-width: 42rem; }
+	.devrel .muted { color: var(--muted); }
+	.devrel .small { font-size: .85rem; }
+	.devrel .totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); font-family: var(--font-sans); }
+	.devrel .totals > div { background: var(--bg); padding: 1rem 1.25rem; display: flex; flex-direction: column; }
+	.devrel .totals .n { font-size: 2rem; font-variant-numeric: tabular-nums; }
+	.devrel .totals .l { color: var(--muted); font-size: .85rem; }
+	.devrel .exps { padding-left: 0; list-style: none; }
+	.devrel .exps li { border-top: 1px solid var(--rule); padding: 1.25rem 0; }
+	.devrel .exps p { margin: .5rem 0 0; }
+	.devrel .row { display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; font-family: var(--font-sans); }
+	.devrel .status { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; border: 1px solid currentColor; padding: 0 .4em; }
+	.devrel .status.live { color: #1a7f37; } .devrel .status.building { color: #9a6700; } .devrel .status.killed { color: var(--muted); }
+	.devrel .meta { font-family: var(--font-sans); font-size: .85rem; }
+	.devrel table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: .9rem; font-variant-numeric: tabular-nums; }
+	.devrel th, .devrel td { text-align: right; padding: .4rem .5rem; border-bottom: 1px solid var(--rule); }
+	.devrel th:first-child, .devrel td:first-child { text-align: left; }
+	.devrel th { font-weight: 500; color: var(--muted); }
+	.devrel .two { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+	.devrel .plain { padding-left: 1.25rem; font-family: var(--font-sans); font-size: .9rem; }
+	@media (max-width: 640px) { .devrel .totals { grid-template-columns: repeat(2, 1fr); } .devrel .two { grid-template-columns: 1fr; } }
 </style>
