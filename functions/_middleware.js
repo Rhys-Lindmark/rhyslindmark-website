@@ -4,6 +4,7 @@ import { LEGACY_POST_SLUGS } from './_legacy/posts.js';
 import { poppyDiscovery } from './_lib/poppy-discovery.js';
 import { jevGate, serveJevPage, shortToDocs, isPrivatePath, privateGate, handleJevLogin } from './_lib/jev-view.js';
 import { withJevTheme } from './_lib/jev-theme.js';
+import { logHit } from './_lib/devrel-log.js';
 
 const AI_SITES = {
 	'/tools/lean-coffee': 'https://lean-coffee-together.rhyslindmark.chatgpt.site',
@@ -14,7 +15,11 @@ const AI_SITES = {
 	'/games': 'https://ai-games-accelerator.rhyslindmark.chatgpt.site',
 	'/claims': 'https://ai-claims-accelerator.rhyslindmark.chatgpt.site',
 	'/bubble': 'https://ai-bubble-observatory.rhyslindmark.chatgpt.site',
+	// Auto DevRel experiments (one repo + Worker each; see AGENTS.md and ~/Documents/Code/auto-devrel).
+	'/models': 'https://devrel-models.rhyslindmark.workers.dev',
 };
+// Mounted projects that serve a markdown twin at /index.md, reachable as /<slug>.md.
+const DEVREL_PROJECTS = new Set(['/models']);
 
 // Tru (/jev/demos/tru), Wiki Odds for any web page: public like Wiki Odds, so
 // a link can be shared. Its own files, plus the shared demo stylesheet it
@@ -272,7 +277,17 @@ export function withSlideMetadata(html, slide) {
 	});
 }
 
+// Every request to ai.rhyslindmark.com, mounted projects included, is counted
+// for the /devrel scoreboard after the response is sent (see _lib/devrel-log.js).
 export async function onRequest(context) {
+	const response = await handle(context);
+	if (context.env?.DEVREL_DB && typeof context.waitUntil === 'function') {
+		context.waitUntil(logHit(context.env, context.request, new URL(context.request.url), response.status));
+	}
+	return response;
+}
+
+async function handle(context) {
 	const url = new URL(context.request.url);
 
 	// Move the hosting guide without redirecting its shared scripts or data.
@@ -355,6 +370,11 @@ export async function onRequest(context) {
 
 		for (const [prefix, origin] of Object.entries(AI_SITES)) {
 			if (path === prefix || path.startsWith(`${prefix}/`)) {
+				return proxyAISite(context.request, url, prefix, origin);
+			}
+			// Agents ask for a page's markdown twin at /<slug>.md; projects serve it at /index.md.
+			if (path === `${prefix}.md` && DEVREL_PROJECTS.has(prefix)) {
+				url.pathname = `${prefix}/index.md`;
 				return proxyAISite(context.request, url, prefix, origin);
 			}
 		}

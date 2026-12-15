@@ -1,0 +1,82 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import data from '../../../public/devrel/experiments.json';
+const { experiments } = data;
+---
+
+<Layout title="Auto DevRel" description="Small things for coding agents and the people who run them, measured in the open." canonical="https://ai.rhyslindmark.com/devrel" wide>
+	<h1>Auto DevRel</h1>
+	<p class="lede">A long-running loop that ships small things useful to coding agents and the developers who run them, then counts who comes back. Agents never run analytics scripts, so every request is counted on the server and sorted into humans, agents, scripts and crawlers. No IPs are stored. Agents: read <a href="/devrel.md">/devrel.md</a> or <a href="/llms.txt">/llms.txt</a>.</p>
+
+	<h2>Last 7 days</h2>
+	<div id="totals" class="totals" aria-live="polite"><span class="muted">Loading…</span></div>
+
+	<h2>Experiments</h2>
+	<ol class="exps">
+		{experiments.map((e) => (
+			<li data-slug={e.slug}>
+				<div class="row">
+					<a href={e.url}><strong>{e.title}</strong></a>
+					<span class={`status ${e.status}`}>{e.status}</span>
+					<span class="counts muted" data-counts={e.slug}></span>
+				</div>
+				<p>{e.hypothesis}</p>
+				<p class="meta muted">For {e.serves} · since {e.launched} · <a href={e.md}>markdown</a>{e.repo && <> · <a href={e.repo}>source</a></>} · measured by {e.metric}</p>
+			</li>
+		))}
+	</ol>
+
+	<h2>Every page on ai.rhyslindmark.com</h2>
+	<table id="slugs"><thead><tr><th>Path</th><th>Humans</th><th>Agents</th><th>Scripts</th><th>Indexers</th></tr></thead><tbody></tbody></table>
+
+	<div class="two">
+		<div><h2>Which agents</h2><ol id="families" class="plain"></ol></div>
+		<div><h2>Where humans came from</h2><ol id="refs" class="plain"></ol></div>
+	</div>
+	<p class="muted small" id="since"></p>
+</Layout>
+
+<script>
+	const fmt = (n) => Number(n || 0).toLocaleString();
+	const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+	fetch('/api/devrel/stats?days=7').then((r) => r.json()).then((s) => {
+		const k = Object.fromEntries((s.byKind || []).map((x) => [x.kind, x.n]));
+		const tiles = [['Humans', k.human], ['Agents', k.agent], ['Scripts', k.script], ['Indexers', (k.search || 0) + (k.ingest || 0) + (k.crawler || 0)]];
+		document.getElementById('totals').innerHTML = tiles.map(([l, n]) => `<div><span class="n">${fmt(n)}</span><span class="l">${l}</span></div>`).join('');
+		const tbody = document.querySelector('#slugs tbody');
+		tbody.innerHTML = (s.bySlug || []).map((r) => `<tr><td>/${esc(r.slug)}</td><td>${fmt(r.human)}</td><td>${fmt(r.agent)}</td><td>${fmt(r.script)}</td><td>${fmt(r.indexers)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No hits yet.</td></tr>';
+		for (const r of s.bySlug || []) {
+			const el = document.querySelector(`[data-counts="${CSS.escape(r.slug)}"]`);
+			if (el) el.textContent = `${fmt(r.human)} humans · ${fmt(r.agent)} agents this week`;
+		}
+		document.getElementById('families').innerHTML = (s.agentFamilies || []).map((f) => `<li>${esc(f.family)} <span class="muted">${fmt(f.n)}</span></li>`).join('') || '<li class="muted">None yet.</li>';
+		document.getElementById('refs').innerHTML = (s.referrers || []).map((f) => `<li>${esc(f.ref_host)} <span class="muted">${fmt(f.n)}</span></li>`).join('') || '<li class="muted">None yet.</li>';
+		if (s.logging_since) document.getElementById('since').textContent = `Counting since ${new Date(s.logging_since).toUTCString()}. Numbers refresh every minute.`;
+	}).catch(() => { document.getElementById('totals').textContent = 'Stats unavailable right now.'; });
+</script>
+
+<style>
+	h1 { font-size: 2.25rem; margin-bottom: .5rem; }
+	h2 { margin-top: 2.5rem; }
+	.lede { max-width: 42rem; }
+	.muted { color: var(--muted); }
+	.small { font-size: .85rem; }
+	.totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); font-family: var(--font-sans); }
+	.totals > div { background: var(--bg); padding: 1rem 1.25rem; display: flex; flex-direction: column; }
+	.totals .n { font-size: 2rem; font-variant-numeric: tabular-nums; }
+	.totals .l { color: var(--muted); font-size: .85rem; }
+	.exps { padding-left: 0; list-style: none; }
+	.exps li { border-top: 1px solid var(--rule); padding: 1.25rem 0; }
+	.exps p { margin: .5rem 0 0; }
+	.row { display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; font-family: var(--font-sans); }
+	.status { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; border: 1px solid currentColor; padding: 0 .4em; }
+	.status.live { color: #1a7f37; } .status.building { color: #9a6700; } .status.killed { color: var(--muted); }
+	.meta { font-family: var(--font-sans); font-size: .85rem; }
+	table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: .9rem; font-variant-numeric: tabular-nums; }
+	th, td { text-align: right; padding: .4rem .5rem; border-bottom: 1px solid var(--rule); }
+	th:first-child, td:first-child { text-align: left; }
+	th { font-weight: 500; color: var(--muted); }
+	.two { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+	.plain { padding-left: 1.25rem; font-family: var(--font-sans); font-size: .9rem; }
+	@media (max-width: 640px) { .totals { grid-template-columns: repeat(2, 1fr); } .two { grid-template-columns: 1fr; } }
+</style>

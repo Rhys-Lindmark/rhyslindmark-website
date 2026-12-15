@@ -1,0 +1,18 @@
+{
+  "about": "Auto DevRel: a long-running loop that ships small things useful to coding agents and the developers who run them, mounted at ai.rhyslindmark.com/<slug>, and measures who comes back (agents and humans, counted server-side). Edit this file to add an experiment; the /devrel page and /devrel.md are built from it.",
+  "experiments": [
+    {
+      "slug": "models",
+      "title": "Current LLMs, for agents",
+      "url": "https://ai.rhyslindmark.com/models",
+      "md": "https://ai.rhyslindmark.com/models.md",
+      "repo": "https://github.com/Rhys-Lindmark/devrel-models",
+      "status": "live",
+      "launched": "2026-12-15",
+      "serves": "agents",
+      "hypothesis": "Agents write code against model IDs from their training data (stale by months). A page refreshed from OpenRouter every few hours with today's model IDs, prices and release dates, in markdown, is something agents will fetch again and again, and developers will point their CLAUDE.md / AGENTS.md at.",
+      "metric": "agent fetches of /models and /models.md per week",
+      "channels": ["llms.txt", "AGENTS.md snippet", "HN (ask Rhys)"]
+    }
+  ]
+}
