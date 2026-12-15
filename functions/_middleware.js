@@ -20,9 +20,10 @@ const AI_SITES = {
 	'/ai-dev-survey-2027': 'https://agent-dev-survey.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/agent-dev-survey
 	// Auto DevRel experiments (one repo + Worker each; see AGENTS.md and ~/Documents/Code/auto-devrel).
 	'/models': 'https://devrel-models.rhyslindmark.workers.dev',
+	'/since': 'https://devrel-since.rhyslindmark.workers.dev',
 };
 // Mounted projects that serve a markdown twin at /index.md, reachable as /<slug>.md.
-const DEVREL_PROJECTS = new Set(['/models', '/python', '/ai-dev-survey-2027']);
+const DEVREL_PROJECTS = new Set(['/models', '/since', '/python', '/ai-dev-survey-2027']);
 
 // Tru (/jev/demos/tru), Wiki Odds for any web page: public like Wiki Odds, so
 // a link can be shared. Its own files, plus the shared demo stylesheet it

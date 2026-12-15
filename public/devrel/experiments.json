@@ -13,6 +13,19 @@
       "hypothesis": "Agents write code against model IDs from their training data (stale by months). A page refreshed from OpenRouter every few hours with today's model IDs, prices and release dates, in markdown, is something agents will fetch again and again, and developers will point their CLAUDE.md / AGENTS.md at.",
       "metric": "agent fetches of /models and /models.md per week",
       "channels": ["llms.txt", "AGENTS.md snippet", "HN (ask Rhys)"]
+    },
+    {
+      "slug": "since",
+      "title": "Since your cutoff",
+      "url": "https://ai.rhyslindmark.com/since",
+      "md": "https://ai.rhyslindmark.com/since.md",
+      "repo": "https://github.com/Rhys-Lindmark/devrel-since",
+      "status": "live",
+      "launched": "2026-12-15",
+      "serves": "agents",
+      "hypothesis": "Agents write code against the version of a library they saw in training. One URL per package (/since/npm/<pkg>?from=<cutoff>) that says what is new, which releases may break, and what the release notes say is something an agent can fetch before touching any dependency, so it gets called often and across many packages.",
+      "metric": "agent fetches of /since/* per week, and how many distinct packages",
+      "channels": ["llms.txt", "AGENTS.md snippet", "MCP tool (next)", "HN (ask Rhys)"]
     }
   ]
 }
