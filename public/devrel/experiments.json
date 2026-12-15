@@ -25,7 +25,20 @@
       "serves": "agents",
       "hypothesis": "Agents write code against the version of a library they saw in training. One URL per package (/since/npm/<pkg>?from=<cutoff>) that says what is new, which releases may break, and what the release notes say is something an agent can fetch before touching any dependency, so it gets called often and across many packages.",
       "metric": "agent fetches of /since/* per week, and how many distinct packages",
-      "channels": ["llms.txt", "AGENTS.md snippet", "MCP tool (next)", "HN (ask Rhys)"]
+      "channels": ["llms.txt", "AGENTS.md snippet", "MCP tool", "HN (ask Rhys)"]
+    },
+    {
+      "slug": "mcp",
+      "title": "MCP server: latest_models and package_changes_since",
+      "url": "https://ai.rhyslindmark.com/mcp",
+      "md": "https://ai.rhyslindmark.com/mcp.md",
+      "repo": "https://github.com/Rhys-Lindmark/devrel-mcp",
+      "status": "live",
+      "launched": "2026-12-15",
+      "serves": "agents",
+      "hypothesis": "Some developers will add a free, no-auth remote MCP server once, and their agents will then call it on every model choice and dependency change without being told to each time. MCP directories and registries are also where agents' owners go looking for tools, so this is the version of /models and /since that can be listed.",
+      "metric": "MCP tools/call requests per week (POST /mcp), and distinct days with calls",
+      "channels": ["official MCP registry (ask Rhys)", "Claude connectors directory (ask Rhys)", "Glama / mcp.so (ask Rhys)", "llms.txt"]
     }
   ]
 }

@@ -21,9 +21,10 @@ const AI_SITES = {
 	// Auto DevRel experiments (one repo + Worker each; see AGENTS.md and ~/Documents/Code/auto-devrel).
 	'/models': 'https://devrel-models.rhyslindmark.workers.dev',
 	'/since': 'https://devrel-since.rhyslindmark.workers.dev',
+	'/mcp': 'https://devrel-mcp.rhyslindmark.workers.dev',
 };
 // Mounted projects that serve a markdown twin at /index.md, reachable as /<slug>.md.
-const DEVREL_PROJECTS = new Set(['/models', '/since', '/python', '/ai-dev-survey-2027']);
+const DEVREL_PROJECTS = new Set(['/models', '/since', '/mcp', '/python', '/ai-dev-survey-2027']);
 
 // Tru (/jev/demos/tru), Wiki Odds for any web page: public like Wiki Odds, so
 // a link can be shared. Its own files, plus the shared demo stylesheet it
@@ -100,6 +101,11 @@ function isGiveBetterMCP(url, prefix) {
 	return prefix === '/givebetter' && url.pathname === '/givebetter/api/mcp';
 }
 
+// The Auto DevRel MCP server (devrel-mcp): JSON-RPC over POST at /mcp itself.
+function isDevrelMCP(url, prefix) {
+	return prefix === '/mcp' && /^\/mcp\/?$/.test(url.pathname);
+}
+
 function isCoffeeAPI(url, prefix) {
 	return prefix === '/tools/lean-coffee' && /^\/tools\/lean-coffee\/api\/rooms(?:\/[a-f0-9]{16})?$/.test(url.pathname);
 }
@@ -108,7 +114,7 @@ function proxyMethodAllowed(request, url, prefix) {
 	if (request.method === 'GET' || request.method === 'HEAD') return true;
 	if (isCoffeeAPI(url, prefix)) return request.method === 'POST';
 	if (isBYOWBuildAPI(url, prefix)) return request.method === 'POST';
-	if (isGiveBetterMCP(url, prefix)) return request.method === 'POST' || request.method === 'OPTIONS';
+	if (isGiveBetterMCP(url, prefix) || isDevrelMCP(url, prefix)) return request.method === 'POST' || request.method === 'OPTIONS';
 	if (!isClaimsRequestAPI(url, prefix)) return false;
 	if (request.method === 'OPTIONS') return true;
 	return request.method === 'POST' && url.pathname === `${prefix}/api/v1/analysis-requests`;
@@ -150,7 +156,7 @@ async function proxyAISite(request, url, prefix, origin) {
 	if (!upstreamRequest) {
 		return new Response('Method not allowed', {
 			status: 405,
-			headers: { allow: isClaimsRequestAPI(url, prefix) || isGiveBetterMCP(url, prefix) ? 'GET, HEAD, POST, OPTIONS' : isBYOWBuildAPI(url, prefix) || isCoffeeAPI(url, prefix) ? 'GET, HEAD, POST' : 'GET, HEAD' },
+			headers: { allow: isClaimsRequestAPI(url, prefix) || isGiveBetterMCP(url, prefix) || isDevrelMCP(url, prefix) ?'GET, HEAD, POST, OPTIONS' : isBYOWBuildAPI(url, prefix) || isCoffeeAPI(url, prefix) ? 'GET, HEAD, POST' : 'GET, HEAD' },
 		});
 	}
 	const response = await fetch(upstreamRequest);

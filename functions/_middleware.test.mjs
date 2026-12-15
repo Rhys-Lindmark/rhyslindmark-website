@@ -334,3 +334,16 @@ test('podcast transcripts proxy keeps the path and points GitHub Pages redirects
 		globalThis.fetch = realFetch;
 	}
 });
+
+test('the Auto DevRel MCP endpoint accepts POST at /mcp only', () => {
+	const origin = 'https://devrel-mcp.rhyslindmark.workers.dev';
+	const post = (path) => {
+		const url = new URL(`https://ai.rhyslindmark.com${path}`);
+		return buildUpstreamRequest(new Request(url, { method: 'POST', body: '{}' }), url, '/mcp', origin);
+	};
+	const ok = post('/mcp');
+	assert.ok(ok);
+	assert.equal(new URL(ok.url).pathname, '/');
+	assert.ok(post('/mcp/'));
+	assert.equal(post('/mcp/other'), null);
+});
