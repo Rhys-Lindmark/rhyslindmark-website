@@ -39,6 +39,19 @@
       "hypothesis": "Some developers will add a free, no-auth remote MCP server once, and their agents will then call it on every model choice and dependency change without being told to each time. MCP directories and registries are also where agents' owners go looking for tools, so this is the version of /models and /since that can be listed.",
       "metric": "MCP tools/call requests per week (POST /mcp), and distinct days with calls",
       "channels": ["official MCP registry (ask Rhys)", "Claude connectors directory (ask Rhys)", "Glama / mcp.so (ask Rhys)", "llms.txt"]
+    },
+    {
+      "slug": "auto-devrel/hn-agents",
+      "title": "What Hacker News says about coding agents",
+      "url": "https://ai.rhyslindmark.com/auto-devrel/hn-agents",
+      "md": "https://ai.rhyslindmark.com/auto-devrel/hn-agents.md",
+      "repo": "https://github.com/Rhys-Lindmark/devrel-hn-agents",
+      "status": "live",
+      "launched": "2026-12-15",
+      "serves": "humans",
+      "hypothesis": "Pages built from HN's own data do well on HN (HackerBooks was the top Show HN of the quarter). A weekly ranking of the 30 coding-agent tools by HN mentions, trend and sentiment, plus a tally of what people in the big Ask HN setup thread say they use, is the best one-shot launch Auto DevRel has, and it gets re-shared each week it updates.",
+      "metric": "Human views in the launch week, HN points if posted, and returning views on weekly updates",
+      "channels": ["Show HN (ask Rhys)", "X (ask Rhys)", "llms.txt"]
     }
   ]
 }

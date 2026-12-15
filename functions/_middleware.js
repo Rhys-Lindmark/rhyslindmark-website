@@ -22,9 +22,10 @@ const AI_SITES = {
 	'/auto-devrel/models': 'https://devrel-models.rhyslindmark.workers.dev',
 	'/auto-devrel/since': 'https://devrel-since.rhyslindmark.workers.dev',
 	'/auto-devrel/mcp': 'https://devrel-mcp.rhyslindmark.workers.dev',
+	'/auto-devrel/hn-agents': 'https://devrel-hn-agents.rhyslindmark.workers.dev',
 };
 // Mounted projects that serve a markdown twin at /index.md, reachable as /<slug>.md.
-const DEVREL_PROJECTS = new Set(['/auto-devrel/models', '/auto-devrel/since', '/auto-devrel/mcp', '/python', '/ai-dev-survey-2027']);
+const DEVREL_PROJECTS = new Set(['/auto-devrel/models', '/auto-devrel/since', '/auto-devrel/mcp', '/auto-devrel/hn-agents', '/python', '/ai-dev-survey-2027']);
 
 // Auto DevRel's first URLs (2026-12-14/15), before everything moved under /auto-devrel/.
 // 308 keeps the method, so an MCP client POSTing to /mcp follows it.
