@@ -47,7 +47,9 @@ export function classify(headers) {
 		if (rule.re.some(re => re.test(ua))) return { kind: 'script', family: rule.id };
 	}
 	if (!ua) return { kind: 'unknown', family: 'none' };
-	if (/bot\b|crawler|spider|scrape/i.test(ua)) return { kind: 'bot', family: 'other-bot' };
+	// "crawl" (not "crawler") catches names like pircrawl; "(+http" is the
+	// bot convention of linking an info page; AppEngine-Google is VirusTotal.
+	if (/bot\b|crawl|spider|scrape|AppEngine-Google|\(\+https?:/i.test(ua)) return { kind: 'bot', family: 'other-bot' };
 	if (/Mozilla\/5\.0/.test(ua)) {
 		return get('sec-fetch-mode') ? { kind: 'human', family: 'browser' } : { kind: 'unknown', family: 'browser-ua-no-sec-fetch' };
 	}

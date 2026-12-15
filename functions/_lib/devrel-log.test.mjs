@@ -13,6 +13,8 @@ const cases = [
 	['axios/1.7.2', 'script'],
 	['python-httpx/0.27.0', 'script'],
 	['', 'unknown', 'none'],
+	['pircrawl/0.1 (+https://swlee.me/pircrawl/; pirwebcrawl@berkeley.edu)', 'bot', 'other-bot'],
+	['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Safari/537.36 AppEngine-Google; (+http://code.google.com/appengine; appid: s~virustotalcloud)', 'bot', 'other-bot'],
 ];
 
 for (const [ua, kind, family] of cases) {
