@@ -1,13 +1,13 @@
-// /devrel.md : the Auto DevRel hub as markdown, for agents.
-import data from '../../public/devrel/experiments.json';
+// /auto-devrel.md : the Auto DevRel hub as markdown, for agents.
+import data from '../../public/auto-devrel/experiments.json';
 
 export function GET() {
 	const lines = [
-		'# Auto DevRel (ai.rhyslindmark.com/devrel)',
+		'# Auto DevRel (ai.rhyslindmark.com/auto-devrel)',
 		'',
 		data.about,
 		'',
-		'Live numbers (JSON): https://ai.rhyslindmark.com/api/devrel/stats?days=7',
+		'Live numbers (JSON): https://ai.rhyslindmark.com/auto-devrel/stats?days=7',
 		'',
 		'## Experiments',
 		'',

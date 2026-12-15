@@ -1,6 +1,6 @@
 // /llms.txt : what's on ai.rhyslindmark.com, for agents. Built from the
-// Auto DevRel experiments list (public/devrel/experiments.json).
-import data from '../../public/devrel/experiments.json';
+// Auto DevRel experiments list (public/auto-devrel/experiments.json).
+import data from '../../public/auto-devrel/experiments.json';
 
 export function GET() {
 	const live = data.experiments.filter((e) => e.status === 'live');
@@ -15,7 +15,7 @@ export function GET() {
 		'',
 		'## About',
 		'',
-		'- [Auto DevRel](https://ai.rhyslindmark.com/devrel.md): what this site is testing and its live traffic numbers',
+		'- [Auto DevRel](https://ai.rhyslindmark.com/auto-devrel.md): what this site is testing and its live traffic numbers',
 		'- [All projects](https://ai.rhyslindmark.com/)',
 		'',
 	];

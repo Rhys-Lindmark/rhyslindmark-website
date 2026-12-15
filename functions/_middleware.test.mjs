@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildUpstreamRequest, buildUpstreamURL } from './_middleware.js';
+import { buildUpstreamRequest, buildUpstreamURL, legacyDevrelRedirect } from './_middleware.js';
 
 const origin = 'https://visualizing-reality.rhyslindmark.chatgpt.site';
 const prefix = '/domestication';
@@ -335,15 +335,29 @@ test('podcast transcripts proxy keeps the path and points GitHub Pages redirects
 	}
 });
 
-test('the Auto DevRel MCP endpoint accepts POST at /mcp only', () => {
+test('the Auto DevRel MCP endpoint accepts POST at /auto-devrel/mcp only', () => {
 	const origin = 'https://devrel-mcp.rhyslindmark.workers.dev';
 	const post = (path) => {
 		const url = new URL(`https://ai.rhyslindmark.com${path}`);
-		return buildUpstreamRequest(new Request(url, { method: 'POST', body: '{}' }), url, '/mcp', origin);
+		return buildUpstreamRequest(new Request(url, { method: 'POST', body: '{}' }), url, '/auto-devrel/mcp', origin);
 	};
-	const ok = post('/mcp');
+	const ok = post('/auto-devrel/mcp');
 	assert.ok(ok);
 	assert.equal(new URL(ok.url).pathname, '/');
-	assert.ok(post('/mcp/'));
-	assert.equal(post('/mcp/other'), null);
+	assert.ok(post('/auto-devrel/mcp/'));
+	assert.equal(post('/auto-devrel/mcp/other'), null);
+});
+
+test('Auto DevRel first URLs redirect (308) under /auto-devrel/, query kept', () => {
+	const to = (u) => legacyDevrelRedirect(new URL(u));
+	const r = to('https://ai.rhyslindmark.com/since/npm/react?from=2025-06');
+	assert.equal(r.status, 308);
+	assert.equal(r.headers.get('location'), 'https://ai.rhyslindmark.com/auto-devrel/since/npm/react?from=2025-06');
+	assert.equal(to('https://ai.rhyslindmark.com/models.md').headers.get('location'), 'https://ai.rhyslindmark.com/auto-devrel/models.md');
+	assert.equal(to('https://ai.rhyslindmark.com/mcp').headers.get('location'), 'https://ai.rhyslindmark.com/auto-devrel/mcp');
+	assert.equal(to('https://ai.rhyslindmark.com/devrel/').headers.get('location'), 'https://ai.rhyslindmark.com/auto-devrel');
+	assert.equal(to('https://ai.rhyslindmark.com/devrel.md').headers.get('location'), 'https://ai.rhyslindmark.com/auto-devrel.md');
+	assert.equal(to('https://ai.rhyslindmark.com/modelsx'), null);
+	assert.equal(to('https://ai.rhyslindmark.com/auto-devrel/models'), null);
+	assert.equal(to('https://www.rhyslindmark.com/models'), null);
 });

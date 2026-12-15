@@ -1,11 +1,11 @@
 {
-  "about": "Auto DevRel: a long-running loop that ships small things useful to coding agents and the developers who run them, mounted at ai.rhyslindmark.com/<slug>, and measures who comes back (agents and humans, counted server-side). Edit this file to add an experiment; the /devrel page and /devrel.md are built from it.",
+  "about": "Auto DevRel: a long-running loop that ships small things useful to coding agents and the developers who run them, mounted at ai.rhyslindmark.com/auto-devrel/<slug>, and measures who comes back (agents and humans, counted server-side). Edit this file to add an experiment; the /auto-devrel page, /auto-devrel.md and /llms.txt are built from it.",
   "experiments": [
     {
-      "slug": "models",
+      "slug": "auto-devrel/models",
       "title": "Current LLMs, for agents",
-      "url": "https://ai.rhyslindmark.com/models",
-      "md": "https://ai.rhyslindmark.com/models.md",
+      "url": "https://ai.rhyslindmark.com/auto-devrel/models",
+      "md": "https://ai.rhyslindmark.com/auto-devrel/models.md",
       "repo": "https://github.com/Rhys-Lindmark/devrel-models",
       "status": "live",
       "launched": "2026-12-15",
@@ -15,23 +15,23 @@
       "channels": ["llms.txt", "AGENTS.md snippet", "HN (ask Rhys)"]
     },
     {
-      "slug": "since",
+      "slug": "auto-devrel/since",
       "title": "Since your cutoff",
-      "url": "https://ai.rhyslindmark.com/since",
-      "md": "https://ai.rhyslindmark.com/since.md",
+      "url": "https://ai.rhyslindmark.com/auto-devrel/since",
+      "md": "https://ai.rhyslindmark.com/auto-devrel/since.md",
       "repo": "https://github.com/Rhys-Lindmark/devrel-since",
       "status": "live",
       "launched": "2026-12-15",
       "serves": "agents",
-      "hypothesis": "Agents write code against the version of a library they saw in training. One URL per package (/since/npm/<pkg>?from=<cutoff>) that says what is new, which releases may break, and what the release notes say is something an agent can fetch before touching any dependency, so it gets called often and across many packages.",
+      "hypothesis": "Agents write code against the version of a library they saw in training. One URL per package (/auto-devrel/since/npm/<pkg>?from=<cutoff>) that says what is new, which releases may break, and what the release notes say is something an agent can fetch before touching any dependency, so it gets called often and across many packages.",
       "metric": "agent fetches of /since/* per week, and how many distinct packages",
       "channels": ["llms.txt", "AGENTS.md snippet", "MCP tool", "HN (ask Rhys)"]
     },
     {
-      "slug": "mcp",
+      "slug": "auto-devrel/mcp",
       "title": "MCP server: latest_models and package_changes_since",
-      "url": "https://ai.rhyslindmark.com/mcp",
-      "md": "https://ai.rhyslindmark.com/mcp.md",
+      "url": "https://ai.rhyslindmark.com/auto-devrel/mcp",
+      "md": "https://ai.rhyslindmark.com/auto-devrel/mcp.md",
       "repo": "https://github.com/Rhys-Lindmark/devrel-mcp",
       "status": "live",
       "launched": "2026-12-15",

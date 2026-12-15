@@ -64,9 +64,17 @@ export function shouldLog(url, request) {
 	if (url.hostname !== 'ai.rhyslindmark.com') return false;
 	if (!['GET', 'HEAD', 'POST'].includes(request.method)) return false;
 	if (ASSET.test(url.pathname)) return false;
-	if (url.pathname.startsWith('/api/devrel/')) return false; // the scoreboard polling itself
+	if (url.pathname.startsWith('/api/devrel/') || url.pathname === '/auto-devrel/stats') return false; // the scoreboard polling itself
 	if (/devrel-selftest/i.test(request.headers.get('user-agent') || '')) return false; // the loop checking its own pages
 	return true;
+}
+
+// The project a path belongs to: its first segment, or two segments under
+// /auto-devrel/ (each experiment is its own project). A .md twin counts as its page.
+export function slugOf(path) {
+	const parts = path.split('/').filter(Boolean).map((p) => p.replace(/\.md$/, ''));
+	if (parts[0] === 'auto-devrel' && parts[1]) return `auto-devrel/${parts[1]}`;
+	return parts[0] || '';
 }
 
 export function hitRow(request, url, status, now = Date.now()) {
@@ -82,7 +90,7 @@ export function hitRow(request, url, status, now = Date.now()) {
 		ts: now,
 		day: new Date(now).toISOString().slice(0, 10),
 		path,
-		slug: path.split('/')[1] || '',
+		slug: slugOf(path),
 		method: request.method,
 		status,
 		kind,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { classify, classifyUA, prefersMarkdown, shouldLog, hitRow } from './devrel-log.js';
+import { classify, classifyUA, prefersMarkdown, shouldLog, hitRow, slugOf } from './devrel-log.js';
 
 const cases = [
 	['Claude-User (claude-code/2.1.308; +https://support.anthropic.com/)', 'agent', 'claude-code'],
@@ -64,4 +64,15 @@ test('a markdown-first Accept marks an agent even behind a browser UA', () => {
 test("the loop's own checks (devrel-selftest UA) are not logged", () => {
 	const req = new Request('https://ai.rhyslindmark.com/models', { headers: { 'user-agent': 'curl/8 devrel-selftest' } });
 	assert.equal(shouldLog(new URL(req.url), req), false);
+});
+
+test('Auto DevRel experiments get their own slug; .md twins count as their page', () => {
+	assert.equal(slugOf('/auto-devrel/since/npm/react'), 'auto-devrel/since');
+	assert.equal(slugOf('/auto-devrel/models.md'), 'auto-devrel/models');
+	assert.equal(slugOf('/auto-devrel'), 'auto-devrel');
+	assert.equal(slugOf('/auto-devrel.md'), 'auto-devrel');
+	assert.equal(slugOf('/bubble/page'), 'bubble');
+	assert.equal(slugOf('/'), '');
+	const get = new Request('https://ai.rhyslindmark.com/x');
+	assert.equal(shouldLog(new URL('https://ai.rhyslindmark.com/auto-devrel/stats'), get), false);
 });

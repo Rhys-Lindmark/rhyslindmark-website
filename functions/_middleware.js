@@ -18,13 +18,29 @@ const AI_SITES = {
 	'/python': 'https://python-guide.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/python-guide
 	'/oss': 'https://oss-bonus-cycles.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/oss-bonus-cycles
 	'/ai-dev-survey-2027': 'https://agent-dev-survey.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/agent-dev-survey
-	// Auto DevRel experiments (one repo + Worker each; see AGENTS.md and ~/Documents/Code/auto-devrel).
-	'/models': 'https://devrel-models.rhyslindmark.workers.dev',
-	'/since': 'https://devrel-since.rhyslindmark.workers.dev',
-	'/mcp': 'https://devrel-mcp.rhyslindmark.workers.dev',
+	// Auto DevRel experiments live under /auto-devrel/ (one repo + Worker each; see AGENTS.md and ~/Documents/Code/auto-devrel).
+	'/auto-devrel/models': 'https://devrel-models.rhyslindmark.workers.dev',
+	'/auto-devrel/since': 'https://devrel-since.rhyslindmark.workers.dev',
+	'/auto-devrel/mcp': 'https://devrel-mcp.rhyslindmark.workers.dev',
 };
 // Mounted projects that serve a markdown twin at /index.md, reachable as /<slug>.md.
-const DEVREL_PROJECTS = new Set(['/models', '/since', '/mcp', '/python', '/ai-dev-survey-2027']);
+const DEVREL_PROJECTS = new Set(['/auto-devrel/models', '/auto-devrel/since', '/auto-devrel/mcp', '/python', '/ai-dev-survey-2027']);
+
+// Auto DevRel's first URLs (2026-12-14/15), before everything moved under /auto-devrel/.
+// 308 keeps the method, so an MCP client POSTing to /mcp follows it.
+const LEGACY_DEVREL = ['/models', '/since', '/mcp'];
+export function legacyDevrelRedirect(url) {
+	if (url.hostname !== 'ai.rhyslindmark.com') return null;
+	const p = url.pathname;
+	let to = null;
+	if (p === '/devrel' || p === '/devrel/') to = '/auto-devrel';
+	else if (p === '/devrel.md') to = '/auto-devrel.md';
+	else if (LEGACY_DEVREL.some((s) => p === s || p === `${s}.md` || p.startsWith(`${s}/`))) to = `/auto-devrel${p}`;
+	if (!to) return null;
+	const next = new URL(url);
+	next.pathname = to;
+	return Response.redirect(next.toString(), 308);
+}
 
 // Tru (/jev/demos/tru), Wiki Odds for any web page: public like Wiki Odds, so
 // a link can be shared. Its own files, plus the shared demo stylesheet it
@@ -101,9 +117,9 @@ function isGiveBetterMCP(url, prefix) {
 	return prefix === '/givebetter' && url.pathname === '/givebetter/api/mcp';
 }
 
-// The Auto DevRel MCP server (devrel-mcp): JSON-RPC over POST at /mcp itself.
+// The Auto DevRel MCP server (devrel-mcp): JSON-RPC over POST at /auto-devrel/mcp itself.
 function isDevrelMCP(url, prefix) {
-	return prefix === '/mcp' && /^\/mcp\/?$/.test(url.pathname);
+	return prefix === '/auto-devrel/mcp' && /^\/auto-devrel\/mcp\/?$/.test(url.pathname);
 }
 
 function isCoffeeAPI(url, prefix) {
@@ -307,7 +323,7 @@ export async function proxyPodcasts(request, url) {
 }
 
 // Every request to ai.rhyslindmark.com, mounted projects included, is counted
-// for the /devrel scoreboard after the response is sent (see _lib/devrel-log.js).
+// for the /auto-devrel scoreboard after the response is sent (see _lib/devrel-log.js).
 export async function onRequest(context) {
 	const response = await handle(context);
 	if (context.env?.DEVREL_DB && typeof context.waitUntil === 'function') {
@@ -374,6 +390,9 @@ async function handle(context) {
 
 	if (url.hostname === 'ai.rhyslindmark.com') {
 		const path = url.pathname.replace(/\/$/, '') || '/';
+
+		const moved = legacyDevrelRedirect(url);
+		if (moved) return moved;
 
 		if (path === '/warp' && ['GET', 'HEAD'].includes(context.request.method)) {
 			return Response.redirect('https://platform.warp.dev/q3JLYzeswNuT47rYZz0Qyj/dashboard', 302);

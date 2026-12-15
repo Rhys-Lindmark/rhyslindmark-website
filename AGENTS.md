@@ -66,9 +66,14 @@ under everyone else). What keeps them safe:
   pushes to its own `main`, deploys as its own Worker or Pages project, and is
   mounted at `ai.rhyslindmark.com/<slug>` with one line in `AI_SITES` in
   `functions/_middleware.js`. Projects in their own repos cannot collide.
+- **Auto DevRel experiments all live under `ai.rhyslindmark.com/auto-devrel/`**
+  (`/auto-devrel/models`, `/auto-devrel/since`, `/auto-devrel/mcp`...), mounted
+  with `AI_SITES` keys like `'/auto-devrel/<slug>'`. The hub is
+  `/auto-devrel`, built from `public/auto-devrel/experiments.json`. The first
+  URLs (`/models`, `/since`, `/mcp`, `/devrel`) 308-redirect there.
 - **Anything that has to touch this repo** (the `AI_SITES` mount line, the
-  shared hit logger, the `/devrel` hub, the `/ai` index) goes in small commits
-  straight to `main`, with a fetch before each commit, as above.
+  shared hit logger, the `/auto-devrel` hub, the `/ai` index) goes in small
+  commits straight to `main`, with a fetch before each commit, as above.
 - Every request to `ai.rhyslindmark.com`, mounted projects included, is logged
   to the `DEVREL_DB` D1 database (human / agent / crawler, no IPs) by
   `functions/_lib/devrel-log.js`, so a new project gets view counts for free.

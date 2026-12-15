@@ -1,13 +1,13 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import data from '../../../public/devrel/experiments.json';
+import data from '../../../public/auto-devrel/experiments.json';
 const { experiments } = data;
 ---
 
-<Layout title="Auto DevRel" description="Small things for coding agents and the people who run them, measured in the open." canonical="https://ai.rhyslindmark.com/devrel" wide>
+<Layout title="Auto DevRel" description="Small things for coding agents and the people who run them, measured in the open." canonical="https://ai.rhyslindmark.com/auto-devrel" wide>
 <div class="devrel">
 	<h1>Auto DevRel</h1>
-	<p class="lede">A long-running loop that ships small things useful to coding agents and the developers who run them, then counts who comes back. Agents never run analytics scripts, so every request is counted on the server and sorted into humans, agents, scripts and crawlers. No IPs are stored. Agents: read <a href="/devrel.md">/devrel.md</a> or <a href="/llms.txt">/llms.txt</a>.</p>
+	<p class="lede">A long-running loop that ships small things useful to coding agents and the developers who run them, then counts who comes back. Agents never run analytics scripts, so every request is counted on the server and sorted into humans, agents, scripts and crawlers. No IPs are stored. Agents: read <a href="/auto-devrel.md">/auto-devrel.md</a> or <a href="/llms.txt">/llms.txt</a>.</p>
 
 	<h2>Last 7 days</h2>
 	<div id="totals" class="totals" aria-live="polite"><span class="muted">Loading…</span></div>
@@ -41,7 +41,7 @@ const { experiments } = data;
 <script>
 	const fmt = (n) => Number(n || 0).toLocaleString();
 	const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-	fetch('/api/devrel/stats?days=7').then((r) => r.json()).then((s) => {
+	fetch('/auto-devrel/stats?days=7').then((r) => r.json()).then((s) => {
 		const k = Object.fromEntries((s.byKind || []).map((x) => [x.kind, x.n]));
 		const tiles = [['Humans', k.human], ['Agents', k.agent], ['Scripts', k.script], ['Indexers', (k.search || 0) + (k.ingest || 0) + (k.crawler || 0)]];
 		document.getElementById('totals').innerHTML = tiles.map(([l, n]) => `<div><span class="n">${fmt(n)}</span><span class="l">${l}</span></div>`).join('');
