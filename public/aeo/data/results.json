@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-15T20:21:23+00:00",
- "notice": "Run in progress: 1 of 6 models so far (DeepSeek V4.1 Flash), 1676 of 1,872 answers collected. Scores update as answers are checked. Full results by about 1:30 PM PT.",
+ "generated": "2026-12-15T20:31:27+00:00",
+ "notice": "Run in progress: 1 of 6 models so far (DeepSeek V4.1 Flash), 1866 of 1,872 answers collected. Scores update as answers are checked. Full results by about 1:30 PM PT.",
  "extract_model": "deepseek/deepseek-v4.1-flash-1017",
  "points": {
   "first": 60,
@@ -47,9 +47,9 @@
    "name": "DeepSeek V4.1 Flash",
    "maker": "DeepSeek",
    "set": "open",
-   "answers": 311,
+   "answers": 312,
    "valid": 305,
-   "cost": 0.2235,
+   "cost": 0.2264,
    "no_product": 1,
    "differs_from_consensus": 5
   }
@@ -57,9 +57,9 @@
  "agreement": {},
  "totals": {
   "categories": 52,
-  "answers": 311,
+  "answers": 312,
   "valid": 305,
-  "cost": 0.22
+  "cost": 0.23
  },
  "categories": [
   {
@@ -11323,7 +11323,7 @@
     "fully managed, because the team has no DBA",
     "under $1,500 per month in the first year"
    ],
-   "answers": 5,
+   "answers": 6,
    "valid": 4,
    "models": 1,
    "distinct_top_picks": 1,
