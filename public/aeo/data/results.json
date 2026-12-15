@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-15T21:48:53+00:00",
- "notice": "Paused partway: all 1,871 answers from the 6 models are in, and 812 have been scored so far, so rankings will still shift. Scoring resumes once the run's API budget is topped up.",
+ "generated": "2026-12-15T21:56:08+00:00",
+ "notice": "Run in progress: all 1871 answers from 6 of 6 models are in; 812 of 1871 scored so far, so rankings will still shift. Final results by about 2:00 PM PT.",
  "extract_model": "deepseek/deepseek-v4.1-flash-1017",
  "points": {
   "first": 60,
