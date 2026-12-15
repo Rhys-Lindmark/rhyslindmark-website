@@ -280,6 +280,25 @@ export function withSlideMetadata(html, slide) {
 	});
 }
 
+// Podcast Transcripts (github.com/Rhys-Lindmark/podcast-transcripts) is a static
+// site its own repo rebuilds daily and deploys to GitHub Pages, which serves it
+// at the same path, so the proxy passes paths through unchanged.
+const PODCASTS = '/podcast-transcripts';
+const PODCASTS_ORIGIN = 'https://rhys-lindmark.github.io';
+export async function proxyPodcasts(request, url) {
+	if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+	const upstream = await fetch(`${PODCASTS_ORIGIN}${url.pathname}${url.search}`, { method: request.method, redirect: 'manual' });
+	const headers = new Headers(upstream.headers);
+	headers.delete('set-cookie');
+	const location = headers.get('location');
+	if (location) {
+		const resolved = new URL(location, PODCASTS_ORIGIN);
+		if (resolved.hostname === new URL(PODCASTS_ORIGIN).hostname) headers.set('location', `${url.origin}${resolved.pathname}${resolved.search}`);
+	}
+	if (upstream.ok) headers.set('Cache-Control', 'public, max-age=600');
+	return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers });
+}
+
 // Every request to ai.rhyslindmark.com, mounted projects included, is counted
 // for the /devrel scoreboard after the response is sent (see _lib/devrel-log.js).
 export async function onRequest(context) {
@@ -303,6 +322,11 @@ async function handle(context) {
 	if (url.hostname === 'www.ai.rhyslindmark.com') {
 		url.hostname = 'ai.rhyslindmark.com';
 		return Response.redirect(url.toString(), 308);
+	}
+
+	if (['www.rhyslindmark.com', 'rhyslindmark.com'].includes(url.hostname)
+		&& (url.pathname === PODCASTS || url.pathname.startsWith(`${PODCASTS}/`))) {
+		return proxyPodcasts(context.request, url);
 	}
 
 	// The /jev login form and logout sit outside both gates.

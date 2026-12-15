@@ -307,3 +307,30 @@ test('Tru is public: its page with its CSP, its files and the demo stylesheet; o
 	assert.equal((await run('/jev/demos/kit/kit.js')).status, 401);
 	assert.equal((await run('/jev/demos/truth')).status, 401);
 });
+
+test('podcast transcripts proxy keeps the path and points GitHub Pages redirects back here', async () => {
+	const { proxyPodcasts } = await import('./_middleware.js');
+	const realFetch = globalThis.fetch;
+	const seen = [];
+	globalThis.fetch = async (target, init) => {
+		seen.push([String(target), init.redirect]);
+		if (String(target).endsWith('/podcast-transcripts')) return new Response(null, { status: 301, headers: { location: 'https://rhys-lindmark.github.io/podcast-transcripts/' } });
+		return new Response('<h1>ok</h1>', { status: 200, headers: { 'content-type': 'text/html', 'set-cookie': 'x=1' } });
+	};
+	try {
+		const page = await proxyPodcasts(new Request('https://www.rhyslindmark.com/podcast-transcripts/latent-space/?q=1'), new URL('https://www.rhyslindmark.com/podcast-transcripts/latent-space/?q=1'));
+		assert.equal(seen[0][0], 'https://rhys-lindmark.github.io/podcast-transcripts/latent-space/?q=1');
+		assert.equal(seen[0][1], 'manual');
+		assert.equal(await page.text(), '<h1>ok</h1>');
+		assert.equal(page.headers.get('set-cookie'), null);
+
+		const bare = await proxyPodcasts(new Request('https://www.rhyslindmark.com/podcast-transcripts'), new URL('https://www.rhyslindmark.com/podcast-transcripts'));
+		assert.equal(bare.status, 301);
+		assert.equal(bare.headers.get('location'), 'https://www.rhyslindmark.com/podcast-transcripts/');
+
+		const post = await proxyPodcasts(new Request('https://www.rhyslindmark.com/podcast-transcripts/', { method: 'POST' }), new URL('https://www.rhyslindmark.com/podcast-transcripts/'));
+		assert.equal(post.status, 405);
+	} finally {
+		globalThis.fetch = realFetch;
+	}
+});
