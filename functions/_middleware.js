@@ -15,11 +15,12 @@ const AI_SITES = {
 	'/games': 'https://ai-games-accelerator.rhyslindmark.chatgpt.site',
 	'/claims': 'https://ai-claims-accelerator.rhyslindmark.chatgpt.site',
 	'/bubble': 'https://ai-bubble-observatory.rhyslindmark.chatgpt.site',
+	'/python': 'https://python-guide.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/python-guide
 	// Auto DevRel experiments (one repo + Worker each; see AGENTS.md and ~/Documents/Code/auto-devrel).
 	'/models': 'https://devrel-models.rhyslindmark.workers.dev',
 };
 // Mounted projects that serve a markdown twin at /index.md, reachable as /<slug>.md.
-const DEVREL_PROJECTS = new Set(['/models']);
+const DEVREL_PROJECTS = new Set(['/models', '/python']);
 
 // Tru (/jev/demos/tru), Wiki Odds for any web page: public like Wiki Odds, so
 // a link can be shared. Its own files, plus the shared demo stylesheet it
