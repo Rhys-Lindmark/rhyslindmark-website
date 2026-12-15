@@ -51,7 +51,7 @@
       "serves": "humans",
       "hypothesis": "Pages built from HN's own data do well on HN (HackerBooks was the top Show HN of the quarter). A weekly ranking of the 30 coding-agent tools by HN mentions, trend and sentiment, plus a tally of what people in the big Ask HN setup thread say they use, is the best one-shot launch Auto DevRel has, and it gets re-shared each week it updates.",
       "metric": "Human views in the launch week, HN points if posted, and returning views on weekly updates",
-      "channels": ["Show HN (ask Rhys)", "X (ask Rhys)", "llms.txt"]
+      "channels": ["llms.txt", "/auto-devrel hub", "Show HN (parked)"]
     }
   ]
 }
