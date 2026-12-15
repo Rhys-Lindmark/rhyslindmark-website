@@ -16,6 +16,7 @@ const AI_SITES = {
 	'/claims': 'https://ai-claims-accelerator.rhyslindmark.chatgpt.site',
 	'/bubble': 'https://ai-bubble-observatory.rhyslindmark.chatgpt.site',
 	'/python': 'https://python-guide.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/python-guide
+	'/oss': 'https://oss-bonus-cycles.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/oss-bonus-cycles
 	// Auto DevRel experiments (one repo + Worker each; see AGENTS.md and ~/Documents/Code/auto-devrel).
 	'/models': 'https://devrel-models.rhyslindmark.workers.dev',
 };
