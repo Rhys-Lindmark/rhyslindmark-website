@@ -1,0 +1,97 @@
+{"segment":"CI, build & code review","companies":[
+{"name":"GitHub (Microsoft)","url":"https://github.com","subcategory":"Source control + CI (Actions)","one_liner":"Dominant code host; Actions is the default CI for most repos.","status":"acquired by Microsoft (2018)","funding_total_usd":null,"last_valuation_usd":null,"last_round":null,
+"metrics":[
+{"label":"GitHub Actions jobs per year","value":45400000000,"unit":"jobs/year","display":"45.4B (124M/day)","as_of":"2025-10 to 2026-09","source_url":"https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/","source_type":"company","note":"Up from 14.0B (2025) and 8.0B (2024); ~1,440 jobs/second. Octoverse 2026 counts jobs, not minutes."},
+{"label":"GitHub Actions minutes per year","value":11500000000,"unit":"minutes/year","display":"11.5B","as_of":"2024-09 to 2025-08","source_url":"https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/","source_type":"company","note":"Octoverse 2025; +35% YoY from ~8.5B. Last year GitHub reported minutes."},
+{"label":"Merged pull requests per year","value":1300000000,"unit":"PRs/year","display":"1.3B (3.5M/day)","as_of":"2025-10 to 2026-09","source_url":"https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/","source_type":"company","note":"Up from 538M (2025) and 402M (2024)."},
+{"label":"Commits per year","value":34300000000,"unit":"commits/year","display":"34.3B","as_of":"2025-10 to 2026-09","source_url":"https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/","source_type":"company","note":"Up from 12.9B (2025) and 10.0B (2024); pushes 17.9B."},
+{"label":"Share of PRs started by an AI agent","value":40,"unit":"percent","display":">40%","as_of":"2026-09","source_url":"https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/","source_type":"company","note":"Up from 17% in March 2026; 110M agent-started PRs in Sept 2026 alone (~6x March). GitHub calls detection a floor."},
+{"label":"Developers on GitHub","value":225000000,"unit":"developers","display":"225M+","as_of":"2026-09","source_url":"https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/","source_type":"company","note":""},
+{"label":"Hosted runner price cut","value":39,"unit":"percent","display":"up to ~39-40% cheaper","as_of":"2026-01-01","source_url":"https://github.blog/changelog/2025-12-16-coming-soon-simpler-pricing-and-a-better-experience-for-github-actions/","source_type":"company","note":"Proposed $0.002/min fee on self-hosted runners (from March 2026) was postponed after backlash (The Register, 2025-12-17)."}],
+"agent_note":"Actions jobs grew ~3.2x in a year (14.0B to 45.4B) while agent-started PRs rose from 17% to over 40% of all PRs between March and September 2026."},
+{"name":"GitLab","url":"https://gitlab.com","subcategory":"Source control + CI/CD platform","one_liner":"All-in-one DevSecOps platform, main GitHub alternative.","status":"public (GTLB)","funding_total_usd":null,"last_valuation_usd":null,"last_round":"IPO, 2021-10",
+"metrics":[
+{"label":"Quarterly revenue","value":293600000,"unit":"USD/quarter","display":"$293.6M (+20% YoY)","as_of":"Q3 FY27 (quarter ended 2026-10-31)","source_url":"https://finviz.com/news/428815/gitlab-reports-third-quarter-fiscal-year-2027-financial-results","source_type":"filing","note":"Reported 2026-12-01."},
+{"label":"FY27 revenue guidance","value":1157000000,"unit":"USD/year","display":"$1.156-1.158B","as_of":"2026-12-01","source_url":"https://www.fool.com/investing/2026/12/02/why-gitlab-stock-skyrocketed-today/","source_type":"press","note":"Raised from $1.129-1.133B; first $100M gross-bookings quarter."}],
+"agent_note":""},
+{"name":"Blacksmith","url":"https://www.blacksmith.sh","subcategory":"CI compute (GitHub Actions runners)","one_liner":"Drop-in faster, cheaper GitHub Actions runners on bare-metal gaming CPUs.","status":"independent","funding_total_usd":125000000,"last_valuation_usd":1000000000,"last_round":"Series C ($66M, Sequoia), 2026-10",
+"metrics":[
+{"label":"CI jobs per week","value":90000000,"unit":"jobs/week","display":"~90M/week","as_of":"2026-10","source_url":"https://siliconangle.com/2026/10/21/code-testing-startup-blacksmith-becomes-a-unicorn-after-raising-66m-in-series-c-funding/","source_type":"press","note":"Up from ~5M/week in early 2026 (~18x)."},
+{"label":"Customers","value":10000,"unit":"companies","display":"10,000+","as_of":"2026-10","source_url":"https://siliconangle.com/2026/10/21/code-testing-startup-blacksmith-becomes-a-unicorn-after-raising-66m-in-series-c-funding/","source_type":"press","note":"Up from ~5,000-6,000 in August 2026."},
+{"label":"Annualized revenue","value":50000000,"unit":"USD/year","display":"~$50M","as_of":"2026-07","source_url":"https://sacra.com/research/software-factory-ci-bottleneck/","source_type":"estimate","note":"Sacra; SiliconANGLE says 'tens of millions' and ARR up 17x in 2026."},
+{"label":"Series B valuation","value":550000000,"unit":"USD","display":"$550M","as_of":"2026-08 (raised 2026-03)","source_url":"https://siliconangle.com/2026/08/12/blacksmith-raises-45m-aid-ai-code-validation-agentic-development-grows/","source_type":"press","note":"$45M led by Peak XV."}],
+"agent_note":"A single frontier-model launch in July 2026 lifted Blacksmith's CI volume more than 40% in one day, and Anthropic's validation workload grew 25x+ in six months (SiliconANGLE)."},
+{"name":"Depot","url":"https://depot.dev","subcategory":"Build acceleration + CI","one_liner":"Fast remote Docker builds, GitHub Actions runners, and its own Depot CI engine.","status":"independent","funding_total_usd":14100000,"last_valuation_usd":null,"last_round":"Series A ($10M, Felicis/YC/Pioneer), 2026-03",
+"metrics":[
+{"label":"Builds accelerated in 2025","value":100000000,"unit":"builds/year","display":"100M+","as_of":"2025","source_url":"https://depot.dev/blog/depot-2025-recap","source_type":"company","note":"Peak of 2,000+ builds per minute."},
+{"label":"Total funding","value":14100000,"unit":"USD","display":"$14.1M","as_of":"2026-03","source_url":"https://sacra.com/c/depot/","source_type":"estimate","note":"Seed + $10M Series A (depot.dev/blog/depot-raises-series-a)."}],
+"agent_note":"Depot launched agent sandboxes and pitches Depot CI as built for autonomous agents (Series A post)."},
+{"name":"Namespace","url":"https://namespace.so","subcategory":"CI compute / developer compute cloud","one_liner":"High-performance runners for GitHub Actions, GitLab, CircleCI plus build caching and agent compute.","status":"independent","funding_total_usd":65000000,"last_valuation_usd":null,"last_round":"Series B ($42M, Scale Venture Partners), 2026-10",
+"metrics":[
+{"label":"Total funding","value":65000000,"unit":"USD","display":"$65M","as_of":"2026-10","source_url":"https://sacra.com/c/namespace/","source_type":"estimate","note":"Prior $23M seed + Series A led by NEA."},
+{"label":"Customers","value":null,"unit":"orgs","display":"hundreds of engineering orgs","as_of":"2026-03","source_url":"https://nea.com/blog/namespace-cicd-is-dead-agents-need-computers","source_type":"press","note":"NEA post 'CI/CD is dead, agents need computers'."}],
+"agent_note":"Its lead investor frames the thesis as 'CI/CD is dead, agents need computers', but no load figure is given."},
+{"name":"RWX","url":"https://www.rwx.com","subcategory":"CI/CD platform","one_liner":"Agentic CI/CD platform with content-based caching (formerly Mint).","status":"independent","funding_total_usd":null,"last_valuation_usd":null,"last_round":"Series A ($12M, Hyde Park), 2026-08",
+"metrics":[
+{"label":"Series A","value":12000000,"unit":"USD","display":"$12M","as_of":"2026-08","source_url":"https://www.rwx.com/blog/series-a","source_type":"company","note":"Pitched as 'bottleneck moves from writing code to validating it'."}],
+"agent_note":""},
+{"name":"Buildkite","url":"https://buildkite.com","subcategory":"CI/CD (hybrid, large-scale)","one_liner":"Hybrid CI used by large AI labs and monorepo shops; now selling per-second hosted agents.","status":"independent","funding_total_usd":53000000,"last_valuation_usd":null,"last_round":null,
+"metrics":[
+{"label":"Total funding","value":53000000,"unit":"USD","display":"$53M","as_of":"2026-12","source_url":"https://sacra.com/research/software-factory-ci-bottleneck/","source_type":"estimate","note":""},
+{"label":"Hosted agent price","value":0.004,"unit":"USD per vCPU-minute","display":"$0.004/vCPU-min","as_of":"2026-12","source_url":"https://sacra.com/research/software-factory-ci-bottleneck/","source_type":"estimate","note":"Test Engine at $15 per million test executions."}],
+"agent_note":"Exposing more setup and troubleshooting via API/MCP to make headless CI usable by agents (InfoQ, Oct 2026)."},
+{"name":"CircleCI","url":"https://circleci.com","subcategory":"CI/CD (cloud)","one_liner":"Long-running cloud CI vendor; no new round since 2021.","status":"independent","funding_total_usd":315000000,"last_valuation_usd":1700000000,"last_round":"Series F ($100M), 2021-05",
+"metrics":[
+{"label":"Total funding","value":315000000,"unit":"USD","display":"$315M","as_of":"2021-05","source_url":"https://sacra.com/c/circleci","source_type":"estimate","note":"Secondary valuation reportedly ~$0.2B (TrueUp/Notice, 2026-05), unverified."}],
+"agent_note":""},
+{"name":"Harness","url":"https://www.harness.io","subcategory":"CI/CD + software delivery platform","one_liner":"Enterprise 'AI for everything after code': CI/CD, feature flags, security, cost.","status":"independent","funding_total_usd":570000000,"last_valuation_usd":5500000000,"last_round":"Series E ($240M, Goldman Sachs Alternatives), 2025-12",
+"metrics":[
+{"label":"ARR","value":250000000,"unit":"USD/year","display":">$250M (50%+ YoY)","as_of":"2025","source_url":"https://www.harness.io/press-and-news/harness-announces-240m-financing-round-led-by-goldman-sachs","source_type":"company","note":"'On track to exceed' per company."},
+{"label":"Valuation","value":5500000000,"unit":"USD","display":"$5.5B","as_of":"2025-12","source_url":"https://techcrunch.com/2025/12/11/harness-hits-5-5b-valuation-with-240m-to-automate-ais-after-code-gap","source_type":"press","note":"Up from $3.7B (2022). ~$570M equity raised."}],
+"agent_note":""},
+{"name":"Graphite","url":"https://graphite.dev","subcategory":"Code review (stacked PRs + AI review)","one_liner":"Stacked-diff code review and AI reviewer, used by Shopify, Snowflake, Figma.","status":"acquired by Cursor (Anysphere) (announced 2025-12-19)","funding_total_usd":null,"last_valuation_usd":null,"last_round":null,
+"metrics":[
+{"label":"Acquisition","value":null,"unit":"","display":"Acquired by Cursor, terms undisclosed","as_of":"2025-12-19","source_url":"https://techcrunch.com/2025/12/19/cursor-continues-acquisition-spree-with-graphite-deal","source_type":"press","note":"Continues as a standalone product (cursor.com/blog/graphite)."}],
+"agent_note":"Cursor bought Graphite because review became the bottleneck once AI sped up writing code; GitHub shipped its own stacked PRs in July 2026 (264K+ devs by Sept)."},
+{"name":"CodeRabbit","url":"https://coderabbit.ai","subcategory":"AI code review","one_liner":"Most widely installed AI pull-request reviewer.","status":"independent","funding_total_usd":null,"last_valuation_usd":1500000000,"last_round":"Series C ($143M), 2026-08",
+"metrics":[
+{"label":"ARR","value":100000000,"unit":"USD/year","display":"$100M","as_of":"2026-11","source_url":"https://coderabbit.ai/blog/coderabbit-100-million-arr","source_type":"company","note":"$10M to $100M in just over a year; 9 quarters to $100M."},
+{"label":"PRs reviewed per week","value":3000000,"unit":"PRs/week","display":"3M+/week","as_of":"2026-11","source_url":"https://coderabbit.ai/blog/coderabbit-100-million-arr","source_type":"company","note":"~13M/month."},
+{"label":"Customers","value":20000,"unit":"customers","display":"20,000+","as_of":"2026-11","source_url":"https://coderabbit.ai/blog/coderabbit-100-million-arr","source_type":"company","note":"400K+ monthly active users; 300K+ open-source projects."},
+{"label":"Valuation","value":1500000000,"unit":"USD","display":"$1.5B","as_of":"2026-08","source_url":"https://www.financialcontent.com/article/bizwire-2026-8-12-coderabbit-raises-143-million-at-15-billion-valuation-and-introduces-agentic-change-management","source_type":"press","note":"Series B was $60M at ~$550M (Sept 2025)."}],
+"agent_note":"CodeRabbit says weekly PRs across its tracked users rose 128% YoY as coding agents produce more and larger PRs."},
+{"name":"Greptile","url":"https://www.greptile.com","subcategory":"AI code review","one_liner":"AI code reviewer with full-codebase context; customers include Nvidia and Coinbase.","status":"independent","funding_total_usd":null,"last_valuation_usd":750000000,"last_round":"Series B ($50M, Menlo), 2026-10",
+"metrics":[
+{"label":"Share of GitHub PRs reviewed","value":1,"unit":"percent of daily GitHub PRs","display":">1% of all GitHub PRs daily","as_of":"2026-10","source_url":"https://www.greptile.com/blog/series-b","source_type":"company","note":"At GitHub's 3.5M merged PRs/day, that implies more than ~35K PRs/day (rough inference)."},
+{"label":"Valuation","value":750000000,"unit":"USD","display":"$750M","as_of":"2026-10","source_url":"https://runtimewire.com/article/greptile-raises-50m-series-b-at-750m-valuation","source_type":"press","note":"Series A ~$25-30M led by Benchmark (2025) at ~$180M."}],
+"agent_note":"Pitches itself as the review layer that every coding agent's output is run through."},
+{"name":"Qodo","url":"https://www.qodo.ai","subcategory":"AI code review / code integrity","one_liner":"Multi-agent code review and governance (formerly CodiumAI).","status":"independent","funding_total_usd":120000000,"last_valuation_usd":null,"last_round":"Series B ($70M, Qumra), 2026-03",
+"metrics":[
+{"label":"Total funding","value":120000000,"unit":"USD","display":"$120M","as_of":"2026-03","source_url":"https://www.techcrunch.com/2026/03/30/qodo-bets-on-code-verification-as-ai-coding-scales-raises-70m/","source_type":"press","note":""}],
+"agent_note":""},
+{"name":"Nx (Nrwl)","url":"https://nx.dev","subcategory":"Monorepo build system + distributed CI","one_liner":"Monorepo build tool with remote caching and Nx Cloud distributed CI agents.","status":"independent","funding_total_usd":null,"last_valuation_usd":null,"last_round":null,
+"metrics":[
+{"label":"CI speedup vs GitHub Actions (vendor benchmark)","value":10.6,"unit":"x faster","display":"10.6x faster, 79% less compute","as_of":"2026","source_url":"https://nx.dev/blog/nx-cloud-ci-public-beta","source_type":"company","note":"511-project monorepo, 4m25s vs 47m4s; vendor benchmark, not a usage metric."}],
+"agent_note":"Nx's 2026 roadmap says 2026 is the year Nx becomes infrastructure for autonomous AI agents; no usage figure published."},
+{"name":"Vercel (Turborepo)","url":"https://vercel.com","subcategory":"Frontend cloud; Turborepo monorepo build tool","one_liner":"Frontend/AI cloud that maintains Turborepo; preview deploys act as CI for many web teams.","status":"independent","funding_total_usd":863000000,"last_valuation_usd":9300000000,"last_round":"Series F ($300M, Accel/GIC), 2025-09",
+"metrics":[
+{"label":"ARR (run rate)","value":340000000,"unit":"USD/year","display":"$340M","as_of":"2026-02","source_url":"https://techcrunch.com/2026/04/13/vercel-ceo-guillermo-rauch-signals-ipo-readiness-as-ai-agents-fuel-revenue-surge/","source_type":"press","note":"Later ~$500-600M figures are unconfirmed."},
+{"label":"Valuation","value":9300000000,"unit":"USD","display":"$9.3B","as_of":"2025-09","source_url":"https://www.gic.com.sg/newsroom/all/vercel-closes-series-f-at-9-3b-valuation-to-scale-the-ai-cloud/","source_type":"press","note":""}],
+"agent_note":"CEO credits AI agents for the 2026 revenue surge (TechCrunch, Apr 2026); no Turborepo-specific data found."},
+{"name":"Socket","url":"https://socket.dev","subcategory":"Supply-chain security (dependency scanning in PRs/CI)","one_liner":"Detects malicious and risky open-source packages before they enter the codebase.","status":"independent","funding_total_usd":125000000,"last_valuation_usd":1000000000,"last_round":"Series C ($60M, Thrive), 2026-05",
+"metrics":[
+{"label":"Valuation","value":1000000000,"unit":"USD","display":"$1B","as_of":"2026-05","source_url":"https://socket.dev/blog/socket-raises-60m-series-c-press-release","source_type":"company","note":"Revenue +300% YoY; acquired Coana."}],
+"agent_note":"Raise framed around securing AI-generated code (Pulse2, May 2026)."},
+{"name":"Snyk","url":"https://snyk.io","subcategory":"Developer security (SAST/SCA in CI)","one_liner":"Developer-first application security scanning; growth has slowed.","status":"independent","funding_total_usd":null,"last_valuation_usd":8500000000,"last_round":"Series G, 2021 ($8.5B)",
+"metrics":[
+{"label":"ARR","value":326000000,"unit":"USD/year","display":"$326M (+7% YoY)","as_of":"2026-02","source_url":"https://sacra.com/research/snyk-at-326m-arr-growing-7-yoy/","source_type":"estimate","note":"Reported PE talks below $3B (BankInfoSecurity); an unverified aggregator claims an Advent acquisition."}],
+"agent_note":""}
+],
+"segment_headlines":[
+{"claim":"GitHub Actions ran 45.4B jobs in the 12 months to Sept 2026 (124M/day), 3.2x the prior year's 14.0B.","source_url":"https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/"},
+{"claim":"More than 40% of GitHub PRs started as an AI agent's first draft in Sept 2026, up from 17% in March; 110M agent PRs that month alone.","source_url":"https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/"},
+{"claim":"Merged PRs on GitHub hit 1.3B a year (3.5M/day), more than 3x the 402M of two years earlier; commits hit 34.3B.","source_url":"https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/"},
+{"claim":"Blacksmith went from ~5M to ~90M CI jobs per week during 2026 and became a $1B company; one frontier-model launch spiked its CI load 40%+ in a day.","source_url":"https://siliconangle.com/2026/10/21/code-testing-startup-blacksmith-becomes-a-unicorn-after-raising-66m-in-series-c-funding/"},
+{"claim":"CodeRabbit went from $10M to $100M ARR in just over a year and reviews 3M+ PRs a week.","source_url":"https://coderabbit.ai/blog/coderabbit-100-million-arr"},
+{"claim":"Four AI-review/CI-validation startups raised at $750M-$1.5B in 2026 (CodeRabbit $1.5B, Blacksmith $1B, Socket $1B, Greptile $750M), while Cursor bought Graphite.","source_url":"https://sacra.com/research/software-factory-ci-bottleneck/"}
+]}

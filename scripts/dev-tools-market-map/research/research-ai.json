@@ -1,0 +1,743 @@
+{
+  "segment": "AI coding",
+  "companies": [
+    {
+      "name": "Cursor (Anysphere)",
+      "url": "https://cursor.com",
+      "subcategory": "IDE",
+      "one_liner": "AI-native fork of VS Code with in-editor and background coding agents; the fastest-growing dev tool of the cycle.",
+      "status": "acquired by SpaceX ($60B all-stock, announced 2026-06-16; close expected Q3 2026)",
+      "funding_total_usd": null,
+      "last_valuation_usd": 60000000000,
+      "last_round": "Acquisition by SpaceX, 2026-06 (last priced VC round: $2.3B at $29.3B, 2025-11)",
+      "metrics": [
+        {
+          "label": "Acquisition price",
+          "value": 60000000000,
+          "unit": "USD",
+          "display": "$60B (all stock)",
+          "as_of": "2026-06-16",
+          "source_url": "https://thenextweb.com/news/spacex-cursor-acquisition-official-60-billion",
+          "source_type": "press",
+          "note": "Disclosed in a SpaceX regulatory filing; closing subject to regulatory approval."
+        },
+        {
+          "label": "Valuation (last VC round)",
+          "value": 29300000000,
+          "unit": "USD",
+          "display": "$29.3B",
+          "as_of": "2025-11",
+          "source_url": "https://www.outlookbusiness.com/deeptech/artificial-intelligence/ai-coding-start-up-anysphere-raises-23-billion-soaring-to-293-billion-valuation",
+          "source_type": "press",
+          "note": "$2.3B raise."
+        },
+        {
+          "label": "Annualized revenue",
+          "value": 4000000000,
+          "unit": "USD",
+          "display": "~$4B",
+          "as_of": "2026-05",
+          "source_url": "https://sacra.com/c/cursor",
+          "source_type": "estimate",
+          "note": "Sacra estimate."
+        },
+        {
+          "label": "Merged agent PRs on GitHub (cumulative)",
+          "value": 1718749,
+          "unit": "PRs",
+          "display": "1.72M merged (94.7% of 1.82M ready PRs)",
+          "as_of": "2026-12-14 (fetched; tracker shows no timestamp)",
+          "source_url": "https://github.com/aavetis/PRarena",
+          "source_type": "estimate",
+          "note": "PRarena counts via GitHub search on branch prefix / author; public repos only."
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Claude Code (Anthropic)",
+      "url": "https://www.anthropic.com/claude-code",
+      "subcategory": "Terminal/cloud agent",
+      "one_liner": "Anthropic's terminal-first agentic coding tool (also IDE, desktop, web); the main driver of Anthropic's 2026 revenue surge.",
+      "status": "product of Anthropic",
+      "funding_total_usd": null,
+      "last_valuation_usd": 965000000000,
+      "last_round": "Anthropic Series H ($65B at $965B post), 2026-05",
+      "metrics": [
+        {
+          "label": "Claude Code run-rate revenue",
+          "value": 2500000000,
+          "unit": "USD",
+          "display": ">$2.5B",
+          "as_of": "2026-02",
+          "source_url": "https://simonwillison.net/2026/Feb/12/anthropic/",
+          "source_type": "company",
+          "note": "More than doubled since Jan 1, 2026; WAU also doubled (no absolute count). Latest company-confirmed Claude Code figure found."
+        },
+        {
+          "label": "Share of public GitHub commits",
+          "value": 4,
+          "unit": "percent",
+          "display": "~4% of public commits (~135K commits/day)",
+          "as_of": "2026-02",
+          "source_url": "https://gigazine.net/gsc_news/en/20260210-claude-code-github-commits-4-percent-20-percent",
+          "source_type": "estimate",
+          "note": "SemiAnalysis, counting the Claude Code co-author trailer; undercounts commits where the trailer is removed."
+        },
+        {
+          "label": "Anthropic company run-rate revenue",
+          "value": 47000000000,
+          "unit": "USD",
+          "display": ">$47B",
+          "as_of": "2026-05",
+          "source_url": "https://www.eweek.com/news/anthropic-965b-valuation-claude-ai-startup/",
+          "source_type": "press",
+          "note": "Up from ~$9B at end of 2025 and $14B in Feb 2026; Claude Code's share not disclosed."
+        },
+        {
+          "label": "Anthropic valuation",
+          "value": 965000000000,
+          "unit": "USD",
+          "display": "$965B",
+          "as_of": "2026-05-27",
+          "source_url": "https://www.eweek.com/news/anthropic-965b-valuation-claude-ai-startup/",
+          "source_type": "press",
+          "note": "$65B Series H; prior Series G $30B at $380B (2026-02, https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation)."
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "GitHub Copilot (Microsoft)",
+      "url": "https://github.com/features/copilot",
+      "subcategory": "IDE",
+      "one_liner": "Microsoft/GitHub's coding assistant, now with a cloud coding agent you assign issues to.",
+      "status": "product of Microsoft (public, MSFT)",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": null,
+      "metrics": [
+        {
+          "label": "Paid subscribers",
+          "value": 4700000,
+          "unit": "users",
+          "display": "4.7M paid (+75% YoY)",
+          "as_of": "2026-01",
+          "source_url": "https://techcrunch.com/2026/01/29/satya-nadella-insists-people-are-using-microsofts-copilot-ai-a-lot",
+          "source_type": "company",
+          "note": "Microsoft FY26 Q2 earnings call; no newer paid count disclosed through the Oct 2026 call."
+        },
+        {
+          "label": "All-time users",
+          "value": 20000000,
+          "unit": "users",
+          "display": "20M+ all-time",
+          "as_of": "2025-07",
+          "source_url": "https://techcrunch.com/2025/07/30/github-copilot-crosses-20-million-all-time-users/",
+          "source_type": "company",
+          "note": "Includes free tier."
+        },
+        {
+          "label": "Copilot MAU using agentic features",
+          "value": 55,
+          "unit": "percent",
+          "display": "55% (from 35% a year earlier); cloud agent usage +230% YoY",
+          "as_of": "2026-09",
+          "source_url": "https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/",
+          "source_type": "company",
+          "note": "Octoverse 2026."
+        },
+        {
+          "label": "Merged agent PRs on GitHub (cumulative)",
+          "value": 1591157,
+          "unit": "PRs",
+          "display": "1.59M merged (95.8% of 1.66M ready PRs)",
+          "as_of": "2026-12-14 (fetched)",
+          "source_url": "https://github.com/aavetis/PRarena",
+          "source_type": "estimate",
+          "note": "Copilot coding agent PRs, public repos."
+        }
+      ],
+      "agent_note": "GitHub says agents started 110M pull requests in Sept 2026, more than 40% of all PRs that month; coverage flags strain on GitHub infrastructure (https://xenospectrum.com/en/github-octoverse-2026-agent-surge-infrastructure-strain/)."
+    },
+    {
+      "name": "OpenAI Codex",
+      "url": "https://openai.com/codex",
+      "subcategory": "Terminal/cloud agent",
+      "one_liner": "OpenAI's coding agent across CLI, IDE extension, desktop app and cloud; increasingly used by non-developers.",
+      "status": "product of OpenAI",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": null,
+      "metrics": [
+        {
+          "label": "Weekly active users",
+          "value": 5000000,
+          "unit": "users",
+          "display": "5M+ WAU (6x since Feb 2026)",
+          "as_of": "2026-06-02",
+          "source_url": "https://openai.com/index/codex-for-knowledge-work",
+          "source_type": "company",
+          "note": "Under 1M WAU in Feb 2026; 3M in early April."
+        },
+        {
+          "label": "Codex + ChatGPT Work weekly users",
+          "value": 8000000,
+          "unit": "users",
+          "display": "8M+ (combined)",
+          "as_of": "2026-07-14",
+          "source_url": "https://thenewstack.io/tns-daily/july-14-2026/",
+          "source_type": "company",
+          "note": "Stated by OpenAI's Tibo Sottiaux after the GPT-5.6 launch; combines two products."
+        },
+        {
+          "label": "Merged agent PRs on GitHub (cumulative)",
+          "value": 8860745,
+          "unit": "PRs",
+          "display": "8.86M merged (91.1% of 9.73M ready PRs)",
+          "as_of": "2026-12-14 (fetched)",
+          "source_url": "https://github.com/aavetis/PRarena",
+          "source_type": "estimate",
+          "note": "The largest single agent by public PR volume on the tracker."
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Google Antigravity (incl. Gemini CLI, Jules)",
+      "url": "https://antigravity.google",
+      "subcategory": "IDE",
+      "one_liner": "Google's agentic development platform (desktop app, CLI, SDK); absorbed Gemini CLI in May 2026.",
+      "status": "product of Google (public, GOOGL)",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": null,
+      "metrics": [
+        {
+          "label": "Gemini CLI GitHub stars",
+          "value": 100000,
+          "unit": "stars",
+          "display": "100K+ stars, 6K+ merged PRs, 'millions of users'",
+          "as_of": "2026-05-19",
+          "source_url": "https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/",
+          "source_type": "company",
+          "note": "Gemini CLI stopped serving consumer requests 2026-06-18; users moved to Antigravity CLI."
+        },
+        {
+          "label": "Jules merged agent PRs (cumulative)",
+          "value": 199789,
+          "unit": "PRs",
+          "display": "200K merged (83.4% of 240K ready PRs)",
+          "as_of": "2026-12-14 (fetched)",
+          "source_url": "https://github.com/aavetis/PRarena",
+          "source_type": "estimate",
+          "note": ""
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Cognition (Devin + Windsurf)",
+      "url": "https://cognition.ai",
+      "subcategory": "Terminal/cloud agent",
+      "one_liner": "Maker of the autonomous engineer Devin; bought the Windsurf IDE in July 2025.",
+      "status": "independent",
+      "funding_total_usd": null,
+      "last_valuation_usd": 48000000000,
+      "last_round": "$2B+ at $48B, 2026-09",
+      "metrics": [
+        {
+          "label": "Valuation",
+          "value": 48000000000,
+          "unit": "USD",
+          "display": "$48B",
+          "as_of": "2026-09-08",
+          "source_url": "https://siliconangle.com/2026/09/08/ai-coding-startup-cognition-raises-2b-at-48b-valuation-as-revenue-nears-900m/",
+          "source_type": "press",
+          "note": "Up from $26B in May 2026 ($1B+ round) and $10.2B in Sept 2025."
+        },
+        {
+          "label": "Run-rate revenue",
+          "value": 900000000,
+          "unit": "USD",
+          "display": "~$900M",
+          "as_of": "2026-09",
+          "source_url": "https://siliconangle.com/2026/09/08/ai-coding-startup-cognition-raises-2b-at-48b-valuation-as-revenue-nears-900m/",
+          "source_type": "press",
+          "note": "Was $492M in May 2026 (https://thenextweb.com/news/cognition-just-raised-1-billion-at-a-26-billion-valuation-and-90-of-its-own-code-is-written-by-its-ai); Sacra estimates $1.4B in Nov 2026 (https://sacra.com/c/cognition)."
+        },
+        {
+          "label": "Devin merged PRs on GitHub (cumulative)",
+          "value": 264804,
+          "unit": "PRs",
+          "display": "265K merged (67.5% of 392K ready PRs)",
+          "as_of": "2026-12-14 (fetched)",
+          "source_url": "https://github.com/aavetis/PRarena",
+          "source_type": "estimate",
+          "note": "Lowest merge rate of the major agents on the tracker."
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Replit",
+      "url": "https://replit.com",
+      "subcategory": "App builder",
+      "one_liner": "Browser IDE turned agent-driven app builder with built-in hosting, DBs and deploys.",
+      "status": "independent",
+      "funding_total_usd": null,
+      "last_valuation_usd": 9000000000,
+      "last_round": "Series D ($400M), 2026-03",
+      "metrics": [
+        {
+          "label": "Valuation",
+          "value": 9000000000,
+          "unit": "USD",
+          "display": "$9B",
+          "as_of": "2026-03-12",
+          "source_url": "https://siliconangle.com/2026/03/12/vibe-coding-startup-replit-closes-400m-round-9b-valuation/",
+          "source_type": "press",
+          "note": "Triple the $3B of Sept 2025."
+        },
+        {
+          "label": "Annualized revenue",
+          "value": 525000000,
+          "unit": "USD",
+          "display": "~$525M",
+          "as_of": "2026-04",
+          "source_url": "https://sacra.com/research/replit",
+          "source_type": "estimate",
+          "note": "Sacra; up from ~$300M at end of 2025. Company targets $1B ARR by end of 2026."
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Lovable",
+      "url": "https://lovable.dev",
+      "subcategory": "App builder",
+      "one_liner": "Stockholm-based prompt-to-full-stack-app builder; the fastest software company to $100M ARR.",
+      "status": "independent",
+      "funding_total_usd": null,
+      "last_valuation_usd": 13300000000,
+      "last_round": "Series C ($400M), 2026-08",
+      "metrics": [
+        {
+          "label": "ARR",
+          "value": 400000000,
+          "unit": "USD",
+          "display": "$400M (added $100M in one month, 146 employees)",
+          "as_of": "2026-02",
+          "source_url": "https://techcrunch.com/2026/03/11/lovable-says-it-added-100m-in-revenue-last-month-alone-with-just-146-employees/",
+          "source_type": "company",
+          "note": "Later reports: $500M+ mid-2026 (https://thenextweb.com/news/lovable-build-economy-500m-arr-vibe-coding), ~$600M by Aug 2026 (https://aimagazine.com/news/lovable-europes-vibe-coding-platform-crosses-us-600m-arr)."
+        },
+        {
+          "label": "Valuation",
+          "value": 13300000000,
+          "unit": "USD",
+          "display": "$13.3B",
+          "as_of": "2026-08-12",
+          "source_url": "https://www.vktr.com/ai-platforms/lovable-raises-400-million-at-133-billion-valuation/",
+          "source_type": "press",
+          "note": "Up from $6.6B at the Dec 2025 Series B."
+        },
+        {
+          "label": "Projects created per day",
+          "value": 200000,
+          "unit": "projects/day",
+          "display": "~200K/day (peak day 500K+), 60-70M cumulative",
+          "as_of": "2026-03 to 2026-08",
+          "source_url": "https://www.demandsage.com/lovable-statistics/",
+          "source_type": "estimate",
+          "note": "Aggregator relaying company statements; verify against a primary source before publishing."
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Bolt.new (StackBlitz)",
+      "url": "https://bolt.new",
+      "subcategory": "App builder",
+      "one_liner": "In-browser full-stack app builder running on StackBlitz WebContainers.",
+      "status": "independent",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": null,
+      "metrics": [
+        {
+          "label": "ARR",
+          "value": 40000000,
+          "unit": "USD",
+          "display": "~$40M",
+          "as_of": "2025-03",
+          "source_url": "https://sacra.com/research/bolt-new",
+          "source_type": "estimate",
+          "note": "No 2026 revenue figure found."
+        },
+        {
+          "label": "Registered users",
+          "value": 5000000,
+          "unit": "users",
+          "display": "5M registered",
+          "as_of": "2025-05",
+          "source_url": "https://www.getpanto.ai/blog/bolt-new-statistics",
+          "source_type": "estimate",
+          "note": "Third-party traffic estimates: ~3.8-5.4M visits in March 2026."
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Vercel v0",
+      "url": "https://v0.app",
+      "subcategory": "App builder",
+      "one_liner": "Vercel's prompt-to-UI/app builder that feeds deploys into Vercel's hosting cloud.",
+      "status": "product of Vercel (independent)",
+      "funding_total_usd": null,
+      "last_valuation_usd": 9300000000,
+      "last_round": "Series F ($300M), 2025-09",
+      "metrics": [
+        {
+          "label": "Vercel valuation",
+          "value": 9300000000,
+          "unit": "USD",
+          "display": "$9.3B",
+          "as_of": "2025-09-30",
+          "source_url": "https://vercel.com/blog/series-f",
+          "source_type": "company",
+          "note": "No newer priced round as of April 2026."
+        },
+        {
+          "label": "Vercel ARR",
+          "value": 340000000,
+          "unit": "USD",
+          "display": "~$340M",
+          "as_of": "2026-02",
+          "source_url": "https://techcrunch.com/2026/04/13/vercel-ceo-guillermo-rauch-signals-ipo-readiness-as-ai-agents-fuel-revenue-surge/",
+          "source_type": "press",
+          "note": "Via Forbes; CEO signalling IPO readiness."
+        },
+        {
+          "label": "v0 users (cumulative)",
+          "value": 4000000,
+          "unit": "users",
+          "display": "4M+",
+          "as_of": "2026-02",
+          "source_url": "https://sacra.com/research/vercel",
+          "source_type": "estimate",
+          "note": "3.5M+ unique users at the Sept 2025 Series F (company)."
+        }
+      ],
+      "agent_note": "Rauch credits AI agents for Vercel's revenue surge: agent-built apps become Vercel deploys."
+    },
+    {
+      "name": "Factory",
+      "url": "https://factory.ai",
+      "subcategory": "Terminal/cloud agent",
+      "one_liner": "Enterprise 'Droids' coding agents that run across IDE, CLI, CI and Slack.",
+      "status": "independent",
+      "funding_total_usd": null,
+      "last_valuation_usd": 5000000000,
+      "last_round": "$200M at $5B, 2026-09",
+      "metrics": [
+        {
+          "label": "Valuation",
+          "value": 5000000000,
+          "unit": "USD",
+          "display": "$5B",
+          "as_of": "2026-09-15",
+          "source_url": "https://www.hpcwire.com/aiwire/2026/09/15/factory-raises-200m-at-5b-valuation-to-scale-enterprise-software-platform/",
+          "source_type": "press",
+          "note": "Up from a $1.5B Series C ($150M) in April 2026 (https://factory.ai/news/series-c)."
+        },
+        {
+          "label": "Annualized revenue",
+          "value": 60000000,
+          "unit": "USD",
+          "display": "~$60M",
+          "as_of": "2026-03",
+          "source_url": "https://sacra.com/research/factory",
+          "source_type": "estimate",
+          "note": "Sacra; other estimates range up to $129M (GetLatka)."
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Amp (spun out of Sourcegraph)",
+      "url": "https://ampcode.com",
+      "subcategory": "Terminal/cloud agent",
+      "one_liner": "Frontier coding agent spun out of Sourcegraph as Amp Inc.",
+      "status": "independent (spun out of Sourcegraph 2025-12-02)",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": "No standalone round disclosed (Sourcegraph: $125M at $2.625B, 2021-07)",
+      "metrics": [
+        {
+          "label": "Spin-out date",
+          "value": 20251202,
+          "unit": "date",
+          "display": "Dec 2, 2025",
+          "as_of": "2025-12-02",
+          "source_url": "https://ampcode.com/news/amp-inc",
+          "source_type": "company",
+          "note": "Amp says it is profitable; no revenue figure disclosed."
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Warp",
+      "url": "https://www.warp.dev",
+      "subcategory": "Terminal/cloud agent",
+      "one_liner": "Terminal rebuilt as an 'Agentic Development Environment', open-sourced in April 2026.",
+      "status": "independent",
+      "funding_total_usd": 73000000,
+      "last_valuation_usd": null,
+      "last_round": "Series B ($50M, Sequoia), 2023-06",
+      "metrics": [
+        {
+          "label": "Agents run daily",
+          "value": 2000000,
+          "unit": "agents/day",
+          "display": "2M agents/day; 15x revenue growth",
+          "as_of": "2025-07",
+          "source_url": "https://www.warp.dev/blog/agentic-development-environment-two-million-agents",
+          "source_type": "company",
+          "note": "One month after the Warp 2.0 launch."
+        },
+        {
+          "label": "Total funding",
+          "value": 73000000,
+          "unit": "USD",
+          "display": "$73M",
+          "as_of": "2023-06",
+          "source_url": "https://sacra.com/c/warp",
+          "source_type": "estimate",
+          "note": "No 2026 round found."
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Kilo Code",
+      "url": "https://kilo.ai",
+      "subcategory": "IDE",
+      "one_liner": "Open-source VS Code/JetBrains coding agent co-founded by GitLab's ex-CEO; a top OpenRouter app by tokens.",
+      "status": "independent (one unconfirmed report of an Anaconda acquisition, 2026-07)",
+      "funding_total_usd": 8000000,
+      "last_valuation_usd": null,
+      "last_round": "Seed ($8M), 2025-12",
+      "metrics": [
+        {
+          "label": "Seed funding",
+          "value": 8000000,
+          "unit": "USD",
+          "display": "$8M",
+          "as_of": "2025-12-10",
+          "source_url": "https://www.businesswire.com/news/home/20251210195261/en",
+          "source_type": "company",
+          "note": "Led by Cota Capital."
+        },
+        {
+          "label": "Tokens processed (cumulative)",
+          "value": 40000000000000,
+          "unit": "tokens",
+          "display": "40T+ tokens; 3M+ downloads",
+          "as_of": "2026 (mid-year)",
+          "source_url": "https://rywalker.com/research/kilo",
+          "source_type": "estimate",
+          "note": "Third-party profile relaying company claims."
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Cline",
+      "url": "https://cline.bot",
+      "subcategory": "IDE",
+      "one_liner": "Open-source, bring-your-own-model coding agent for VS Code and other editors.",
+      "status": "independent (CB Insights lists an unconfirmed Jan 2026 'reverse acqui-hire')",
+      "funding_total_usd": 32000000,
+      "last_valuation_usd": null,
+      "last_round": "Seed + Series A ($32M), 2025-07",
+      "metrics": [
+        {
+          "label": "Installs",
+          "value": 5000000,
+          "unit": "installs",
+          "display": "5M+ (third parties cite 8-11M by late 2026)",
+          "as_of": "2026-01",
+          "source_url": "https://cline.bot/blog/5m-installs-1m-open-source-grant-program",
+          "source_type": "company",
+          "note": "Later figures, 8M+ (Aug 2026) and 11M+ (Oct 2026), come from secondary profiles."
+        },
+        {
+          "label": "ARR",
+          "value": 5000000,
+          "unit": "USD",
+          "display": "~$5M",
+          "as_of": "2025-08",
+          "source_url": "https://sacra.com/c/cline",
+          "source_type": "estimate",
+          "note": "Monetization lags adoption."
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Augment Code",
+      "url": "https://www.augmentcode.com",
+      "subcategory": "IDE",
+      "one_liner": "Context-engine coding agent aimed at large enterprise codebases.",
+      "status": "independent",
+      "funding_total_usd": 252000000,
+      "last_valuation_usd": null,
+      "last_round": "Series B ($227M), 2024-04",
+      "metrics": [
+        {
+          "label": "Total funding",
+          "value": 252000000,
+          "unit": "USD",
+          "display": "$252M",
+          "as_of": "2024-04",
+          "source_url": "https://www.augmentcode.com/blog/augment-inc-raises-227-million",
+          "source_type": "company",
+          "note": ""
+        },
+        {
+          "label": "ARR",
+          "value": 20000000,
+          "unit": "USD",
+          "display": "~$20M",
+          "as_of": "2025-10",
+          "source_url": "https://redreamality.com/ja/garden/questions/augment-code-investor-breakdown/",
+          "source_type": "estimate",
+          "note": "Latka figure, unofficial."
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Zed",
+      "url": "https://zed.dev",
+      "subcategory": "IDE",
+      "one_liner": "High-performance Rust code editor with built-in agents and the Agent Client Protocol.",
+      "status": "independent",
+      "funding_total_usd": 42000000,
+      "last_valuation_usd": null,
+      "last_round": "Series B ($32M, Sequoia), 2025-08",
+      "metrics": [
+        {
+          "label": "Monthly active developers",
+          "value": 150000,
+          "unit": "users",
+          "display": "150K MAD",
+          "as_of": "2025-08",
+          "source_url": "https://sequoiacap.com/article/partnering-with-zed-the-ai-powered-code-editor-built-from-scratch/",
+          "source_type": "company",
+          "note": ""
+        },
+        {
+          "label": "Total funding",
+          "value": 42000000,
+          "unit": "USD",
+          "display": ">$42M",
+          "as_of": "2025-08-20",
+          "source_url": "https://www.businesswire.com/news/home/20250820782241/en",
+          "source_type": "company",
+          "note": ""
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "OpenRouter",
+      "url": "https://openrouter.ai",
+      "subcategory": "Model routing",
+      "one_liner": "Unified API and router across hundreds of LLMs; programming is its largest workload.",
+      "status": "independent",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": null,
+      "metrics": [
+        {
+          "label": "Weekly tokens",
+          "value": 250000000000000,
+          "unit": "tokens/week",
+          "display": "250T tokens/week",
+          "as_of": "2026-11 (last full week)",
+          "source_url": "https://openrouter.ai/state-of-ai-2026.md",
+          "source_type": "company",
+          "note": "Week of Dec 1, 2025: 5.4T, so roughly 46x in a year."
+        },
+        {
+          "label": "Tokens processed (12 months)",
+          "value": 3130000000000000,
+          "unit": "tokens",
+          "display": "3.13 quadrillion (25x YoY)",
+          "as_of": "2025-12 to 2026-11",
+          "source_url": "https://openrouter.ai/state-of-ai-2026.md",
+          "source_type": "company",
+          "note": "209B requests."
+        },
+        {
+          "label": "Programming share of tokens",
+          "value": 50,
+          "unit": "percent",
+          "display": ">50% (from 11% at start of 2025)",
+          "as_of": "2025-12",
+          "source_url": "https://dataconomy.com/?p=90673",
+          "source_type": "press",
+          "note": "No 2026 platform-wide coding token share published; the 2026 report puts 'software implementation' at 18% of classified tokens (task taxonomy)."
+        },
+        {
+          "label": "Anthropic share of coding spend",
+          "value": 39,
+          "unit": "percent",
+          "display": "39% (from 76% in Jan 2026); open-weight labs 34% (from 4%)",
+          "as_of": "2026-11-09 (week)",
+          "source_url": "https://openrouter.ai/state-of-ai-2026.md",
+          "source_type": "company",
+          "note": "DeepSeek held 36% of coding tokens that week, up from 3% a year earlier."
+        }
+      ],
+      "agent_note": ""
+    }
+  ],
+  "segment_headlines": [
+    {
+      "claim": "Agents started 110M GitHub pull requests in September 2026, more than 40% of all PRs that month, up from 17% in March.",
+      "source_url": "https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/"
+    },
+    {
+      "claim": "SpaceX agreed to buy Cursor for $60B in stock (June 2026), the largest dev-tools acquisition ever.",
+      "source_url": "https://thenextweb.com/news/spacex-cursor-acquisition-official-60-billion"
+    },
+    {
+      "claim": "Claude Code's co-author trailer appeared on ~4% of public GitHub commits (~135K a day) by Feb 2026, when its run-rate passed $2.5B.",
+      "source_url": "https://gigazine.net/gsc_news/en/20260210-claude-code-github-commits-4-percent-20-percent"
+    },
+    {
+      "claim": "OpenAI Codex has merged ~8.9M public GitHub PRs, about 5x Cursor's or Copilot's ~1.6-1.7M, on the PRarena tracker.",
+      "source_url": "https://github.com/aavetis/PRarena"
+    },
+    {
+      "claim": "Codex went from under 1M weekly users in Feb 2026 to 5M+ by June.",
+      "source_url": "https://openai.com/index/codex-for-knowledge-work"
+    },
+    {
+      "claim": "OpenRouter processed 250T tokens in the last week of Nov 2026, ~46x a year earlier; open-weight labs' share of coding spend rose from 4% to 34%.",
+      "source_url": "https://openrouter.ai/state-of-ai-2026.md"
+    },
+    {
+      "claim": "App builders are scaling on revenue: Lovable at ~$400M ARR with 146 staff (Feb 2026) and a $13.3B valuation (Aug 2026); Replit valued at $9B (Mar 2026).",
+      "source_url": "https://techcrunch.com/2026/03/11/lovable-says-it-added-100m-in-revenue-last-month-alone-with-just-146-employees/"
+    },
+    {
+      "claim": "Cognition (Devin + Windsurf) nearly doubled to a $48B valuation in Sept 2026 on revenue nearing $900M.",
+      "source_url": "https://siliconangle.com/2026/09/08/ai-coding-startup-cognition-raises-2b-at-48b-valuation-as-revenue-nears-900m/"
+    }
+  ]
+}

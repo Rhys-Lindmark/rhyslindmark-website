@@ -1,0 +1,664 @@
+{
+  "segment": "Databases & backend",
+  "companies": [
+    {
+      "name": "Supabase",
+      "url": "https://supabase.com",
+      "subcategory": "Postgres backend-as-a-service",
+      "one_liner": "Open-source Postgres platform (db, auth, storage, edge functions); default backend for Lovable, Bolt and other vibe-coding tools.",
+      "status": "independent",
+      "funding_total_usd": null,
+      "last_valuation_usd": 10500000000,
+      "last_round": "Series F $500M at $10.5B post, 2026-06; plus $150M led by GIC (valuation undisclosed), 2026-10",
+      "metrics": [
+        {
+          "label": "Developers on platform",
+          "value": 13000000,
+          "unit": "developers",
+          "display": "13M+",
+          "as_of": "2026-10",
+          "source_url": "https://www.webull.com/news/15678771187762176",
+          "source_type": "company",
+          "note": "Was ~10M in June 2026 (Series F post)"
+        },
+        {
+          "label": "New users per month",
+          "value": 1000000,
+          "unit": "users/month",
+          "display": "1M+/mo",
+          "as_of": "2026-10",
+          "source_url": "https://www.webull.com/news/15678771187762176",
+          "source_type": "company",
+          "note": ""
+        },
+        {
+          "label": "Databases created per month",
+          "value": 4000000,
+          "unit": "dbs/month",
+          "display": "~4M/mo (~130K/day)",
+          "as_of": "2026-10",
+          "source_url": "https://www.webull.com/news/15678771187762176",
+          "source_type": "company",
+          "note": "Per-day figure is derived (4M/30)"
+        },
+        {
+          "label": "Share of new databases created by AI agents/tools",
+          "value": 70,
+          "unit": "%",
+          "display": "70%",
+          "as_of": "2026-10",
+          "source_url": "https://www.webull.com/news/15678771187762176",
+          "source_type": "company",
+          "note": "Was 'more than 60%' in June 2026"
+        },
+        {
+          "label": "Database launch growth",
+          "value": 600,
+          "unit": "% YoY",
+          "display": "+600% YoY",
+          "as_of": "2026-06",
+          "source_url": "https://supabase.com/blog/series-f",
+          "source_type": "company",
+          "note": "Credited to Claude Code and Codex in TechCrunch coverage"
+        },
+        {
+          "label": "ARR",
+          "value": 170000000,
+          "unit": "USD",
+          "display": "~$170M",
+          "as_of": "2026-05",
+          "source_url": "https://sacra.com/research/supabase-170m-year-growing-221-yoy/",
+          "source_type": "estimate",
+          "note": "Sacra estimate; ~$101M at end of 2025, ~$70M Oct 2025"
+        }
+      ],
+      "agent_note": "Supabase says 70% of its ~4M new databases a month are now created by agents or AI tools (Claude Code, Codex, Lovable, Bolt, Replit), up from >60% in June 2026; it bought Turso in Oct 2026 to serve per-agent databases."
+    },
+    {
+      "name": "Neon",
+      "url": "https://neon.com",
+      "subcategory": "Serverless Postgres",
+      "one_liner": "Serverless, branchable Postgres that spins up in under a second; backs Replit Agent and other agent platforms.",
+      "status": "acquired by Databricks (announced 2025-05, ~$1B)",
+      "funding_total_usd": null,
+      "last_valuation_usd": 1000000000,
+      "last_round": "Acquisition by Databricks, 2025-05 (~$1B reported)",
+      "metrics": [
+        {
+          "label": "Acquisition price",
+          "value": 1000000000,
+          "unit": "USD",
+          "display": "~$1B",
+          "as_of": "2025-05",
+          "source_url": "https://finance.yahoo.com/news/databricks-buy-open-source-database-120751104.html",
+          "source_type": "press",
+          "note": "Reported price; Databricks blog did not disclose terms"
+        },
+        {
+          "label": "Share of databases created by AI agents",
+          "value": 80,
+          "unit": "%",
+          "display": ">80%",
+          "as_of": "2025-05",
+          "source_url": "https://www.databricks.com/blog/databricks-neon",
+          "source_type": "company",
+          "note": "Up from 30% at GA in 2024; agents created 4x more dbs than humans"
+        },
+        {
+          "label": "Databases created per day from Replit alone",
+          "value": 60000,
+          "unit": "dbs/day",
+          "display": "50-70K/day",
+          "as_of": "2026-10",
+          "source_url": "https://workos.com/blog/init-fireside-recap-nikita-shamgunov-neon-databricks",
+          "source_type": "company",
+          "note": "Exec's hedged estimate at an Oct 7, 2026 fireside; Replit made ~10/day before Replit Agent, one-day spike of 13K"
+        },
+        {
+          "label": "Driver downloads per week",
+          "value": 5000000,
+          "unit": "downloads/week",
+          "display": "~5M/wk",
+          "as_of": "2026-10",
+          "source_url": "https://workos.com/blog/init-fireside-recap-nikita-shamgunov-neon-databricks",
+          "source_type": "company",
+          "note": "MCP/skills adoption growing ~20%+ week over week"
+        },
+        {
+          "label": "Revenue growth since acquisition",
+          "value": 10,
+          "unit": "x",
+          "display": ">10x",
+          "as_of": "2026-10",
+          "source_url": "https://workos.com/blog/init-fireside-recap-nikita-shamgunov-neon-databricks",
+          "source_type": "company",
+          "note": "Exec called this a sandbag; absolute revenue not disclosed"
+        }
+      ],
+      "agent_note": "Neon was the first database to publish agent share: over 80% of its databases were created by AI agents by May 2025, and Replit alone now drives an estimated 50-70K databases a day."
+    },
+    {
+      "name": "Turso",
+      "url": "https://turso.tech",
+      "subcategory": "Edge SQLite / per-agent databases",
+      "one_liner": "SQLite-based (libSQL) database built for very high counts of small, per-user or per-agent databases.",
+      "status": "acquired by Supabase (2026-10)",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": "Acquired by Supabase, 2026-10 (terms undisclosed)",
+      "metrics": [
+        {
+          "label": "Acquisition announced",
+          "value": null,
+          "unit": "date",
+          "display": "Oct 2, 2026",
+          "as_of": "2026-10",
+          "source_url": "https://www.webull.com/news/15678771187762176",
+          "source_type": "company",
+          "note": "Price not disclosed; founder Glauber Costa becomes Supabase Head of Agentic Services"
+        }
+      ],
+      "agent_note": "Supabase bought Turso specifically for on-demand per-agent databases (customers include Mastra, CTO.new)."
+    },
+    {
+      "name": "PlanetScale",
+      "url": "https://planetscale.com",
+      "subcategory": "Managed MySQL (Vitess) and Postgres",
+      "one_liner": "High-performance managed MySQL and Postgres, now adding sharded Postgres (Neki).",
+      "status": "independent",
+      "funding_total_usd": 105000000,
+      "last_valuation_usd": null,
+      "last_round": "Series C $50M, 2021-11",
+      "metrics": [
+        {
+          "label": "Total funding",
+          "value": 105000000,
+          "unit": "USD",
+          "display": "$105M",
+          "as_of": "2021-11",
+          "source_url": "https://sacra.com/c/planetscale/",
+          "source_type": "estimate",
+          "note": "No new round disclosed through Oct 2026 per press"
+        }
+      ],
+      "agent_note": "No sourced agent-share figure; product news in 2026 includes Neki sharded Postgres (Sept 2026) and a Stripe Projects partnership."
+    },
+    {
+      "name": "Convex",
+      "url": "https://convex.dev",
+      "subcategory": "Reactive backend-as-a-service",
+      "one_liner": "TypeScript-native reactive database plus backend functions, pitched as the backend for agent-written software.",
+      "status": "independent",
+      "funding_total_usd": 110500000,
+      "last_valuation_usd": null,
+      "last_round": "Series B $57M led by Insight Partners, 2026-08",
+      "metrics": [
+        {
+          "label": "Applications powered",
+          "value": 2000000,
+          "unit": "apps",
+          "display": "~2M",
+          "as_of": "2026-08",
+          "source_url": "https://siliconangle.com/2026/08/04/convex-reels-57m-ai-optimized-application-backend/",
+          "source_type": "press",
+          "note": ""
+        },
+        {
+          "label": "Total funding",
+          "value": 110500000,
+          "unit": "USD",
+          "display": "$110.5M",
+          "as_of": "2026-08",
+          "source_url": "https://siliconangle.com/2026/08/04/convex-reels-57m-ai-optimized-application-backend/",
+          "source_type": "press",
+          "note": ""
+        }
+      ],
+      "agent_note": "Convex positions its Series B explicitly around agent-written software; no agent share of apps disclosed."
+    },
+    {
+      "name": "MongoDB Atlas",
+      "url": "https://www.mongodb.com/atlas",
+      "subcategory": "Managed document database",
+      "one_liner": "MongoDB's cloud database service, ~77% of MongoDB revenue.",
+      "status": "public (NASDAQ: MDB)",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": "Public",
+      "metrics": [
+        {
+          "label": "Total quarterly revenue (Q3 FY27)",
+          "value": 781700000,
+          "unit": "USD/quarter",
+          "display": "$781.7M (+24% YoY)",
+          "as_of": "2026-10",
+          "source_url": "https://finviz.com/news/428783/mongodb-inc-announces-third-quarter-fiscal-2027-financial-results",
+          "source_type": "filing",
+          "note": "Quarter ended Oct 31, 2026"
+        },
+        {
+          "label": "Atlas quarterly revenue",
+          "value": 605420000,
+          "unit": "USD/quarter",
+          "display": "~$605M (+29% YoY)",
+          "as_of": "2026-10",
+          "source_url": "https://www.zacks.com/stock/news/3038860/mdb-q3-earnings-beat-estimates-on-atlas-ea-strength-outlook-raised",
+          "source_type": "press",
+          "note": "Sixth straight quarter of ~29% Atlas growth"
+        },
+        {
+          "label": "Customers",
+          "value": 71900,
+          "unit": "customers",
+          "display": "71.9K",
+          "as_of": "2026-10",
+          "source_url": "https://finviz.com/news/428783/mongodb-inc-announces-third-quarter-fiscal-2027-financial-results",
+          "source_type": "filing",
+          "note": "~3,100 at >$100K ARR"
+        },
+        {
+          "label": "FY27 revenue guidance",
+          "value": 3057500000,
+          "unit": "USD",
+          "display": "$3.055-3.060B",
+          "as_of": "2026-12",
+          "source_url": "https://finviz.com/news/428783/mongodb-inc-announces-third-quarter-fiscal-2027-financial-results",
+          "source_type": "filing",
+          "note": "Midpoint used as value"
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Firebase",
+      "url": "https://firebase.google.com",
+      "subcategory": "Google backend-as-a-service",
+      "one_liner": "Google's BaaS (Firestore, Auth, Hosting) now tied into AI Studio and Antigravity for prompt-to-app building.",
+      "status": "part of Google (acquired 2014)",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": "",
+      "metrics": [
+        {
+          "label": "Firebase Studio workspaces created in first ~month",
+          "value": 1500000,
+          "unit": "workspaces",
+          "display": "1.5M+",
+          "as_of": "2025-05",
+          "source_url": "https://firebase.blog/posts/2025/05/studio-updates-from-io",
+          "source_type": "company",
+          "note": "No 2026 usage figure found"
+        }
+      ],
+      "agent_note": "At I/O 2026 Google made Agent Skills for Firebase default in Android Studio and wired Firebase into AI Studio's one-prompt full-stack builds (https://firebase.blog/posts/2026/05/google-io-2026-announcements)."
+    },
+    {
+      "name": "Prisma (Prisma Postgres)",
+      "url": "https://www.prisma.io",
+      "subcategory": "ORM + managed Postgres",
+      "one_liner": "Popular TypeScript ORM that added managed Prisma Postgres with instant, agent-provisioned databases.",
+      "status": "independent",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": "",
+      "metrics": [],
+      "agent_note": "Prisma launched instant Postgres provisioning for AI coding agents in Feb 2025 (https://prisma.io/blog/announcing-prisma-postgres-for-ai-coding-agents); no usage counts published."
+    },
+    {
+      "name": "Upstash",
+      "url": "https://upstash.com",
+      "subcategory": "Serverless Redis / Kafka / vector",
+      "one_liner": "Pay-per-request serverless Redis, queues (QStash) and vector database.",
+      "status": "independent",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": "",
+      "metrics": [
+        {
+          "label": "ARR",
+          "value": 1000000,
+          "unit": "USD",
+          "display": "$1M",
+          "as_of": "2024-02",
+          "source_url": "https://techcrunch.com/2024/02/08/upstashs-serverless-data-platform-hits-arr-of-1m-just-two-years-after-seed-funding",
+          "source_type": "press",
+          "note": "Old figure; nothing newer found"
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "InstantDB",
+      "url": "https://www.instantdb.com",
+      "subcategory": "Realtime client-side database",
+      "one_liner": "Firebase-like realtime database with relational queries, marketed for AI-built apps.",
+      "status": "independent",
+      "funding_total_usd": 3400000,
+      "last_valuation_usd": null,
+      "last_round": "Seed $3.4M led by SV Angel and Y Combinator, 2024-10",
+      "metrics": [
+        {
+          "label": "Seed round",
+          "value": 3400000,
+          "unit": "USD",
+          "display": "$3.4M",
+          "as_of": "2024-10",
+          "source_url": "https://www.everydev.ai/developers/instantdb",
+          "source_type": "estimate",
+          "note": "Aggregator listing"
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Clerk",
+      "url": "https://clerk.com",
+      "subcategory": "Auth / user management",
+      "one_liner": "Drop-in auth and user management for React/Next.js, now pushing agent identity.",
+      "status": "independent",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": "Series C $50M led by Menlo and Anthropic's Anthology Fund, 2025",
+      "metrics": [
+        {
+          "label": "Series C",
+          "value": 50000000,
+          "unit": "USD",
+          "display": "$50M",
+          "as_of": "2025-10",
+          "source_url": "https://clerk.com/blog/series-c",
+          "source_type": "company",
+          "note": "Sources date it between Jul and Oct 2025"
+        },
+        {
+          "label": "Managed end users",
+          "value": 200000000,
+          "unit": "users",
+          "display": "200M+",
+          "as_of": "2025-10",
+          "source_url": "https://yespress.io/clerk-com",
+          "source_type": "estimate",
+          "note": "Aggregator citing company; across 15K+ apps"
+        }
+      ],
+      "agent_note": "Clerk's Series C is framed around agent identity, co-led by Anthropic's Anthology Fund."
+    },
+    {
+      "name": "WorkOS",
+      "url": "https://workos.com",
+      "subcategory": "Enterprise auth (SSO, SCIM, AuthKit)",
+      "one_liner": "APIs that make apps enterprise-ready; auth for most leading AI labs and AI apps.",
+      "status": "independent",
+      "funding_total_usd": null,
+      "last_valuation_usd": 2000000000,
+      "last_round": "Series C $100M at $2B led by Meritech and Sapphire, 2026-03",
+      "metrics": [
+        {
+          "label": "Valuation",
+          "value": 2000000000,
+          "unit": "USD",
+          "display": "$2B",
+          "as_of": "2026-03",
+          "source_url": "https://workos.com/blog/series-c",
+          "source_type": "company",
+          "note": ""
+        },
+        {
+          "label": "ARR",
+          "value": 100000000,
+          "unit": "USD",
+          "display": "~$100M",
+          "as_of": "2026-10",
+          "source_url": "https://sacra.com/chat/h/60fe437f-06f7-4193-be39-20fa17ffd514/",
+          "source_type": "estimate",
+          "note": "Single Sacra source, unverified; Sacra had ~$30M in Oct 2025"
+        },
+        {
+          "label": "API requests",
+          "value": null,
+          "unit": "requests/month",
+          "display": "Billions/mo",
+          "as_of": "2026-03",
+          "source_url": "https://workos.com/blog/series-c",
+          "source_type": "company",
+          "note": "Customers include OpenAI, Anthropic, xAI, Cursor, Perplexity, Replit, Vercel"
+        }
+      ],
+      "agent_note": "WorkOS's customer list is dominated by AI labs and AI apps, which drove its valuation doubling in 2026."
+    },
+    {
+      "name": "Auth0 (Okta)",
+      "url": "https://auth0.com",
+      "subcategory": "Developer auth / customer identity",
+      "one_liner": "Okta's developer-facing customer identity platform, adding Auth for AI agents and agentic commerce.",
+      "status": "acquired by Okta (2021)",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": "",
+      "metrics": [],
+      "agent_note": "Auth0 is launching identity for AI agents and checkout via AI assistants (https://www.okta.com/en-gb/newsroom/press-releases/auth0-launches-new-identity-innovations/); no usage figures found."
+    },
+    {
+      "name": "Resend",
+      "url": "https://resend.com",
+      "subcategory": "Transactional email API",
+      "one_liner": "Developer-first email API (and React Email), widely used by vibe-coded apps.",
+      "status": "independent",
+      "funding_total_usd": 21000000,
+      "last_valuation_usd": null,
+      "last_round": "Series A $18M led by a16z, 2024-12",
+      "metrics": [
+        {
+          "label": "Users",
+          "value": 1000000,
+          "unit": "users",
+          "display": "1M",
+          "as_of": "2025-12",
+          "source_url": "https://resend.com/blog/1-million-users",
+          "source_type": "company",
+          "note": "Up from 249K at start of 2025"
+        },
+        {
+          "label": "Emails sent per day",
+          "value": null,
+          "unit": "emails/day",
+          "display": "Tens of millions/day",
+          "as_of": "2025-12",
+          "source_url": "https://resend.com/blog/1-million-users",
+          "source_type": "company",
+          "note": ""
+        },
+        {
+          "label": "Revenue growth 2025",
+          "value": 5,
+          "unit": "x",
+          "display": "5x",
+          "as_of": "2025-12",
+          "source_url": "https://resend.com/blog/1-million-users",
+          "source_type": "company",
+          "note": ""
+        },
+        {
+          "label": "Weekly npm downloads",
+          "value": 1400000,
+          "unit": "downloads/week",
+          "display": "1.4M/wk",
+          "as_of": "2025-12",
+          "source_url": "https://resend.com/blog/1-million-users",
+          "source_type": "company",
+          "note": "Up from 189K"
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Temporal",
+      "url": "https://temporal.io",
+      "subcategory": "Durable execution / workflows",
+      "one_liner": "Open-source durable execution engine; the reliability layer for long-running AI agents (OpenAI, Snap).",
+      "status": "independent",
+      "funding_total_usd": 1200000000,
+      "last_valuation_usd": 12550000000,
+      "last_round": "Series E $550M at $12.55B co-led by Lightspeed, 2026-09",
+      "metrics": [
+        {
+          "label": "Billable actions on Temporal Cloud",
+          "value": 1900000000000,
+          "unit": "actions/month",
+          "display": "1.9T/mo (+350% YoY)",
+          "as_of": "2026-08",
+          "source_url": "https://temporal.io/blog/temporal-raises-usd550m-series-e-at-usd12-55b-valuation-ai",
+          "source_type": "company",
+          "note": ""
+        },
+        {
+          "label": "Paying customers",
+          "value": 4300,
+          "unit": "customers",
+          "display": "4,300+ (+139% YoY)",
+          "as_of": "2026-09",
+          "source_url": "https://temporal.io/blog/temporal-raises-usd550m-series-e-at-usd12-55b-valuation-ai",
+          "source_type": "company",
+          "note": ""
+        },
+        {
+          "label": "Open-source installs",
+          "value": 43000000,
+          "unit": "installs",
+          "display": "43M+",
+          "as_of": "2026-09",
+          "source_url": "https://temporal.io/blog/temporal-raises-usd550m-series-e-at-usd12-55b-valuation-ai",
+          "source_type": "company",
+          "note": ""
+        },
+        {
+          "label": "Net dollar retention",
+          "value": 200,
+          "unit": "%",
+          "display": ">200%",
+          "as_of": "2026-09",
+          "source_url": "https://temporal.io/blog/temporal-raises-usd550m-series-e-at-usd12-55b-valuation-ai",
+          "source_type": "company",
+          "note": "Revenue run rate up >200% YoY"
+        },
+        {
+          "label": "Valuation",
+          "value": 12550000000,
+          "unit": "USD",
+          "display": "$12.55B",
+          "as_of": "2026-09",
+          "source_url": "https://temporal.io/blog/temporal-raises-usd550m-series-e-at-usd12-55b-valuation-ai",
+          "source_type": "company",
+          "note": "Up from $5B in Feb 2026 and $1.72B in Mar 2025; total funding ~$1.2B per https://thenextweb.com/news/temporal-550m-series-e-12-55bn-valuation-lightspeed"
+        }
+      ],
+      "agent_note": "OpenAI's Temporal usage grew 60x in under a year; 1.86T of 9.1T lifetime actions (as of Feb 2026) came from AI-native companies (https://temporal.io/blog/temporal-raises-usd300m-series-d-at-a-usd5b-valuation)."
+    },
+    {
+      "name": "Inngest",
+      "url": "https://www.inngest.com",
+      "subcategory": "Durable workflows / background jobs",
+      "one_liner": "Event-driven durable functions and AgentKit for TypeScript developers.",
+      "status": "independent",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": "Series A $21M led by Altimeter, 2025-09",
+      "metrics": [
+        {
+          "label": "Series A",
+          "value": 21000000,
+          "unit": "USD",
+          "display": "$21M",
+          "as_of": "2025-09",
+          "source_url": "https://inngest.com/blog/announcing-inngest-series-a",
+          "source_type": "company",
+          "note": ""
+        },
+        {
+          "label": "Executions per day",
+          "value": 100000000,
+          "unit": "executions/day",
+          "display": "100M+/day",
+          "as_of": "2026",
+          "source_url": "https://yespress.io/inngest",
+          "source_type": "estimate",
+          "note": "Third-party profile, unverified; customers include SoundCloud, Resend, Replit"
+        }
+      ],
+      "agent_note": ""
+    },
+    {
+      "name": "Trigger.dev",
+      "url": "https://trigger.dev",
+      "subcategory": "Background jobs / agent runtime",
+      "one_liner": "Open-source background jobs and long-running AI agent runtime for TypeScript.",
+      "status": "independent",
+      "funding_total_usd": null,
+      "last_valuation_usd": null,
+      "last_round": "Series A $16M led by Standard Capital, 2025-12",
+      "metrics": [
+        {
+          "label": "Developers",
+          "value": 30000,
+          "unit": "developers",
+          "display": "30K+",
+          "as_of": "2025-12",
+          "source_url": "https://trigger.dev/blog/series-a",
+          "source_type": "company",
+          "note": ""
+        },
+        {
+          "label": "Agent runs per month",
+          "value": null,
+          "unit": "runs/month",
+          "display": "Hundreds of millions/mo",
+          "as_of": "2025-12",
+          "source_url": "https://trigger.dev/blog/series-a",
+          "source_type": "company",
+          "note": ""
+        },
+        {
+          "label": "Series A",
+          "value": 16000000,
+          "unit": "USD",
+          "display": "$16M",
+          "as_of": "2025-12",
+          "source_url": "https://trigger.dev/blog/series-a",
+          "source_type": "company",
+          "note": ""
+        }
+      ],
+      "agent_note": "Trigger.dev repositioned around running AI agents, executing hundreds of millions of agent runs a month."
+    }
+  ],
+  "segment_headlines": [
+    {
+      "claim": "Supabase now adds ~4M databases a month (~130K/day) and says 70% are created by AI agents or AI tools (Oct 2026).",
+      "source_url": "https://www.webull.com/news/15678771187762176"
+    },
+    {
+      "claim": "Over 80% of Neon databases were created by AI agents by May 2025, up from 30% a year earlier.",
+      "source_url": "https://www.databricks.com/blog/databricks-neon"
+    },
+    {
+      "claim": "Replit Agent alone drives an estimated 50-70K new Neon databases per day, versus ~10/day before the agent launched (Oct 2026).",
+      "source_url": "https://workos.com/blog/init-fireside-recap-nikita-shamgunov-neon-databricks"
+    },
+    {
+      "claim": "Supabase's valuation went $2B (Apr 2025) to $5B (Oct 2025) to $10.5B (Jun 2026) as database launches grew 600% YoY.",
+      "source_url": "https://techcrunch.com/2026/06/05/supabase-doubles-valuation-to-10b-in-8-months/"
+    },
+    {
+      "claim": "Temporal's valuation rose from $1.72B to $12.55B in 18 months; Temporal Cloud processed 1.9T actions in Aug 2026, up 350% YoY.",
+      "source_url": "https://temporal.io/blog/temporal-raises-usd550m-series-e-at-usd12-55b-valuation-ai"
+    },
+    {
+      "claim": "Lovable, a top Supabase driver, was creating ~1M new projects a week by June 2026.",
+      "source_url": "https://techcrunch.com/2026/06/09/lovable-says-it-has-hit-500m-in-annualized-revenue-with-1-million-new-projects-a-week/"
+    },
+    {
+      "claim": "Consolidation around agent databases: Databricks bought Neon (~$1B, May 2025) and Supabase bought Turso (Oct 2026).",
+      "source_url": "https://www.webull.com/news/15678771187762176"
+    }
+  ]
+}

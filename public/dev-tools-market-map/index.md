@@ -1,0 +1,718 @@
+# Dev Tools Market Map, December 2026
+
+Updated December 14, 2026. Canonical page: https://ai.rhyslindmark.com/dev-tools-market-map · Data: https://ai.rhyslindmark.com/dev-tools-market-map/data.json
+
+Funding tables tell you who raised. This map counts the work instead: CI jobs, databases, sandboxes, deploys, downloads. Across all five stages the story is the same: coding agents became the fastest-growing user of developer infrastructure in 2026. They now start over 40% of GitHub pull requests and create most new databases on Supabase and Neon, and the CI, sandbox and hosting companies downstream of them grew 10x or more in a year.
+
+## Headline numbers
+
+- **>40%** of GitHub pull requests started by an AI agent (Sept 2026, up from 17% in March). Source: https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
+- **>90M** CI jobs a week on Blacksmith (up from ~5M in January 2026). Source: https://www.blacksmith.sh/blog/series-c
+- **70%** of new Supabase databases made by agents (4M+ databases a month, Oct 2026). Source: https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
+- **>50%** of Vercel deployments started by coding agents (June 2026, up from under 3% in late 2025). Source: https://vercel.com/blog/agentic-infrastructure
+
+## Share of work done by agents
+
+- Neon: >80% of databases created by AI agents (2025-05). Source: https://www.databricks.com/blog/databricks-neon
+- Supabase: 70% of new databases created by agents or AI tools (2026-10). Source: https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
+- Fly.io: ~2/3 of revenue from its largest customers is agent-native (2026-07). Source: https://fly.io/news/fly-io-launches-computers-for-agents/
+- GitHub Copilot: 55% of Copilot monthly users use agent features (2026-09). Source: https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
+- Vercel: >50% of deployments started by coding agents (2026-06). Source: https://vercel.com/blog/agentic-infrastructure
+- GitHub: >40% of pull requests started by an AI agent (2026-09). Source: https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
+- Modal: ~1/3 of revenue from agent sandboxes (2026-10). Source: https://siliconangle.com/2026/10/14/ai-cloud-startup-modal-raises-750m-at-15-75b-valuation/
+- Claude Code: ~4% of public GitHub commits carry its co-author line (2026-02). Source: https://newsletter.semianalysis.com/p/claude-code-is-the-inflection-point
+
+## AI coding
+
+IDEs, terminal and cloud agents, app builders, and the model routers behind them.
+
+### Cursor
+
+AI-native fork of VS Code with in-editor and background coding agents; the fastest-growing dev tool of the cycle. Status: acquired by SpaceX (closed 2026-08-14). Last round: Acquisition by SpaceX, 2026-06 (last priced VC round: $2.3B at $29.3B, 2025-11). Valuation: $60B.
+
+- Acquisition price: **$60B (all stock)** (2026-06-16; filing). https://www.sec.gov/Archives/edgar/data/0001181412/000162828026066880/spcx-20260930.htm
+- Valuation (last VC round): **$29.3B** (2025-11; press). https://www.outlookbusiness.com/deeptech/artificial-intelligence/ai-coding-start-up-anysphere-raises-23-billion-soaring-to-293-billion-valuation
+- Annualized revenue: **~$4B** (2026-05; estimate). https://sacra.com/c/cursor
+- Merged agent PRs on GitHub (cumulative): **1.72M merged (94.7% of 1.82M ready PRs)** (2026-12-14 (fetched; tracker shows no timestamp); estimate). https://github.com/aavetis/PRarena
+- Revenue recognized Aug 14 to Sep 30, 2026: **$608M** (2026-09; filing). https://www.sec.gov/Archives/edgar/data/0001181412/000162828026066880/spcx-20260930.htm
+
+### Claude Code
+
+Anthropic's terminal-first agentic coding tool (also IDE, desktop, web); the main driver of Anthropic's 2026 revenue surge. Status: product of Anthropic. Last round: Anthropic Series H ($65B at $965B post), 2026-05. Valuation: $965B.
+
+- Claude Code run-rate revenue: **>$2.5B** (2026-02; company). https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+- Share of public GitHub commits: **~4% of public commits (~135K commits/day)** (2026-02; estimate). https://newsletter.semianalysis.com/p/claude-code-is-the-inflection-point
+- Anthropic company run-rate revenue: **>$47B** (2026-05; press). https://www.eweek.com/news/anthropic-965b-valuation-claude-ai-startup/
+- Anthropic valuation: **$965B** (2026-05-27; press). https://www.eweek.com/news/anthropic-965b-valuation-claude-ai-startup/
+
+### OpenAI Codex
+
+OpenAI's coding agent across CLI, IDE extension, desktop app and cloud; increasingly used by non-developers. Status: product of OpenAI.
+
+- Weekly active users: **5M+ WAU (6x since Feb 2026)** (2026-06-02; company). https://openai.com/index/codex-for-knowledge-work
+- Codex + ChatGPT Work weekly users: **8M+ (combined)** (2026-07-14; company). https://thenewstack.io/tns-daily/july-14-2026/
+- Merged agent PRs on GitHub (cumulative): **8.86M merged (91.1% of 9.73M ready PRs)** (2026-12-14 (fetched); estimate). https://github.com/aavetis/PRarena
+
+### GitHub Copilot
+
+Microsoft/GitHub's coding assistant, now with a cloud coding agent you assign issues to. Status: product of Microsoft (public, MSFT).
+
+- Paid subscribers: **4.7M paid (+75% YoY)** (2026-01; company). https://techcrunch.com/2026/01/29/satya-nadella-insists-people-are-using-microsofts-copilot-ai-a-lot
+- All-time users: **20M+ all-time** (2025-07; company). https://techcrunch.com/2025/07/30/github-copilot-crosses-20-million-all-time-users/
+- Copilot MAU using agentic features: **55% (from 35% a year earlier); cloud agent usage +230% YoY** (2026-09; company). https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
+- Merged agent PRs on GitHub (cumulative): **1.59M merged (95.8% of 1.66M ready PRs)** (2026-12-14 (fetched); estimate). https://github.com/aavetis/PRarena
+
+Agents: GitHub says agents started 110M pull requests in Sept 2026, more than 40% of all PRs that month; coverage flags strain on GitHub infrastructure (https://xenospectrum.com/en/github-octoverse-2026-agent-surge-infrastructure-strain/).
+
+### Cognition (Devin + Windsurf)
+
+Maker of the autonomous engineer Devin; bought the Windsurf IDE in July 2025. Status: independent. Last round: $2B+ at $48B, 2026-09. Valuation: $48B.
+
+- Valuation: **$48B** (2026-09-08; press). https://siliconangle.com/2026/09/08/ai-coding-startup-cognition-raises-2b-at-48b-valuation-as-revenue-nears-900m/
+- Run-rate revenue: **>$1B** (2026-09-25; company). https://cognition.com/blog/1b-run-rate
+- Devin merged PRs on GitHub (cumulative): **265K merged (67.5% of 392K ready PRs)** (2026-12-14 (fetched); estimate). https://github.com/aavetis/PRarena
+
+### Google Antigravity / Jules
+
+Google's agentic development platform (desktop app, CLI, SDK); absorbed Gemini CLI in May 2026. Status: product of Google (public, GOOGL).
+
+- Gemini CLI GitHub stars: **100K+ stars, 6K+ merged PRs, 'millions of users'** (2026-05-19; company). https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/
+- Jules merged agent PRs (cumulative): **200K merged (83.4% of 240K ready PRs)** (2026-12-14 (fetched); estimate). https://github.com/aavetis/PRarena
+
+### Lovable
+
+Stockholm-based prompt-to-full-stack-app builder; the fastest software company to $100M ARR. Status: independent. Last round: Series C ($400M), 2026-08. Valuation: $13B.
+
+- Annual run-rate revenue: **$600M+** (2026-09-24; press). https://techcrunch.com/2026/09/24/lovables-annualized-revenue-crosses-600m-as-vibe-coding-takes-off/
+- Valuation: **$13.3B** (2026-08-12; press). https://www.vktr.com/ai-platforms/lovable-raises-400-million-at-133-billion-valuation/
+- New projects per week: **1M/week** (2026-06; press). https://techcrunch.com/2026/06/09/lovable-says-it-has-hit-500m-in-annualized-revenue-with-1-million-new-projects-a-week/
+
+### Replit
+
+Browser IDE turned agent-driven app builder with built-in hosting, DBs and deploys. Status: independent. Last round: Series D ($400M), 2026-03. Valuation: $9B.
+
+- Valuation: **$9B** (2026-03-12; press). https://siliconangle.com/2026/03/12/vibe-coding-startup-replit-closes-400m-round-9b-valuation/
+- Annualized revenue: **~$525M** (2026-04; estimate). https://sacra.com/research/replit
+
+### v0 (Vercel)
+
+Vercel's prompt-to-UI/app builder that feeds deploys into Vercel's hosting cloud. Status: product of Vercel. Last round: Series F ($300M), 2025-09. Valuation: $9.3B.
+
+- v0 users (cumulative): **4M+** (2026-02; estimate). https://sacra.com/research/vercel
+
+Agents: Rauch credits AI agents for Vercel's revenue surge: agent-built apps become Vercel deploys.
+
+### Bolt.new
+
+In-browser full-stack app builder running on StackBlitz WebContainers. Status: independent.
+
+- ARR: **~$40M** (2025-03; estimate). https://sacra.com/research/bolt-new
+- Registered users: **5M registered** (2025-05; estimate). https://www.getpanto.ai/blog/bolt-new-statistics
+
+### Factory
+
+Enterprise 'Droids' coding agents that run across IDE, CLI, CI and Slack. Status: independent. Last round: $200M at $5B, 2026-09. Valuation: $5B.
+
+- Valuation: **$5B** (2026-09-15; press). https://www.hpcwire.com/aiwire/2026/09/15/factory-raises-200m-at-5b-valuation-to-scale-enterprise-software-platform/
+- Annualized revenue: **~$60M** (2026-03; estimate). https://sacra.com/research/factory
+
+### Amp
+
+Frontier coding agent spun out of Sourcegraph as Amp Inc. Status: independent (spun out of Sourcegraph 2025-12-02). Last round: No standalone round disclosed (Sourcegraph: $125M at $2.625B, 2021-07).
+
+- Spin-out date: **Dec 2, 2025** (2025-12-02; company). https://ampcode.com/news/amp-inc
+
+### Warp
+
+Terminal rebuilt as an 'Agentic Development Environment', open-sourced in April 2026. Status: independent. Last round: Series B ($50M, Sequoia), 2023-06. Raised: $73M.
+
+- Agents run daily: **2M agents/day; 15x revenue growth** (2025-07; company). https://www.warp.dev/blog/agentic-development-environment-two-million-agents
+- Total funding: **$73M** (2023-06; estimate). https://sacra.com/c/warp
+
+### Cline
+
+Open-source, bring-your-own-model coding agent for VS Code and other editors. Status: independent (CB Insights lists an unconfirmed Jan 2026 'reverse acqui-hire'). Last round: Seed + Series A ($32M), 2025-07. Raised: $32M.
+
+- Installs: **5M+ (third parties cite 8-11M by late 2026)** (2026-01; company). https://cline.bot/blog/5m-installs-1m-open-source-grant-program
+- ARR: **~$5M** (2025-08; estimate). https://sacra.com/c/cline
+
+### Kilo Code
+
+Open-source VS Code/JetBrains coding agent co-founded by GitLab's ex-CEO; a top OpenRouter app by tokens. Status: independent (one unconfirmed report of an Anaconda acquisition, 2026-07). Last round: Seed ($8M), 2025-12. Raised: $8M.
+
+- Seed funding: **$8M** (2025-12-10; company). https://www.businesswire.com/news/home/20251210195261/en
+- Tokens processed (cumulative): **40T+ tokens; 3M+ downloads** (2026 (mid-year); estimate). https://rywalker.com/research/kilo
+
+### Augment Code
+
+Context-engine coding agent aimed at large enterprise codebases. Status: independent. Last round: Series B ($227M), 2024-04. Raised: $252M.
+
+- Total funding: **$252M** (2024-04; company). https://www.augmentcode.com/blog/augment-inc-raises-227-million
+- ARR: **~$20M** (2025-10; estimate). https://redreamality.com/ja/garden/questions/augment-code-investor-breakdown/
+
+### Zed
+
+High-performance Rust code editor with built-in agents and the Agent Client Protocol. Status: independent. Last round: Series B ($32M, Sequoia), 2025-08. Raised: $42M.
+
+- Monthly active developers: **150K MAD** (2025-08; company). https://sequoiacap.com/article/partnering-with-zed-the-ai-powered-code-editor-built-from-scratch/
+- Total funding: **>$42M** (2025-08-20; company). https://www.businesswire.com/news/home/20250820782241/en
+
+### OpenRouter
+
+Unified API and router across hundreds of LLMs; programming is its largest workload. Status: independent.
+
+- Weekly tokens: **250T tokens/week** (2026-11 (last full week); company). https://openrouter.ai/state-of-ai-2026.md
+- Tokens processed (12 months): **3.13 quadrillion (25x YoY)** (2025-12 to 2026-11; company). https://openrouter.ai/state-of-ai-2026.md
+- Programming share of tokens: **>50% (from 11% at start of 2025)** (2025-12; press). https://dataconomy.com/?p=90673
+- Anthropic share of coding spend: **39% (76% at Jan peak)** (2026-11-09 (week); company). https://openrouter.ai/state-of-ai-2026.md
+
+## Source control, CI & review
+
+Where agent output gets checked: repos, CI runners, build caches and AI code review.
+
+### GitHub
+
+Dominant code host; Actions is the default CI for most repos. Status: acquired by Microsoft (2018).
+
+- GitHub Actions jobs per year: **45.4B (124M/day)** (2025-10 to 2026-09; company). https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
+- GitHub Actions minutes per year: **11.5B** (2024-09 to 2025-08; company). https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/
+- Merged pull requests per year: **1.3B (3.5M/day)** (2025-10 to 2026-09; company). https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
+- Commits per year: **34.3B** (2025-10 to 2026-09; company). https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
+- Share of PRs started by an AI agent: **>40%** (2026-09; company). https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
+- Developers on GitHub: **225M+** (2026-09; company). https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
+- Hosted runner price cut: **up to ~39-40% cheaper** (2026-01-01; company). https://github.blog/changelog/2025-12-16-coming-soon-simpler-pricing-and-a-better-experience-for-github-actions/
+
+Agents: Actions jobs grew ~3.2x in a year (14.0B to 45.4B) while agent-started PRs rose from 17% to over 40% of all PRs between March and September 2026.
+
+### Blacksmith
+
+Drop-in faster, cheaper GitHub Actions runners on bare-metal gaming CPUs. Status: independent. Last round: Series C ($66M, Sequoia), 2026-10. Raised: $125M. Valuation: $1B.
+
+- CI jobs per week: **>90M/week** (2026-10; company). https://www.blacksmith.sh/blog/series-c
+- Customers: **10,000+** (2026-10; press). https://siliconangle.com/2026/10/21/code-testing-startup-blacksmith-becomes-a-unicorn-after-raising-66m-in-series-c-funding/
+- Annualized revenue: **~$50M** (2026-07; estimate). https://sacra.com/research/software-factory-ci-bottleneck/
+- Series B valuation: **$550M** (2026-08 (raised 2026-03); press). https://siliconangle.com/2026/08/12/blacksmith-raises-45m-aid-ai-code-validation-agentic-development-grows/
+
+Agents: A single frontier-model launch in July 2026 lifted Blacksmith's CI volume more than 40% in one day, and Anthropic's validation workload grew 25x+ in six months (SiliconANGLE).
+
+### CodeRabbit
+
+Most widely installed AI pull-request reviewer. Status: independent. Last round: Series C ($143M), 2026-08. Valuation: $1.5B.
+
+- ARR: **$100M** (2026-11; company). https://coderabbit.ai/blog/coderabbit-100-million-arr
+- PRs reviewed per week: **3M+/week** (2026-11; company). https://coderabbit.ai/blog/coderabbit-100-million-arr
+- Customers: **20,000+** (2026-11; company). https://coderabbit.ai/blog/coderabbit-100-million-arr
+- Valuation: **$1.5B** (2026-08; press). https://www.financialcontent.com/article/bizwire-2026-8-12-coderabbit-raises-143-million-at-15-billion-valuation-and-introduces-agentic-change-management
+
+Agents: CodeRabbit says weekly PRs across its tracked users rose 128% YoY as coding agents produce more and larger PRs.
+
+### GitLab
+
+All-in-one DevSecOps platform, main GitHub alternative. Status: public (GTLB). Last round: IPO, 2021-10.
+
+- Quarterly revenue: **$293.6M (+20% YoY)** (Q3 FY27 (quarter ended 2026-10-31); filing). https://finviz.com/news/428815/gitlab-reports-third-quarter-fiscal-year-2027-financial-results
+- FY27 revenue guidance: **$1.156-1.158B** (2026-12-01; press). https://www.fool.com/investing/2026/12/02/why-gitlab-stock-skyrocketed-today/
+
+### Harness
+
+Enterprise 'AI for everything after code': CI/CD, feature flags, security, cost. Status: independent. Last round: Series E ($240M, Goldman Sachs Alternatives), 2025-12. Raised: $570M. Valuation: $5.5B.
+
+- ARR: **>$250M (50%+ YoY)** (2025; company). https://www.harness.io/press-and-news/harness-announces-240m-financing-round-led-by-goldman-sachs
+- Valuation: **$5.5B** (2025-12; press). https://techcrunch.com/2025/12/11/harness-hits-5-5b-valuation-with-240m-to-automate-ais-after-code-gap
+
+### Greptile
+
+AI code reviewer with full-codebase context; customers include Nvidia and Coinbase. Status: independent. Last round: Series B ($50M, Menlo), 2026-10. Valuation: $750M.
+
+- Share of GitHub PRs reviewed: **>1% of all GitHub PRs daily** (2026-10; company). https://www.greptile.com/blog/series-b
+- Valuation: **$750M** (2026-10; press). https://runtimewire.com/article/greptile-raises-50m-series-b-at-750m-valuation
+
+Agents: Pitches itself as the review layer that every coding agent's output is run through.
+
+### Graphite
+
+Stacked-diff code review and AI reviewer, used by Shopify, Snowflake, Figma. Status: acquired by Cursor (Anysphere) (announced 2025-12-19).
+
+- Acquisition: **Acquired by Cursor, terms undisclosed** (2025-12-19; press). https://techcrunch.com/2025/12/19/cursor-continues-acquisition-spree-with-graphite-deal
+
+Agents: Cursor bought Graphite because review became the bottleneck once AI sped up writing code; GitHub shipped its own stacked PRs in July 2026 (264K+ devs by Sept).
+
+### Depot
+
+Fast remote Docker builds, GitHub Actions runners, and its own Depot CI engine. Status: independent. Last round: Series A ($10M, Felicis/YC/Pioneer), 2026-03. Raised: $14M.
+
+- Builds accelerated in 2025: **100M+** (2025; company). https://depot.dev/blog/depot-2025-recap
+- Total funding: **$14.1M** (2026-03; estimate). https://sacra.com/c/depot/
+
+Agents: Depot launched agent sandboxes and pitches Depot CI as built for autonomous agents (Series A post).
+
+### Namespace
+
+High-performance runners for GitHub Actions, GitLab, CircleCI plus build caching and agent compute. Status: independent. Last round: Series B ($42M, Scale Venture Partners), 2026-10. Raised: $65M.
+
+- Total funding: **$65M** (2026-10; estimate). https://sacra.com/c/namespace/
+- Customers: **hundreds of engineering orgs** (2026-03; press). https://nea.com/blog/namespace-cicd-is-dead-agents-need-computers
+
+Agents: Its lead investor frames the thesis as 'CI/CD is dead, agents need computers', but no load figure is given.
+
+### RWX
+
+Agentic CI/CD platform with content-based caching (formerly Mint). Status: independent. Last round: Series A ($12M, Hyde Park), 2026-08.
+
+- Series A: **$12M** (2026-08; company). https://www.rwx.com/blog/series-a
+
+### Buildkite
+
+Hybrid CI used by large AI labs and monorepo shops; now selling per-second hosted agents. Status: independent. Raised: $53M.
+
+- Total funding: **$53M** (2026-12; estimate). https://sacra.com/research/software-factory-ci-bottleneck/
+- Hosted agent price: **$0.004/vCPU-min** (2026-12; estimate). https://sacra.com/research/software-factory-ci-bottleneck/
+
+Agents: Exposing more setup and troubleshooting via API/MCP to make headless CI usable by agents (InfoQ, Oct 2026).
+
+### CircleCI
+
+Long-running cloud CI vendor; no new round since 2021. Status: independent. Last round: Series F ($100M), 2021-05. Raised: $315M. Valuation: $1.7B.
+
+- Total funding: **$315M** (2021-05; estimate). https://sacra.com/c/circleci
+
+### Nx
+
+Monorepo build tool with remote caching and Nx Cloud distributed CI agents. Status: independent.
+
+- CI speedup vs GitHub Actions (vendor benchmark): **10.6x faster, 79% less compute** (2026; company). https://nx.dev/blog/nx-cloud-ci-public-beta
+
+Agents: Nx's 2026 roadmap says 2026 is the year Nx becomes infrastructure for autonomous AI agents; no usage figure published.
+
+### Qodo
+
+Multi-agent code review and governance (formerly CodiumAI). Status: independent. Last round: Series B ($70M, Qumra), 2026-03. Raised: $120M.
+
+- Total funding: **$120M** (2026-03; press). https://www.techcrunch.com/2026/03/30/qodo-bets-on-code-verification-as-ai-coding-scales-raises-70m/
+
+### Socket
+
+Detects malicious and risky open-source packages before they enter the codebase. Status: independent. Last round: Series C ($60M, Thrive), 2026-05. Raised: $125M. Valuation: $1B.
+
+- Valuation: **$1B** (2026-05; company). https://socket.dev/blog/socket-raises-60m-series-c-press-release
+
+Agents: Raise framed around securing AI-generated code (Pulse2, May 2026).
+
+### Snyk
+
+Developer-first application security scanning; growth has slowed. Status: independent. Last round: Series G, 2021 ($8.5B). Valuation: $8.5B.
+
+- ARR: **$326M (+7% YoY)** (2026-02; estimate). https://sacra.com/research/snyk-at-326m-arr-growing-7-yoy/
+
+## Databases & backend
+
+Databases, auth, email and workflow engines that apps get wired into.
+
+### Supabase
+
+Open-source Postgres platform (db, auth, storage, edge functions); default backend for Lovable, Bolt and other vibe-coding tools. Status: independent. Last round: Series F, $500M at $10B pre-money ($10.5B post), 2026-06; then $150M led by GIC, 2026-10. Valuation: $11B.
+
+- Developers on platform: **13M+** (2026-10; company). https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
+- New users per month: **1M+/mo** (2026-10; company). https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
+- Databases created per month: **4M+/month** (2026-10; company). https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
+- Share of new databases created by AI agents/tools: **70%** (2026-10; company). https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
+- Database launch growth: **+600% YoY** (2026-06; company). https://supabase.com/blog/series-f
+- ARR: **~$170M** (2026-05; estimate). https://sacra.com/research/supabase-170m-year-growing-221-yoy/
+
+Agents: Supabase says 70% of its ~4M new databases a month are now created by agents or AI tools (Claude Code, Codex, Lovable, Bolt, Replit), up from >60% in June 2026; it bought Turso in Oct 2026 to serve per-agent databases.
+
+### Neon
+
+Serverless, branchable Postgres that spins up in under a second; backs Replit Agent and other agent platforms. Status: acquired by Databricks (announced 2025-05, ~$1B). Last round: Acquisition by Databricks, 2025-05 (~$1B reported). Valuation: $1B.
+
+- Acquisition price: **~$1B** (2025-05; press). https://finance.yahoo.com/news/databricks-buy-open-source-database-120751104.html
+- Share of databases created by AI agents: **>80%** (2025-05; company). https://www.databricks.com/blog/databricks-neon
+- Databases created per day from Replit alone: **50-70K/day** (2026-10; company). https://workos.com/blog/init-fireside-recap-nikita-shamgunov-neon-databricks
+- Driver downloads per week: **~5M/wk** (2026-10; company). https://workos.com/blog/init-fireside-recap-nikita-shamgunov-neon-databricks
+- Revenue growth since acquisition: **>10x** (2026-10; company). https://workos.com/blog/init-fireside-recap-nikita-shamgunov-neon-databricks
+
+Agents: Neon was the first database to publish agent share: over 80% of its databases were created by AI agents by May 2025, and Replit alone now drives an estimated 50-70K databases a day.
+
+### Temporal
+
+Open-source durable execution engine; the reliability layer for long-running AI agents (OpenAI, Snap). Status: independent. Last round: Series E $550M at $12.55B co-led by Lightspeed, 2026-09. Raised: $1.2B. Valuation: $13B.
+
+- Billable actions on Temporal Cloud in August 2026: **1.9T/mo (+350% YoY)** (2026-08; company). https://temporal.io/blog/temporal-raises-usd550m-series-e-at-usd12-55b-valuation-ai
+- Paying customers: **4,300+ (+139% YoY)** (2026-09; company). https://temporal.io/blog/temporal-raises-usd550m-series-e-at-usd12-55b-valuation-ai
+- Open-source installs: **43M+** (2026-09; company). https://temporal.io/blog/temporal-raises-usd550m-series-e-at-usd12-55b-valuation-ai
+- Net dollar retention: **>200%** (2026-09; company). https://temporal.io/blog/temporal-raises-usd550m-series-e-at-usd12-55b-valuation-ai
+- Valuation: **$12.55B** (2026-09; company). https://temporal.io/blog/temporal-raises-usd550m-series-e-at-usd12-55b-valuation-ai
+
+Agents: OpenAI's Temporal usage grew 60x in under a year; 1.86T of 9.1T lifetime actions (as of Feb 2026) came from AI-native companies (https://temporal.io/blog/temporal-raises-usd300m-series-d-at-a-usd5b-valuation).
+
+### MongoDB Atlas
+
+MongoDB's cloud database service, ~77% of MongoDB revenue. Status: public (NASDAQ: MDB). Last round: Public.
+
+- Total quarterly revenue (Q3 FY27): **$781.7M (+24% YoY)** (2026-10; filing). https://finviz.com/news/428783/mongodb-inc-announces-third-quarter-fiscal-2027-financial-results
+- Atlas quarterly revenue: **~$605M (+29% YoY)** (2026-10; press). https://www.zacks.com/stock/news/3038860/mdb-q3-earnings-beat-estimates-on-atlas-ea-strength-outlook-raised
+- Customers: **71.9K** (2026-10; filing). https://finviz.com/news/428783/mongodb-inc-announces-third-quarter-fiscal-2027-financial-results
+- FY27 revenue guidance: **$3.055-3.060B** (2026-12; filing). https://finviz.com/news/428783/mongodb-inc-announces-third-quarter-fiscal-2027-financial-results
+
+### Convex
+
+TypeScript-native reactive database plus backend functions, pitched as the backend for agent-written software. Status: independent. Last round: Series B $57M led by Insight Partners, 2026-08. Raised: $111M.
+
+- Applications powered: **~2M** (2026-08; press). https://siliconangle.com/2026/08/04/convex-reels-57m-ai-optimized-application-backend/
+- Total funding: **$110.5M** (2026-08; press). https://siliconangle.com/2026/08/04/convex-reels-57m-ai-optimized-application-backend/
+
+Agents: Convex positions its Series B explicitly around agent-written software; no agent share of apps disclosed.
+
+### Turso
+
+SQLite-based (libSQL) database built for very high counts of small, per-user or per-agent databases. Status: acquired by Supabase (2026-10). Last round: Acquired by Supabase, 2026-10 (terms undisclosed).
+
+- Acquisition announced: **Oct 2, 2026** (2026-10; company). https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
+
+Agents: Supabase bought Turso specifically for on-demand per-agent databases (customers include Mastra, CTO.new).
+
+### PlanetScale
+
+High-performance managed MySQL and Postgres, now adding sharded Postgres (Neki). Status: independent. Last round: Series C $50M, 2021-11. Raised: $105M.
+
+- Total funding: **$105M** (2021-11; estimate). https://sacra.com/c/planetscale/
+
+Agents: No sourced agent-share figure; product news in 2026 includes Neki sharded Postgres (Sept 2026) and a Stripe Projects partnership.
+
+### Firebase
+
+Google's BaaS (Firestore, Auth, Hosting) now tied into AI Studio and Antigravity for prompt-to-app building. Status: part of Google (acquired 2014).
+
+- Firebase Studio workspaces created in first ~month: **1.5M+** (2025-05; company). https://firebase.blog/posts/2025/05/studio-updates-from-io
+
+Agents: At I/O 2026 Google made Agent Skills for Firebase default in Android Studio and wired Firebase into AI Studio's one-prompt full-stack builds (https://firebase.blog/posts/2026/05/google-io-2026-announcements).
+
+### Clerk
+
+Drop-in auth and user management for React/Next.js, now pushing agent identity. Status: independent. Last round: Series C $50M led by Menlo and Anthropic's Anthology Fund, 2025.
+
+- Series C: **$50M** (2025-10; company). https://clerk.com/blog/series-c
+- Managed end users: **200M+** (2025-10; estimate). https://yespress.io/clerk-com
+
+Agents: Clerk's Series C is framed around agent identity, co-led by Anthropic's Anthology Fund.
+
+### WorkOS
+
+APIs that make apps enterprise-ready; auth for most leading AI labs and AI apps. Status: independent. Last round: Series C $100M at $2B led by Meritech and Sapphire, 2026-03. Valuation: $2B.
+
+- Valuation: **$2B** (2026-03; company). https://workos.com/blog/series-c
+- ARR: **~$100M** (2026-10; estimate). https://sacra.com/chat/h/60fe437f-06f7-4193-be39-20fa17ffd514/
+- API requests: **Billions/mo** (2026-03; company). https://workos.com/blog/series-c
+
+Agents: WorkOS's customer list is dominated by AI labs and AI apps, which drove its valuation doubling in 2026.
+
+### Resend
+
+Developer-first email API (and React Email), widely used by vibe-coded apps. Status: independent. Last round: Series A $18M led by a16z, 2024-12. Raised: $21M.
+
+- Users: **1M** (2025-12; company). https://resend.com/blog/1-million-users
+- Emails sent per day: **Tens of millions/day** (2025-12; company). https://resend.com/blog/1-million-users
+- Revenue growth 2025: **5x** (2025-12; company). https://resend.com/blog/1-million-users
+- Weekly npm downloads: **1.4M/wk** (2025-12; company). https://resend.com/blog/1-million-users
+
+### Inngest
+
+Event-driven durable functions and AgentKit for TypeScript developers. Status: independent. Last round: Series A $21M led by Altimeter, 2025-09.
+
+- Series A: **$21M** (2025-09; company). https://inngest.com/blog/announcing-inngest-series-a
+- Executions per day: **100M+/day** (2026; estimate). https://yespress.io/inngest
+
+### Trigger.dev
+
+Open-source background jobs and long-running AI agent runtime for TypeScript. Status: independent. Last round: Series A $16M led by Standard Capital, 2025-12.
+
+- Developers: **30K+** (2025-12; company). https://trigger.dev/blog/series-a
+- Agent runs per month: **Hundreds of millions/mo** (2025-12; company). https://trigger.dev/blog/series-a
+- Series A: **$16M** (2025-12; company). https://trigger.dev/blog/series-a
+
+Agents: Trigger.dev repositioned around running AI agents, executing hundreds of millions of agent runs a month.
+
+## Hosting, compute & agent infra
+
+Where the code runs: app hosting, serverless compute, and sandboxes and browsers built for agents.
+
+### Vercel
+
+Next.js creator's serverless hosting platform, plus the v0 app builder, now selling itself as the 'AI Cloud'. Status: independent. Last round: Series F, 2025-09. Valuation: $9.3B.
+
+- Share of deployments initiated by coding agents: **>50%** (2026-06; company). https://vercel.com/blog/agentic-infrastructure
+- Share of apps on Vercel that came from agents (CEO): **30%** (2026-04; press). https://techcrunch.com/2026/04/13/vercel-ceo-guillermo-rauch-signals-ipo-readiness-as-ai-agents-fuel-revenue-surge/
+- Revenue run rate: **$500M+** (2026-07; company). https://www.financialcontent.com/article/bizwire-2026-8-6-vercel-appoints-amit-agarwal-standard-template-labs-ceo-and-former-datadog-president-to-board-of-directors
+- Series F valuation: **$9.3B** (2025-09; company). https://www.businesswire.com/news/home/20250930898216/en/Vercel-Closes-Series-F-at-%249.3B-Valuation-to-Scale-the-AI-Cloud
+
+Agents: Sacra estimates that coding agents, led by Claude Code, went from under 3% to more than 50% of Vercel deployments between late 2025 and June 2026.
+
+### Netlify
+
+Web hosting and deploy platform that has become the default host behind vibe-coding tools like Bolt. Status: independent.
+
+- ARR (expected, end of 2026): **$130M (forecast)** (2026-11; company). https://www.netlify.com/press/netlify-unveils-new-ai-app-building-experience-as-annual-recurring-revenue-approaches-130-million
+- New projects created per week: **1M+** (2026-11; company). https://www.netlify.com/press/netlify-unveils-new-ai-app-building-experience-as-annual-recurring-revenue-approaches-130-million
+- Developers and teams on platform: **10M+** (2026-03; company). https://www.netlify.com/press/netlify-turns-ai-prompts-into-production-ready-software
+- New sites per day from AI codegen platforms: **10K+** (2025-03; company). https://www.netlify.com/blog/why-netlify-is-the-1-platform-for-ai-deployments/
+
+Agents: Netlify reports over 10,000 sites a day from AI codegen tools (about 6,600 from Bolt), and in November 2026 it was adding 1M+ projects a week.
+
+### Cloudflare Workers
+
+Isolate-based serverless compute, storage and AI inference running on Cloudflare's global network. Status: public (NYSE: NET).
+
+- Developers building on Cloudflare: **10M+** (2026-10; company). https://www.financialcontent.com/article/bizwire-2026-10-20-more-than-10-million-developers-are-building-on-cloudflare
+- New paying customers added in Q3: **158K+** (2026-09; press). https://ppc.land/cloudflare-revenue-gains-39-to-782-5m-fastest-growth-in-nearly-four-years/
+- Quarterly revenue (whole company): **$782.5M** (2026-09; filing). https://ppc.land/cloudflare-revenue-gains-39-to-782-5m-fastest-growth-in-nearly-four-years/
+- Acquisitions (dev tooling): **VoidZero ($164.2M, Jun 2026); Deno ($26.5M, Oct 2026)** (2026-10; filing). https://ppc.land/cloudflare-revenue-gains-39-to-782-5m-fastest-growth-in-nearly-four-years/
+
+Agents: Management tied the Q3 2026 beat to Workers and agentic workloads, including an $11M one-year Workers contract with an AI company.
+
+### Modal
+
+Serverless Python cloud for GPU inference, training and batch jobs, with sandboxes for agent code. Status: independent. Last round: Series D, 2026-10. Raised: $1.2B. Valuation: $16B.
+
+- Annualized revenue: **>$1B** (2026-10; press). https://siliconangle.com/2026/10/14/ai-cloud-startup-modal-raises-750m-at-15-75b-valuation/
+- Sandboxes share of revenue: **nearly 1/3** (2026-10; press). https://siliconangle.com/2026/10/14/ai-cloud-startup-modal-raises-750m-at-15-75b-valuation/
+- Series D valuation: **$15.75B** (2026-10; press). https://siliconangle.com/2026/10/14/ai-cloud-startup-modal-raises-750m-at-15-75b-valuation/
+
+Agents: Sandboxes for agent-run code made up nearly a third of Modal's $1B+ run rate as of October 2026.
+
+### E2B
+
+Open-source Firecracker micro-VM sandboxes where AI agents run code. Status: independent. Last round: Series A, 2025-07. Raised: $32M.
+
+- Cumulative sandboxes started: **3B** (2026-11; press). https://www.lupa.cz/aktuality/prvni-miliarda-jim-trvala-tri-roky-ta-posledni-jen-mesic-ceska-ai-firma-zacina-rust-exponencialnim-tempem/
+- Sandboxes started per month (latest): **~1B** (2026-11; press). https://www.lupa.cz/aktuality/prvni-miliarda-jim-trvala-tri-roky-ta-posledni-jen-mesic-ceska-ai-firma-zacina-rust-exponencialnim-tempem/
+- ARR: **~$120M** (2026-10; press). https://www.lupa.cz/aktuality/prvni-miliarda-jim-trvala-tri-roky-ta-posledni-jen-mesic-ceska-ai-firma-zacina-rust-exponencialnim-tempem/
+- Fortune 100 companies signed up: **94%** (2026-11; company). https://e2b.dev/about
+
+Agents: Every E2B sandbox is started by an agent. Launches went from about three years for the first billion to about one month for the third.
+
+### Daytona
+
+Fast-start, stateful sandboxes ('a computer for every agent') used by AI labs for RL and coding agents. Status: independent. Last round: Series B, 2026-10. Raised: $91M. Valuation: $1B.
+
+- Revenue run rate: **$100M** (2026-11; estimate). https://www.arr.club/research/how-daytona-went-from-1m-to-100m-in-four-quarters
+- Sandboxes per day (largest customer): **~850K** (2026; estimate). https://www.arr.club/research/how-daytona-went-from-1m-to-100m-in-four-quarters
+- Series B valuation: **$1B** (2026-10; press). https://techstartups.com/2026/10/20/daytona-raises-60m-at-1b-valuation-to-provide-ai-agent-infrastructure-to-openai-anthropic-and-others/
+
+Agents: Daytona's revenue rose about 25x in 2026 on sandbox demand from AI labs and coding-agent companies.
+
+### Railway
+
+Deploy-anything cloud on Railway's own hardware, adding sandboxes for agents. Status: independent. Last round: Series B, 2026-01. Raised: $124M.
+
+- Builds per month: **50M+** (2026-05; estimate). https://sacra.com/c/railway
+- Users: **2M+** (2026-01; press). https://pulse2.com/railway-100-million-series-b/
+- ARR: **~$100M** (2026-09; estimate). https://sacra.com/c/railway
+- Series B: **$100M** (2026-01; press). https://siliconangle.com/2026/01/22/intelligent-cloud-infrastructure-startup-railway-gets-100m-simplify-application-deployment/
+
+### Render
+
+Heroku-style managed cloud for web services, workers and databases, positioning as the runtime for AI apps and agents. Status: independent. Last round: Series C extension, 2026-02. Raised: $258M. Valuation: $1.5B.
+
+- Developers on platform: **4.5M+** (2026-02; press). https://siliconangle.com/2026/02/17/render-raises-another-100m-ai-optimized-cloud-platform/
+- Series C extension valuation: **$1.5B** (2026-02; press). https://venturebeat.com/business/render-raises-100-million-series-c-extension-at-15-billion-valuation-to-build-the-cloud-for-ai-native-software
+
+### Fly.io
+
+Global micro-VM cloud (Fly Machines) that has pivoted to 'Sprites': persistent computers for AI agents. Status: independent. Last round: Series D, 2026-07.
+
+- Customers: **37K+** (2026-07; company). https://fly.io/news/fly-io-launches-computers-for-agents/
+- Agent-native share of revenue from largest customers: **~2/3** (2026-07; company). https://fly.io/news/fly-io-launches-computers-for-agents/
+- Series D: **$25M** (2026-07; company). https://fly.io/news/fly-io-launches-computers-for-agents/
+
+Agents: Agent-native companies are now about two-thirds of revenue among Fly.io's largest customers, and that revenue grew nearly 12x in a year.
+
+### DigitalOcean
+
+Developer-focused public cloud whose App Platform PaaS and GPU inference business are courting Heroku refugees and AI startups. Status: public (NYSE: DOCN).
+
+- Total ARR: **~$1.28B** (2026-09; filing). https://www.sec.gov/Archives/edgar/data/0001582961/000162828026069125/a2026-q3dopressrelease.htm
+- AI customer ARR: **$376M** (2026-09; filing). https://www.sec.gov/Archives/edgar/data/0001582961/000162828026069125/a2026-q3dopressrelease.htm
+
+### Browserbase
+
+Headless browser infrastructure (plus the Stagehand framework) for AI agents and automation. Status: independent. Last round: Series B, 2025-06. Raised: $68M. Valuation: $300M.
+
+- Browser sessions per month: **35M+** (2026-11; estimate). https://sacra.com/research/browserbase
+- Customers: **~10K** (2026-11; estimate). https://sacra.com/research/browserbase
+- Annualized revenue: **~$45M** (2026-10; estimate). https://sacra.com/research/browserbase
+
+### Kernel
+
+Cloud browser infrastructure for agents, with identity, auth and payments. Status: independent. Last round: Series B, 2026-12. Raised: $82M. Valuation: $600M.
+
+- Series B valuation: **$600M** (2026-12; press). https://theaiinsider.tech/2026/12/04/kernel-raises-60m-series-b-led-by-lightspeed-to-build-the-best-infrastructure-layer-for-ai-agents-to-use-the-internet/
+- Customers: **4K+** (2026-12; press). https://theaiinsider.tech/2026/12/04/kernel-raises-60m-series-b-led-by-lightspeed-to-build-the-best-infrastructure-layer-for-ai-agents-to-use-the-internet/
+
+### Runloop
+
+Enterprise devboxes and benchmarking infrastructure for AI coding agents. Status: independent. Last round: Seed, 2025-07. Raised: $7M.
+
+- Seed round: **$7M** (2025-07; company). https://www.runloop.ai/press/runloop-raises-7m-seed-round-to-bring-enterprise-grade-infrastructure-to-ai-coding-agents
+
+### Northflank
+
+Developer platform that deploys workloads, databases, GPUs and sandboxes on its own cloud or the customer's. Status: independent. Last round: Series A, 2024-11. Raised: $25M.
+
+- Total funding: **$24.9M** (2024-11; estimate). https://www.cbinsights.com/company/northflank/financials
+
+### Heroku
+
+The original developer PaaS, owned by Salesforce, now in maintenance mode. Status: acquired by Salesforce (2010).
+
+- Moved to 'sustaining engineering' (no new features, no new enterprise contracts): **Feb 6, 2026** (2026-02; press). https://www.theregister.com/2026/02/09/heroku_freeze/
+
+## Observability & registries
+
+Monitoring, analytics, flags, LLM tracing, and the package registries every build pulls from.
+
+### Datadog
+
+Cloud monitoring, APM, logs, security and LLM observability in one SaaS platform. Status: public (NASDAQ: DDOG). Last round: IPO, 2019-09.
+
+- Quarterly revenue (Q3 2026): **$1.20B (+35% YoY)** (2026-09; filing). https://www.sec.gov/Archives/edgar/data/0001561550/000162828026069792/ex-991x20260930x8k.htm
+- FY2026 revenue guidance: **$4.515-4.525B** (2026-11; filing). https://www.sec.gov/Archives/edgar/data/0001561550/000162828026069792/ex-991x20260930x8k.htm
+- Customers with ARR >= $100K: **~4,860 (+20% YoY)** (2026-09; filing). https://www.sec.gov/Archives/edgar/data/0001561550/000162828026069792/ex-991x20260930x8k.htm
+- AI customers on platform: **850+** (2026-09; press). https://finviz.com/news/415590/datadog-reports-35-revenue-growth-to-12-billion-in-q3-2026-and-issues-full-year-guidance
+- Share of customers using an AI product: **~1/3** (2026-09; press). https://zacks.com/stock/news/3024408/ddog-q3-earnings-call-highlights-ai-growth-and-customer-renewals
+
+Agents: AI-native customers scaled fast enough that several renewed early at lower unit prices, a short-term revenue headwind; growth excluding AI customers was in the high-20% range (Q3 2026 call, per Zacks/StockStory), and the AI-native revenue share was not found in sources.
+
+### npm
+
+GitHub-owned JavaScript package registry. Status: acquired by GitHub/Microsoft (2020).
+
+- Downloads per month (Oct 2026): **1.27T** (2026-10; company). https://api.npmjs.org/downloads/range/2026-10-01:2026-10-31
+- Downloads per month (Oct 2025): **424B** (2025-10; company). https://api.npmjs.org/downloads/range/2025-10-01:2025-10-31
+- Weekend/weekday download ratio: **47% (was 23-29% for 25 quarters)** (2026-11; estimate). https://dev.to/notaflightrisk/npm-stopped-taking-weekends-3n18
+- Downloads in 2025: **7.97T** (2025; estimate). https://commandlinux.com/statistics/package-manager-downloads-npm-pypi-cargo/
+
+Agents: npm downloads roughly 2.4x'd in a year to ~1T/month and stopped dipping on weekends, which the analyst links (unproven) to AI coding agents, AI app builders like Lovable, and Linux CI/sandboxes.
+
+### PyPI
+
+Python Software Foundation's package index. Status: nonprofit (PSF).
+
+- Requests per day: **6B+** (2026-08; company). https://blog.pypi.org/posts/2026-08-14-how-aws-powers-pypi-and-the-psf/
+- Package egress per day: **~10 PB/day** (2026-08; company). https://blog.pypi.org/posts/2026-08-14-how-aws-powers-pypi-and-the-psf/
+- Total requests served in 2025: **2.56T** (2025; company). https://blog.pypi.org/posts/2025-12-31-pypi-2025-in-review
+- Downloads in 2025: **~805B (+51% YoY), ~67B/month** (2025; estimate). https://commandlinux.com/statistics/package-manager-downloads-npm-pypi-cargo/
+
+### Docker Hub
+
+Docker's public container image registry. Status: independent (Docker Inc.).
+
+- Image pulls per month: **20B** (2026; company). https://hub.docker.com/publisher-program
+- Image downloads per month (brief): **26B+ from 29M unique IPs** (unknown; company). https://www.docker.com/solution-briefs/docker-hub-where-development-happens/
+
+### Hugging Face
+
+The main hub for open-weight models, datasets and Spaces. Status: independent.
+
+- Public models: **~3.0M** (2026-08; press). https://techjacksolutions.com/ai-brief/hugging-face-summer-2026-datasets-hit-1-million-85-6-percent/
+- Users: **13M** (2025; company). https://huggingface.co/blog/huggingface/state-of-os-hf-spring-2026
+- Download share of top 200 models: **49.6%** (2025; company). https://huggingface.co/blog/huggingface/state-of-os-hf-spring-2026
+- Chinese models' share of downloads: **41%** (2025; company). https://huggingface.co/blog/huggingface/state-of-os-hf-spring-2026
+
+### Grafana Labs
+
+Grafana dashboards plus Loki/Tempo/Mimir and Grafana Cloud. Status: independent. Last round: Series E (~$250M), 2026-03. Valuation: $9B.
+
+- ARR: **$400M+** (2025-09; company). https://grafana.com/about/press/2025/09/30/grafana-labs-surpasses-400m-arr-and-7000-customers-gains-new-investors-to-accelerate-global-expansion/
+- Customers: **7,000+** (2025-09; company). https://grafana.com/about/press/2025/09/30/grafana-labs-surpasses-400m-arr-and-7000-customers-gains-new-investors-to-accelerate-global-expansion/
+- Valuation (reported): **~$9B** (2026-02; press). https://siliconangle.com/2026/02/13/grafana-labs-reportedly-raising-funding-9b-valuation/
+- ARR (estimate): **~$605M** (2026-08; estimate). https://sacra.com/research/grafana-labs
+
+### Sentry
+
+Developer-first error tracking, tracing and AI debugging (Seer agent). Status: independent. Last round: Series E ($90M), 2022-05. Raised: $217M. Valuation: $3B.
+
+- Developers using Sentry: **4M+** (2026-04; company). https://sentry.io/about/press-releases/sentry-launches-seer-agent/
+- Organizations: **150K** (2026-04; company). https://sentry.io/about/press-releases/sentry-launches-seer-agent/
+- Valuation at last round: **>$3B** (2022-05; press). https://www.businesswire.com/news/home/20220504005222/en
+- ARR (estimate): **~$128M** (2023-12; estimate). https://sacra.com/research/sentry-revenue-users-growth-valuation/
+
+Agents: Sentry repositioned around Seer, an AI debugging agent extended to local dev and code review (2026-01) and Seer Agent (beta 2026-04, GA per Sentry blog 2026-12); no usage volume disclosed.
+
+### PostHog
+
+Open-source product analytics, session replay, feature flags, experiments and LLM analytics. Status: independent. Last round: Series E ($75M), 2025-09. Valuation: $1.4B.
+
+- Valuation (Series D): **$920M** (2025-06; press). https://builtin.com/articles/posthog-raises-70m-series-d-20250616
+- Valuation (Series E, reported): **~$1.4B** (2025-09; estimate). https://sacra.com/research/58m-year-hedgehog-of-product-analytics/
+- Revenue 2026 (estimate): **~$58M (+~112% YoY)** (2026; estimate). https://sacra.com/research/58m-year-hedgehog-of-product-analytics/
+
+### LaunchDarkly
+
+Feature management and experimentation, now pitched as runtime control for AI agents. Status: independent.
+
+- ARR: **$200M+ (+25% YoY)** (2026-08; company). https://www.financialcontent.com/article/gnwcq-2026-8-6-launchdarkly-surpasses-200-million-in-arr-as-demand-for-runtime-control-accelerates
+- Flag evaluations per day: **50T+** (2026-08; press). https://cfotech.news/story/launchdarkly-tops-usd-200-million-arr-as-ai-demand-grows
+- Customers: **5,500+** (2026; estimate). https://confidence.spotify.com/comparisons/what-is-launchdarkly
+
+Agents: LaunchDarkly frames its 2026 ARR milestone around demand for runtime control of AI agents and AI features (press coverage, 2026-08).
+
+### Amplitude
+
+Digital analytics, experimentation and (since 2026) the Statsig platform. Status: public (NASDAQ: AMPL). Last round: Direct listing, 2021-09.
+
+- ARR: **$431M (+24% YoY)** (2026-09; company). https://amplitude.com/press/third-quarter-2026-financial-results
+- Quarterly revenue (Q3 2026): **$110.6M (+25%)** (2026-09; company). https://amplitude.com/press/third-quarter-2026-financial-results
+- Customers with ARR >= $100K: **855 (+31%)** (2026-09; company). https://amplitude.com/press/third-quarter-2026-financial-results
+
+Agents: Amplitude's CFO cites the Statsig deal and AI agents as growth drivers (Barchart coverage).
+
+### Statsig
+
+Experimentation and flags platform; bought by OpenAI, then brand and customers handed to Amplitude. Status: acquired by OpenAI (2025-09); brand, platform and customers taken over by Amplitude (2026-05). Last round: Acquisition by OpenAI, 2025-09. Valuation: $1.1B.
+
+- OpenAI acquisition price: **$1.1B (all stock)** (2025-09; press). https://techcrunch.com/2025/09/02/openai-acquires-product-testing-startup-statsig-and-shakes-up-its-leadership-team/
+- Net new ARR contributed to Amplitude (Q3 2026): **$6M** (2026-09; company). https://amplitude.com/press/third-quarter-2026-financial-results
+
+### Chronosphere
+
+Metrics/telemetry control plane, now Palo Alto Networks' observability unit. Status: acquired by Palo Alto Networks (2026-01-29). Last round: Acquisition, 2026-01. Valuation: $3.4B.
+
+- Acquisition price: **$3.35B** (2025-11; company). https://www.paloaltonetworks.com/company/press/2025/palo-alto-networks-to-acquire-chronosphere--next-gen-observability-leader--for-the-ai-era
+
+Agents: Palo Alto is wiring Chronosphere into Cortex AgentiX to feed operational telemetry into its agentic security framework.
+
+### Honeycomb
+
+Event-based observability for distributed systems; added Honeycomb Metrics GA in 2026-03. Status: independent. Last round: Series D ($50M), 2023-04.
+
+- Last round size: **$50M** (2023-04; press). https://techcrunch.com/2023/04/06/honeycomb-lands-50m-investment-to-expand-modern-observability-platform
+
+### LangChain (LangSmith)
+
+Agent framework maker whose LangSmith product traces, evaluates and governs agents. Status: independent. Last round: Series C ($300M), 2026-11. Raised: $460M. Valuation: $3B.
+
+- Series C valuation: **$3B post-money** (2026-11; company). https://www.langchain.com/blog/series-c
+- Organizations using LangSmith: **7,000+** (2026-11; press). https://fourweekmba.com/ai-langchain-confirms-300m-raise-langsmith-tops-7000-firms/
+- Open-source downloads per month: **~90M** (2026-11; press). https://unite.ai/langchain-secures-300m-series-c-at-3b-valuation-for-agent-governance
+
+Agents: The Series C is pitched as agent governance; LLM observability is now the monetized layer on top of free agent frameworks.
+
+### Langfuse
+
+Open-source LLM tracing, evals and prompt management. Status: acquired by ClickHouse (2026-01-16). Last round: Acquisition (undisclosed), 2026-01.
+
+- SDK installs per month: **26M+** (2025-12; company). https://clickhouse.com/blog/clickhouse-raises-400-million-series-d-acquires-langfuse-launches-postgres
+- Fortune 500 users: **63 of the Fortune 500 (19 of Fortune 50)** (2026-01; company). https://clickhouse.com/blog/clickhouse-raises-400-million-series-d-acquires-langfuse-launches-postgres
+- Acquirer ClickHouse Series D: **$400M (reported $15B valuation)** (2026-01; press). https://siliconangle.com/2026/01/16/database-maker-clickhouse-raises-400m-acquires-ai-observability-startup-langfuse/
+
+Agents: LLM-trace storage is a database workload: ClickHouse bought Langfuse to own the analytics layer for agent traces.
+
+### Braintrust
+
+Evals, logging and prompt playground for AI product teams. Status: independent. Last round: Series B ($80M), 2026-02. Valuation: $800M.
+
+- Series B: **$80M at ~$800M valuation** (2026-02; press). https://www.cbinsights.com/company/braintrust-data/financials
+
+## Method
+
+Five research agents each took one stage and searched the web for figures from late 2025 to December 2026; every figure carries a source URL and the date it describes. Two more agents then re-opened the sources behind the headline figures and corrected the ones that didn't hold up. Usage numbers are mostly self-reported and defined differently by each company. Third-party estimates are marked "estimate".
