@@ -60,3 +60,8 @@ test('a markdown-first Accept marks an agent even behind a browser UA', () => {
 	assert.equal(prefersMarkdown('text/html,application/xhtml+xml,*/*;q=0.8'), false);
 	assert.deepEqual(classify({ 'user-agent': chrome, accept: 'text/markdown;q=1.0, text/html;q=0.7' }), { kind: 'agent', family: 'markdown-first' });
 });
+
+test("the loop's own checks (devrel-selftest UA) are not logged", () => {
+	const req = new Request('https://ai.rhyslindmark.com/models', { headers: { 'user-agent': 'curl/8 devrel-selftest' } });
+	assert.equal(shouldLog(new URL(req.url), req), false);
+});

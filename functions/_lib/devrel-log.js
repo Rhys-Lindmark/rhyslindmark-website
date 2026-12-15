@@ -65,6 +65,7 @@ export function shouldLog(url, request) {
 	if (!['GET', 'HEAD', 'POST'].includes(request.method)) return false;
 	if (ASSET.test(url.pathname)) return false;
 	if (url.pathname.startsWith('/api/devrel/')) return false; // the scoreboard polling itself
+	if (/devrel-selftest/i.test(request.headers.get('user-agent') || '')) return false; // the loop checking its own pages
 	return true;
 }
 
