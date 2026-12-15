@@ -54,6 +54,25 @@ anything of theirs the merge dropped, and say so in the commit message.
 - If a push is rejected, `fetch` and look at what landed before rebasing. Do not
   reflexively rebase and re-push.
 
+## New projects on ai.rhyslindmark.com
+
+Many sessions build things for `ai.rhyslindmark.com/<slug>` at once. Work on
+`main`, not branches: nobody reviews PRs here and Cloudflare deploys only
+`main`, so a branch never goes live. The danger is not branches but several
+sessions editing the same folder at once (one `git checkout` changes the files
+under everyone else). What keeps them safe:
+
+- **A project that can stand alone gets its own repo and folder.** Each
+  pushes to its own `main`, deploys as its own Worker or Pages project, and is
+  mounted at `ai.rhyslindmark.com/<slug>` with one line in `AI_SITES` in
+  `functions/_middleware.js`. Projects in their own repos cannot collide.
+- **Anything that has to touch this repo** (the `AI_SITES` mount line, the
+  shared hit logger, the `/devrel` hub, the `/ai` index) goes in small commits
+  straight to `main`, with a fetch before each commit, as above.
+- Every request to `ai.rhyslindmark.com`, mounted projects included, is logged
+  to the `DEVREL_DB` D1 database (human / agent / crawler, no IPs) by
+  `functions/_lib/devrel-log.js`, so a new project gets view counts for free.
+
 ## This article
 
 The AI 2026 piece is three scrollytelling pages — `public/posts/ai2026-pt1/`,
