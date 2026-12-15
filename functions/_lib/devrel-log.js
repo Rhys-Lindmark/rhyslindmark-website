@@ -1,0 +1,104 @@
+// Auto DevRel hit log. Agents never run Google Analytics, so the only way to
+// see them is server-side: every non-asset request to ai.rhyslindmark.com is
+// classified by user agent and written to DEVREL_DB (migrations/devrel).
+// No IPs, no query strings. The raw UA prefix is kept so rows can be
+// reclassified later as agent user agents change.
+
+import { AGENTS, HTTP_CLIENTS } from './agent-traffic.js';
+
+// kind: agent   = an AI tool fetching live for a person (Claude Code, ChatGPT, Cursor...)
+//       search  = AI or web search indexer
+//       ingest  = docs/RAG ingesters (Context7, Firecrawl, Tavily...)
+//       crawler = training crawler
+//       unfurl  = link previews (Slack, X...): a sign someone shared a link
+//       bot     = SEO, monitors, scanners
+//       script  = bare HTTP library: often an agent's shell call, sometimes a cron
+//       human   = a real browser (sends sec-fetch-* headers)
+//       unknown = anything else, including browser UAs without browser headers
+const compile = list => list.map(entry => ({ ...entry, re: [].concat(entry.ua).map(src => new RegExp(src, 'i')) }));
+const AGENT_RULES = compile(AGENTS);
+const CLIENT_RULES = compile(HTTP_CLIENTS);
+
+function kindOf({ c, k }) {
+	if (c === 'agent') return 'agent';
+	if (c === 'crawler' || k === 'ai-search') return 'search';
+	if (k === 'ingest') return 'ingest';
+	if (k === 'training') return 'crawler';
+	if (k === 'preview') return 'unfurl';
+	return 'bot';
+}
+
+// Browsers never rank markdown above HTML; AI tooling does.
+export function prefersMarkdown(accept = '') {
+	const md = accept.search(/text\/(?:x-)?markdown/i);
+	if (md < 0) return false;
+	const html = accept.search(/text\/html/i);
+	return html < 0 || md < html;
+}
+
+export function classify(headers) {
+	const get = name => (typeof headers.get === 'function' ? headers.get(name) : headers[name]) || '';
+	const ua = get('user-agent');
+	for (const rule of AGENT_RULES) {
+		if (rule.re.some(re => re.test(ua))) return { kind: kindOf(rule), family: rule.id };
+	}
+	if (prefersMarkdown(get('accept'))) return { kind: 'agent', family: 'markdown-first' };
+	for (const rule of CLIENT_RULES) {
+		if (rule.re.some(re => re.test(ua))) return { kind: 'script', family: rule.id };
+	}
+	if (!ua) return { kind: 'unknown', family: 'none' };
+	if (/bot\b|crawler|spider|scrape/i.test(ua)) return { kind: 'bot', family: 'other-bot' };
+	if (/Mozilla\/5\.0/.test(ua)) {
+		return get('sec-fetch-mode') ? { kind: 'human', family: 'browser' } : { kind: 'unknown', family: 'browser-ua-no-sec-fetch' };
+	}
+	return { kind: 'unknown', family: 'other' };
+}
+
+export const classifyUA = ua => classify({ 'user-agent': ua });
+
+const ASSET = /\.(?:js|mjs|css|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|mp3|mp4|webm|wav|glb|wasm)$/i;
+
+export function shouldLog(url, request) {
+	if (url.hostname !== 'ai.rhyslindmark.com') return false;
+	if (!['GET', 'HEAD', 'POST'].includes(request.method)) return false;
+	if (ASSET.test(url.pathname)) return false;
+	if (url.pathname.startsWith('/api/devrel/')) return false; // the scoreboard polling itself
+	return true;
+}
+
+export function hitRow(request, url, status, now = Date.now()) {
+	const ua = request.headers.get('user-agent') || '';
+	const { kind, family } = classify(request.headers);
+	let refHost = null;
+	try {
+		const ref = request.headers.get('referer');
+		if (ref) refHost = new URL(ref).hostname;
+	} catch {}
+	const path = url.pathname.slice(0, 300);
+	return {
+		ts: now,
+		day: new Date(now).toISOString().slice(0, 10),
+		path,
+		slug: path.split('/')[1] || '',
+		method: request.method,
+		status,
+		kind,
+		family,
+		ref_host: refHost,
+		country: request.cf?.country || null,
+		wants_md: /text\/markdown/i.test(request.headers.get('accept') || '') ? 1 : 0,
+		ua: ua.slice(0, 200),
+	};
+}
+
+export async function logHit(env, request, url, status) {
+	if (!env?.DEVREL_DB || !shouldLog(url, request)) return;
+	const r = hitRow(request, url, status);
+	try {
+		await env.DEVREL_DB.prepare(
+			'INSERT INTO hits (ts, day, path, slug, method, status, kind, family, ref_host, country, wants_md, ua) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+		).bind(r.ts, r.day, r.path, r.slug, r.method, r.status, r.kind, r.family, r.ref_host, r.country, r.wants_md, r.ua).run();
+	} catch (err) {
+		console.error('devrel log failed', err?.message);
+	}
+}

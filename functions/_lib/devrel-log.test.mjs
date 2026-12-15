@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { classify, classifyUA, prefersMarkdown, shouldLog, hitRow } from './devrel-log.js';
+
+const cases = [
+	['Claude-User (claude-code/2.1.308; +https://support.anthropic.com/)', 'agent', 'claude-code'],
+	['Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot', 'agent'],
+	['Cursor/3.0.16 (darwin arm64)', 'agent', 'cursor'],
+	['Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ClaudeBot/1.0; +claudebot@anthropic.com', 'crawler'],
+	['Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +Claude-SearchBot@anthropic.com)', 'search'],
+	['Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', 'search'],
+	['curl/8.7.1', 'script'],
+	['axios/1.7.2', 'script'],
+	['python-httpx/0.27.0', 'script'],
+	['', 'unknown', 'none'],
+];
+
+for (const [ua, kind, family] of cases) {
+	test(`classifies ${ua.slice(0, 40) || '(empty)'}`, () => {
+		const got = classifyUA(ua);
+		assert.equal(got.kind, kind);
+		if (family) assert.equal(got.family, family);
+	});
+}
+
+test('logs pages on the ai host, skips assets, other hosts and the scoreboard API', () => {
+	const get = new Request('https://ai.rhyslindmark.com/x');
+	assert.equal(shouldLog(new URL('https://ai.rhyslindmark.com/bubble/'), get), true);
+	assert.equal(shouldLog(new URL('https://ai.rhyslindmark.com/llms.txt'), get), true);
+	assert.equal(shouldLog(new URL('https://ai.rhyslindmark.com/app.js'), get), false);
+	assert.equal(shouldLog(new URL('https://www.rhyslindmark.com/us'), get), false);
+	assert.equal(shouldLog(new URL('https://ai.rhyslindmark.com/api/devrel/stats'), get), false);
+});
+
+test('a row keeps no query string or IP and finds the slug', () => {
+	const req = new Request('https://ai.rhyslindmark.com/bubble/page?token=secret', {
+		headers: { 'user-agent': 'curl/8', 'cf-connecting-ip': '192.0.2.1', referer: 'https://news.ycombinator.com/item?id=1', accept: 'text/markdown, text/html' },
+	});
+	const row = hitRow(req, new URL(req.url), 200, Date.UTC(2026, 11, 15));
+	assert.equal(row.path, '/bubble/page');
+	assert.equal(row.slug, 'bubble');
+	assert.equal(row.ref_host, 'news.ycombinator.com');
+	assert.equal(row.wants_md, 1);
+	assert.equal(row.day, '2026-12-15');
+	assert.ok(!JSON.stringify(row).includes('192.0.2.1'));
+	assert.ok(!JSON.stringify(row).includes('secret'));
+});
+
+test('a browser UA is human only with sec-fetch headers', () => {
+	const chrome = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
+	assert.equal(classify({ 'user-agent': chrome, 'sec-fetch-mode': 'navigate' }).kind, 'human');
+	assert.equal(classify({ 'user-agent': chrome }).kind, 'unknown');
+});
+
+test('a markdown-first Accept marks an agent even behind a browser UA', () => {
+	const chrome = 'Mozilla/5.0 (Macintosh) Chrome/141.0.0.0 Safari/537.36';
+	assert.equal(prefersMarkdown('text/markdown, text/html, */*'), true);
+	assert.equal(prefersMarkdown('text/html,application/xhtml+xml,*/*;q=0.8'), false);
+	assert.deepEqual(classify({ 'user-agent': chrome, accept: 'text/markdown;q=1.0, text/html;q=0.7' }), { kind: 'agent', family: 'markdown-first' });
+});

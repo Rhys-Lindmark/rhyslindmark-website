@@ -45,3 +45,11 @@ binding = "JEV_FEEDBACK_DB"
 database_name = "jev-feedback"
 database_id = "248226dc-92da-4797-8fcd-5da13ce82c7e"
 migrations_dir = "migrations/jev-feedback"
+
+# Auto DevRel hit log (/devrel scoreboard): every non-asset request to
+# ai.rhyslindmark.com, classified human / agent / crawler. See functions/_lib/devrel-log.js.
+[[d1_databases]]
+binding = "DEVREL_DB"
+database_name = "auto-devrel"
+database_id = "43050c66-e2ee-4cfa-98c8-fbe4164523b7"
+migrations_dir = "migrations/devrel"
