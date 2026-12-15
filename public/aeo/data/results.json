@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-15T20:31:27+00:00",
- "notice": "Run in progress: 1 of 6 models so far (DeepSeek V4.1 Flash), 1866 of 1,872 answers collected. Scores update as answers are checked. Full results by about 1:30 PM PT.",
+ "generated": "2026-12-15T20:38:32+00:00",
+ "notice": "Run in progress: 1 of 6 models so far (DeepSeek V4.1 Flash), 1871 of 1,872 answers collected. Scores update as answers are checked. Full results by about 2:00 PM PT.",
  "extract_model": "deepseek/deepseek-v4.1-flash-1017",
  "points": {
   "first": 60,
