@@ -17,7 +17,7 @@ const AI_SITES = {
 	'/bubble': 'https://ai-bubble-observatory.rhyslindmark.chatgpt.site',
 	'/python': 'https://python-guide.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/python-guide
 	'/oss': 'https://oss-bonus-cycles.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/oss-bonus-cycles
-	'/ai-dev-survey-2027': 'https://agent-dev-survey.rhyslindmark.workers.dev', // ~/Documents/Code/agent-dev-survey
+	'/ai-dev-survey-2027': 'https://agent-dev-survey.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/agent-dev-survey
 	// Auto DevRel experiments (one repo + Worker each; see AGENTS.md and ~/Documents/Code/auto-devrel).
 	'/models': 'https://devrel-models.rhyslindmark.workers.dev',
 };
