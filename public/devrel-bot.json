@@ -27,6 +27,7 @@
     "No deleting repos, branches or tags, no force pushes, no private repos",
     "No secrets in repos or posts, and no other people's data"
   ],
+  "testing": "Every tool is tested before it is announced (automated tests, or a real agent run for skills), and its README says how it was checked.",
   "review": "Every post, listing and public README is checked by a separate reviewer agent against a written style guide before it ships. It answers PASS or BLOCK; a second BLOCK drops the item for the day.",
   "kill_switch": "Rhys can stop it at once by suspending its GitHub App, revoking its X access, or removing its local keys.",
   "shipped": []

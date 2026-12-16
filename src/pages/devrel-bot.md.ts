@@ -37,6 +37,8 @@ export function GET() {
 		'',
 		'## Checks',
 		'',
+		bot.testing,
+		'',
 		bot.review,
 		'',
 		bot.kill_switch,
