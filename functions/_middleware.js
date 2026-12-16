@@ -16,7 +16,6 @@ const AI_SITES = {
 	'/claims': 'https://ai-claims-accelerator.rhyslindmark.chatgpt.site',
 	'/bubble': 'https://ai-bubble-observatory.rhyslindmark.chatgpt.site',
 	'/python': 'https://python-guide.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/python-guide
-	'/oss': 'https://oss-bonus-cycles.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/oss-bot (Worker keeps the old name)
 	'/oss-bot': 'https://oss-bot.rhyslindmark.workers.dev', // every PR the OSS bot opened; bot/ in github.com/Rhys-Lindmark/oss-bot
 	'/ai-dev-survey-2027': 'https://agent-dev-survey.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/agent-dev-survey
 	// Auto DevRel experiments live under /auto-devrel/ (one repo + Worker each; see AGENTS.md and ~/Documents/Code/auto-devrel).
@@ -416,6 +415,15 @@ async function handle(context) {
 			response.headers.set('X-Content-Type-Options', 'nosniff');
 			response.headers.set('X-Robots-Tag', 'noindex');
 			return response;
+		}
+
+		// /oss merged into /oss-bot (2026-12-16). Agents may have saved /oss/tasks.json
+		// or /oss/agents.md, so known files keep their name; everything else lands on the page.
+		if (path === '/oss' || path.startsWith('/oss/')) {
+			const rest = path.slice('/oss'.length).replace(/^\/+|\/+$/g, '');
+			const files = ['agents.md', 'llms.txt', 'tasks.json', 'repos.json', 'ledger.json', 'prs.json'];
+			url.pathname = files.includes(rest) ? `/oss-bot/${rest}` : '/oss-bot';
+			return Response.redirect(url.toString(), 301);
 		}
 
 		if (path === '/donate' || path.startsWith('/donate/')) {
