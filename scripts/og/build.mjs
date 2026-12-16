@@ -42,7 +42,8 @@ const decode = (s) => s.replace(/&(#x[\da-f]+|#\d+|amp|quot|apos|lt|gt|nbsp|mdas
 
 // What a page's <head> already says.
 export function readHead(html) {
-	const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? '';
+	// <head> is optional in HTML: without one, read everything before <body>.
+	const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? html.split(/<body\b/i)[0];
 	const has = new Set();
 	const meta = {};
 	for (const [tag] of head.matchAll(/<meta\b[^>]*>/gi)) {
@@ -57,12 +58,36 @@ export function readHead(html) {
 	return { has, meta, title, canonical, hasHead: /<\/head>/i.test(html) };
 }
 
-const cleanTitle = (t) => t.replace(/\s+[—–|-]\s+Rhys Lindmark$/, '').trim();
-function clip(text, max) {
-	if (!text || text.length <= max) return text;
-	const cut = text.slice(0, max - 1);
-	return `${cut.slice(0, cut.lastIndexOf(' ') > max * 0.6 ? cut.lastIndexOf(' ') : cut.length).replace(/[,;:.\s]+$/, '')}…`;
+// Title parts that only name the site or series: they move to the corner of the card.
+const SERIES = /^(Rhys Lindmark|Rhysbot|AI ?\/? ?2026|ai\.rhyslindmark\.com)$/i;
+function splitTitle(t) {
+	const parts = t.split(/\s+[·—–|]\s+|\s+[·—–|]$|^[·—–|]\s+/).map((x) => x.trim()).filter(Boolean);
+	const series = parts.filter((x) => SERIES.test(x));
+	const rest = parts.filter((x) => !SERIES.test(x));
+	// "AI Bubble Observatory — Markets, buildout & evidence": a long subtitle part is dropped.
+	const joined = rest.join(': ');
+	return { title: (joined.length > 40 ? rest[0] : joined) || parts[0] || '', kicker: series.find((x) => !/Rhys Lindmark|rhyslindmark/i.test(x)) };
 }
+// Up to `max` characters, ending on a full sentence when one fits, else at a comma, else at a word with "…".
+function clip(text, max) {
+	if (!text) return text;
+	text = text.replace(/\s+/g, ' ').trim();
+	if (text.length <= max) return text;
+	const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) || [];
+	let out = '';
+	for (const x of sentences) { if ((out + x).trim().length > max) break; out += x; }
+	if (out.trim().length >= max * 0.4) return out.trim();
+	// No sentence fits: end at the last comma that keeps most of it ("a, b, c, d…" → "a, b, c.").
+	const comma = text.slice(0, max).lastIndexOf(', ');
+	if (comma >= max * 0.5) return `${text.slice(0, comma)}.`;
+	const cut = text.slice(0, max - 1);
+	return `${cut.slice(0, cut.lastIndexOf(' ') > max * 0.6 ? cut.lastIndexOf(' ') : cut.length).replace(/[,;:.\s—–-]+$/, '')}…`;
+}
+// Per-page fixes where the page's own title or description makes a poor card.
+const OVERRIDES = {
+	'/tools': { title: 'Tools by Rhys Lindmark' },
+	'/singularity': { subtitle: null }, // the page fills in "Day N" with JavaScript
+};
 
 function pageOrigin(path, canonical) {
 	if (canonical && /^https:\/\/(www\.|ai\.)?rhyslindmark\.com\//.test(canonical)) return new URL(canonical).origin.replace('//rhyslindmark.com', '//www.rhyslindmark.com');
@@ -78,16 +103,22 @@ function markFor(origin, path) {
 	if (path === '/ai' && host.startsWith('ai.')) return host;
 	return path === '/' ? host : `${host}${path}`;
 }
-function genericCard(path, origin, head) {
-	const title = clip(cleanTitle(head.meta['og:title'] || head.title) || 'Rhys Lindmark', 80);
-	const description = head.meta['og:description'] || head.meta.description;
-	return {
+function genericCard(path, origin, head, repeated = new Set()) {
+	const { title: rawTitle, kicker } = splitTitle(head.meta['og:title'] || head.title || 'Rhys Lindmark');
+	const title = clip(rawTitle, 80);
+	let description = head.meta['og:description'] || head.meta.description || '';
+	// Drop a description that just repeats the title, or one many pages share.
+	if (description.toLowerCase().startsWith(title.toLowerCase())) description = description.slice(title.length).replace(/^[\s.:—–-]+/, '');
+	if (repeated.has(description) || description === 'Rhys Lindmark') description = '';
+	const card = {
 		type: 'generic',
 		mark: markFor(origin, path),
+		kicker,
 		title,
-		subtitle: description && description !== title && description !== 'Rhys Lindmark' ? clip(description, 105) : undefined,
+		subtitle: description ? clip(description, title.length <= 28 ? 140 : 105) : undefined,
 		alt: description ? `${title}: ${description}` : title,
 	};
+	return { ...card, ...OVERRIDES[path] };
 }
 
 const keyFor = (path) => (path === '/' ? 'home' : path.slice(1));
@@ -118,10 +149,12 @@ async function main() {
 	const want = (p) => !only || p === only || p.startsWith(`${only}/`) || p.startsWith('_');
 
 	// 1–2. Every built page.
-	for (const file of walk(DIST)) {
-		const path = cardPath(`/${relative(DIST, file)}`);
-		if (SKIP(path) || !want(path)) continue;
-		const html = readFileSync(file, 'utf8');
+	const pages = walk(DIST).map((file) => ({ file, path: cardPath(`/${relative(DIST, file)}`) })).filter(({ path }) => !SKIP(path) && want(path));
+	for (const page of pages) page.html = readFileSync(page.file, 'utf8');
+	const counts = {};
+	for (const { html } of pages) { const d = readHead(html).meta.description; if (d) counts[d] = (counts[d] || 0) + 1; }
+	const repeated = new Set(Object.keys(counts).filter((d) => counts[d] > 3));
+	for (const { file, path, html } of pages) {
 		const head = readHead(html);
 		if (!head.hasHead) { report.push([path, 'no </head>, skipped']); continue; }
 		const origin = pageOrigin(path, head.canonical);
@@ -131,7 +164,7 @@ async function main() {
 		let card = null;
 		let image = head.meta['og:image'] || head.meta['twitter:image'];
 		if (!image) {
-			const spec = data[path] || genericCard(path, origin, head);
+			const spec = data[path] || genericCard(path, origin, head, repeated);
 			card = await writeCard(path, spec, origin);
 			image = card.img;
 			manifest[path] = { img: card.img, alt: card.alt };
@@ -179,7 +212,7 @@ ${tags}
 		let spec = data[path];
 		if (!spec) {
 			try {
-				const res = await fetch(`${origin}${path}`, { headers: { 'user-agent': 'Twitterbot/1.0' }, signal: AbortSignal.timeout(15000) });
+				const res = await fetch(`${origin}${path}`, { headers: { 'user-agent': 'Twitterbot/1.0', accept: 'text/html' }, signal: AbortSignal.timeout(15000) });
 				const head = readHead(await res.text());
 				if (!res.ok) throw new Error(String(res.status));
 				if (head.meta['og:image'] || head.meta['twitter:image']) { report.push([path, 'mounted, own image']); return; }

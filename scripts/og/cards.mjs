@@ -27,12 +27,18 @@ export function aeoCards(root) {
 	for (const c of data.categories) {
 		const top = c.products.slice(0, 3);
 		if (!top.length) continue;
-		// "Which X gets recommended?" reads better on a card as "Which X does AI recommend?"
-		const title = c.headline.replace(/ gets recommended\b/, ' does AI recommend');
+		// "Which AI code sandbox gets recommended for AI agents?" → "Which code sandbox does AI recommend?"
+		const title = c.headline
+			.replace(/ gets recommended\b/, ' does AI recommend')
+			.replace(/^Which AI /, 'Which ')
+			.replace(/ for (AI agents|software teams|a new app)\?$/, '?');
+		// A lead under 5 points is a close race: the top two share the winner styling.
+		const close = top.length > 1 && top[0].score - top[1].score < 0.05;
 		cards[`/aeo/c/${c.slug}`] = {
 			type: 'ranked',
 			mark: 'ai.rhyslindmark.com/aeo',
-			kicker: `${c.models} AI models · ${c.valid} answers`,
+			sub: `${close ? 'Close race · ' : ''}AI recommendation score · ${c.models} models, ${c.valid} answers`,
+			lead: close ? 2 : 1,
 			title,
 			rows: top.map((p) => ({ label: p.name, value: p.score, display: pct(p.score) })),
 			alt: `${title} ${top.map((p) => `${p.name} ${pct(p.score)}`).join(', ')}.`,
