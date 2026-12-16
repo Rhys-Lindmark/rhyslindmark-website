@@ -7,7 +7,7 @@ export function GET() {
 		'',
 		data.about,
 		'',
-		'Source: https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/src/pages/auto-devrel · Data: https://ai.rhyslindmark.com/auto-devrel/stats?days=7',
+		'Source: https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/src/pages/auto-devrel · Data: https://ai.rhyslindmark.com/auto-devrel/stats?days=7 · Skills: https://github.com/Rhys-Lindmark/devrel-skills',
 		'',
 		'## Experiments',
 		'',
