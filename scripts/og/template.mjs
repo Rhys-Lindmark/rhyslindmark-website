@@ -2,17 +2,19 @@
 // the X timeline (about 500px wide on a phone) and make people click to get
 // the answer. Rules: marketing/og-card-rules.md.
 //
-// In the site's look (white, near-black serif) with one accent, the old card
-// yellow, as a highlighter: a block behind the big number, or a marker stroke
-// under the title on cards without one. The number card beat a white card with a yellow top bar and a light-grey card
-// with the question highlighted (2 of 3 blind judges first, the third second,
-// mock X light and dark timelines at 500px and 250px, 2026-12-16). Headlines
-// mark the hook words with *asterisks*, set bold. Serif: Source Serif 4, the
-// closest open font to the site's Iowan Old Style.
+// In the site's look: white, near-black serif, X's domain not repeated, a small
+// "Rhys" badge bottom-right, one soft watercolor blot top-right (wash.mjs,
+// seeded by the page path) and one accent: a yellow block behind the big number
+// on stat cards. Titles stay plain. Picked over a version with yellow labels on
+// every title and one with the blot behind the badge (2 of 2 blind judges, mock
+// X light and dark timelines at 500px and 250px, 2026-12-16). Headlines mark the
+// hook words with *asterisks*, set bold. Serif: Source Serif 4, the closest open
+// font to the site's Iowan Old Style.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import sharp from 'sharp';
+import { washPNG } from './wash.mjs';
 
 export const WIDTH = 1200;
 export const HEIGHT = 630;
@@ -27,15 +29,12 @@ const FONTS = [
 
 // Colours from ai.rhyslindmark.com's CSS, plus one accent: the old card yellow.
 const INK = '#1a1a1a';
-const MUTED = '#6b6b6b';
-const RULE = '#e5e5e5';
+// Subtitles: a little darker than the site's muted #6b6b6b, for small sizes.
+const MUTED_DARK = '#555555';
 const ACCENT = '#ffd84d';
 // A hairline frame so the white card keeps its edge on X light mode.
-const BORDER = '#cfcfcf';
-// "Rhys" wordmark: darker than MUTED so it still reads in a 250px thumbnail.
-const WORDMARK = '#333333';
+const BORDER = '#c2c2c2';
 const BG = '#ffffff';
-const SUB = MUTED;
 const PAD_X = 72;
 const TOP = 54;
 // X lays its "From <domain>" label over the bottom-left; keep the bottom ~20% clear.
@@ -45,7 +44,7 @@ const h = (type, style, ...children) => ({ type, props: { style: { display: 'fle
 
 // "of AI answers pick it first. *Which?*" → word boxes; *words* get the accent.
 // Split on spaces first, so "*Which*?" stays one word.
-function words(text, size, weight, color, mark = false) {
+function words(text, size, weight, color) {
 	let on = false;
 	// A highlighted phrase never breaks across lines ("Who / wins?"): join it with no-break spaces.
 	const joined = text.replace(/\*([^*]+)\*/g, (m, x) => `*${x.trim().replace(/\s+/g, ' ')}*`);
@@ -57,13 +56,8 @@ function words(text, size, weight, color, mark = false) {
 		}
 		return parts;
 	});
-	const gap = size * 0.24;
-	// mark: a yellow marker stroke through the lower half of every word, gaps filled.
-	const box = (parts, last) => mark
-		? h('div', { backgroundImage: `linear-gradient(to bottom, rgba(255,255,255,0) 58%, ${ACCENT} 58%, ${ACCENT} 92%, rgba(255,255,255,0) 92%)`, paddingLeft: size * 0.12, paddingRight: last ? size * 0.12 : gap - size * 0.12, marginBottom: size * 0.1 }, parts)
-		: h('div', { marginRight: gap }, parts);
-	return h('div', { flexWrap: 'wrap', fontFamily: 'Serif', fontSize: size, fontWeight: weight, lineHeight: 1.12, letterSpacing: -size * 0.015, color, marginLeft: mark ? -size * 0.12 : 0 },
-		list.map((parts, i) => box(parts.map(({ t, on }) => h('span', on ? { fontWeight: 700 } : {}, t)), i === list.length - 1)));
+	return h('div', { flexWrap: 'wrap', fontFamily: 'Serif', fontSize: size, fontWeight: weight, lineHeight: 1.12, letterSpacing: -size * 0.015, color },
+		list.map((parts) => h('div', { marginRight: size * 0.24 }, parts.map(({ t, on }) => h('span', on ? { fontWeight: 700 } : {}, t)))));
 }
 export const plain = (text) => text.replaceAll('*', '');
 
@@ -72,15 +66,18 @@ const lineSize = (text) => { const n = plain(text).length; return n <= 40 ? 58 :
 const titleSize = (text) => { const n = plain(text).length; return n <= 16 ? 116 : n <= 26 ? 100 : n <= 40 ? 84 : n <= 60 ? 70 : 60; };
 const numberSize = (text) => { const n = text.length; return n <= 4 ? 236 : n <= 6 ? 216 : n <= 8 ? 180 : 154; };
 
-// White card, the page path top-left and a small "Rhys" wordmark bottom-right
-// (X lays its "From <domain>" label over the bottom-left).
+// White card (X already shows the domain) with a small "Rhys" badge bottom-right,
+// clear of X's "From <domain>" label bottom-left.
+// A filled chip: the shape reads even where the letters are tiny (250px thumbnails).
+function badge() {
+	return h('div', { position: 'absolute', right: PAD_X - 6, bottom: 44, padding: '4px 16px 6px', borderRadius: 8, background: INK,
+		fontFamily: 'Serif', fontSize: 38, fontWeight: 700, letterSpacing: -0.3, color: '#ffffff' }, 'Rhys');
+}
 function frame(card, ...body) {
 	return h('div', { width: WIDTH, height: HEIGHT, background: BG, position: 'relative' },
-		h('div', { width: WIDTH - 2 * PAD_X, height: HEIGHT - TOP - BOTTOM, marginLeft: PAD_X, marginTop: TOP, flexDirection: 'column' },
-			h('div', { fontFamily: 'Inter', fontSize: 28, fontWeight: 600, color: SUB }, card.mark),
-			...body),
+		h('div', { width: WIDTH - 2 * PAD_X, height: HEIGHT - TOP - BOTTOM, marginLeft: PAD_X, marginTop: TOP, flexDirection: 'column' }, ...body),
 		h('div', { position: 'absolute', left: 0, top: 0, width: WIDTH, height: HEIGHT, border: `6px solid ${BORDER}` }),
-		h('div', { position: 'absolute', right: PAD_X - 6, bottom: 28, fontFamily: 'Serif', fontSize: 70, fontWeight: 700, letterSpacing: -1, color: WORDMARK }, 'Rhys'));
+		badge());
 }
 
 // One giant number, then one line saying what it is, ending on the hook.
@@ -96,13 +93,17 @@ function number(card) {
 function generic(card) {
 	return frame(card,
 		h('div', { marginTop: 'auto', flexDirection: 'column' },
-			words(card.title, titleSize(card.title), 700, INK, true),
-			card.subtitle ? h('div', { marginTop: 22, fontFamily: 'Inter', fontSize: 34, fontWeight: 600, lineHeight: 1.3, color: SUB }, card.subtitle) : null));
+			words(card.title, titleSize(card.title), 700, INK),
+			card.subtitle ? h('div', { marginTop: 24, fontFamily: 'Inter', fontSize: 36, fontWeight: 600, lineHeight: 1.3, color: MUTED_DARK }, card.subtitle) : null));
 }
 
 const LAYOUTS = { number, generic };
 
-export async function renderCard(card) {
+// key seeds the watercolor blot (the page path), so each card's is a little different.
+export async function renderCard(card, key = card.title) {
 	const svg = await satori(LAYOUTS[card.type](card), { width: WIDTH, height: HEIGHT, fonts: FONTS });
-	return sharp(Buffer.from(svg)).png({ compressionLevel: 9, palette: true, quality: 95 }).toBuffer();
+	const page = await sharp(Buffer.from(svg)).png().toBuffer();
+	// The card is white, so multiplying it over the wash shows the blot only in its empty space.
+	const wash = await washPNG(key, { width: WIDTH, height: HEIGHT, where: 'corner' });
+	return sharp(wash).composite([{ input: page, blend: 'multiply' }]).png({ compressionLevel: 9, palette: true, quality: 95, dither: 0.6 }).toBuffer();
 }

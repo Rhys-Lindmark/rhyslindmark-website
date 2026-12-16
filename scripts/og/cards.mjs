@@ -81,7 +81,7 @@ export function siteCards(root) {
 			type: 'generic',
 			mark: 'rhyslindmark.com',
 			title: 'Rhys Lindmark',
-			subtitle: 'Founder type who likes captaining teams at the frontier. Mapping and helping technical ecosystems.',
+			subtitle: 'Founder type, mapping and helping technical ecosystems.',
 			alt: 'Rhys Lindmark: founder type mapping and helping technical ecosystems.',
 		},
 		'/ai': {

@@ -16,6 +16,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { cardPath, cardTags } from '../../functions/_lib/og-cards.js';
+import { shortSubtitle } from './subtitles.mjs';
 
 const ROOT = process.cwd();
 const DIST = join(ROOT, 'dist');
@@ -86,7 +87,6 @@ function clip(text, max) {
 // Per-page fixes where the page's own title or description makes a poor card.
 const OVERRIDES = {
 	'/tools': { title: 'Tools by Rhys Lindmark' },
-	'/singularity': { subtitle: null }, // the page fills in "Day N" with JavaScript
 };
 
 function pageOrigin(path, canonical) {
@@ -115,7 +115,8 @@ function genericCard(path, origin, head, repeated = new Set()) {
 		mark: markFor(origin, path),
 		kicker,
 		title,
-		subtitle: description ? clip(description, title.length <= 28 ? 140 : 105) : undefined,
+		// One short hook line (scripts/og/subtitles.mjs), or the description's first sentence if it is short.
+		subtitle: shortSubtitle(path, description),
 		alt: description ? `${title}: ${description}` : title,
 	};
 	return { ...card, ...OVERRIDES[path] };
@@ -123,7 +124,7 @@ function genericCard(path, origin, head, repeated = new Set()) {
 
 const keyFor = (path) => (path === '/' ? 'home' : path.slice(1));
 async function writeCard(path, card, origin) {
-	const png = await renderCard(card);
+	const png = await renderCard(card, path);
 	const file = join(DIST, 'og', `${keyFor(path)}.png`);
 	mkdirSync(dirname(file), { recursive: true });
 	writeFileSync(file, png);
