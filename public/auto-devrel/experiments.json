@@ -52,6 +52,19 @@
       "hypothesis": "Pages built from HN's own data do well on HN (HackerBooks was the top Show HN of the quarter). A weekly ranking of the 30 coding-agent tools by HN mentions, trend and sentiment, plus a tally of what people in the big Ask HN setup thread say they use, is the best one-shot launch Auto DevRel has, and it gets re-shared each week it updates.",
       "metric": "Human views in the launch week, HN points if posted, and returning views on weekly updates",
       "channels": ["llms.txt", "/auto-devrel hub", "Show HN (parked)"]
+    },
+    {
+      "slug": "auto-devrel/status",
+      "title": "AI API status, for agents",
+      "url": "https://ai.rhyslindmark.com/auto-devrel/status",
+      "md": "https://ai.rhyslindmark.com/auto-devrel/status.md",
+      "repo": "https://github.com/Rhys-Lindmark/devrel-status",
+      "status": "live",
+      "launched": "2026-12-16",
+      "serves": "agents",
+      "hypothesis": "When an LLM API call fails, agents retry blindly. One page that says which providers (Anthropic, OpenAI, Gemini, Mistral, OpenRouter, DeepSeek) are answering right now, probed every 5 minutes and combined with the API parts of each status page, is something an agent can fetch on every failure, so it gets called repeatedly and spikes during outages.",
+      "metric": "agent fetches of /auto-devrel/status per week, and spikes on outage days",
+      "channels": ["llms.txt", "AGENTS.md snippet", "MCP tool (next)"]
     }
   ]
 }
