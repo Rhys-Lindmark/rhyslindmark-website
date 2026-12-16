@@ -1,0 +1,46 @@
+interpretation of Batteries.Util.LibraryNote.libraryNoteExt took 295ms
+import took 36.8s
+micro/prime_decide.lean:4:36: error: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+tactic execution of Lean.Parser.Tactic.decide took 37.3s
+interpretation of Batteries.Linter.UnreachableTactic.unreachableTacticLinter._lam_0._boxed took 183ms
+cumulative profiling times:
+	attribute application 0.66ms
+	declTypeLinter 133ms
+	elaboration 42.3ms
+	fix level params 0.0542ms
+	import 36.8s
+	initialization 26.1ms
+	instantiate metavars 0.495ms
+	interpretation 1.34s
+	let-to-have transformation 0.32ms
+	linting 6.44ms
+	module linting 2.27ms
+	parsing 0.56ms
+	process pre-definitions 7.31ms
+	share common exprs 0.564ms
+	stateful linting 0.55ms
+	tactic execution 37.3s
+	tacticAnalysis 18ms
+	type checking 4.38ms
+	typeclass inference 10.4ms
+       76.30 real        19.72 user        26.40 sys
+          8539291648  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2510593  page reclaims
+              140258  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+              113458  voluntary context switches
+              324014  involuntary context switches
+           255025495  instructions retired
+           122383957  cycles elapsed
+             3322880  peak memory footprint
+exit=1

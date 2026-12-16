@@ -1,0 +1,703 @@
+{
+ "updated": "2026-12-16",
+ "page": "https://ai.rhyslindmark.com/lean-speed",
+ "machine": {
+  "model": "Apple M1 Pro",
+  "cores": 8,
+  "performance_cores": 6,
+  "efficiency_cores": 2,
+  "memory_gb": 16,
+  "os": "macOS 15.8.4",
+  "lean": "v4.37.0",
+  "mathlib": "v4.37.0 (b19a33db3379)",
+  "elan": "4.5.0",
+  "note": "Other apps and agent sessions were running; timings are wall clock on a shared laptop."
+ },
+ "rh_rows": [
+  {
+   "group": "Original proof: 17.4M lines, 61.6 GB export",
+   "label": "Build from source (find + check)",
+   "kind": "build",
+   "seconds": 25080,
+   "threads": "48 build threads on 128 vCPUs",
+   "cpu_hours": null,
+   "memory": "210 GiB peak incl. file cache",
+   "who": "Kaiyi Zhang",
+   "source": "https://proveriemannhypothesis.github.io/"
+  },
+  {
+   "group": "Original proof: 17.4M lines, 61.6 GB export",
+   "label": "Lean paranoid kernel, 1 thread",
+   "kind": "check",
+   "seconds": 260400,
+   "threads": "1 thread, default allocator",
+   "cpu_hours": 72.3,
+   "memory": "98.8 GiB",
+   "who": "Andrew Sutherland, MIT",
+   "source": "https://math.mit.edu/~drew/grh/"
+  },
+  {
+   "group": "Original proof: 17.4M lines, 61.6 GB export",
+   "label": "Lean kernel, 1 thread",
+   "kind": "check",
+   "seconds": 172988,
+   "threads": "1 thread, default allocator",
+   "cpu_hours": 48.0,
+   "memory": "82.6 GiB",
+   "who": "Andrew Sutherland, MIT",
+   "source": "https://math.mit.edu/~drew/grh/lean-default-kernel.log"
+  },
+  {
+   "group": "Original proof: 17.4M lines, 61.6 GB export",
+   "label": "Lean paranoid kernel, tuned allocator",
+   "kind": "check",
+   "seconds": 36007,
+   "threads": "1 thread, MIMALLOC_GENERIC_COLLECT set",
+   "cpu_hours": 10.0,
+   "memory": "98.8 GiB",
+   "who": "Andrew Sutherland, MIT",
+   "source": "https://math.mit.edu/~drew/grh/lean-paranoid-kernel-tuned.log"
+  },
+  {
+   "group": "Original proof: 17.4M lines, 61.6 GB export",
+   "label": "Lean kernel, tuned allocator",
+   "kind": "check",
+   "seconds": 32880,
+   "threads": "1 thread, MIMALLOC_GENERIC_COLLECT set",
+   "cpu_hours": 9.1,
+   "memory": "82.6 GiB",
+   "who": "Andrew Sutherland, MIT",
+   "source": "https://math.mit.edu/~drew/grh/lean-default-kernel-tuned.log"
+  },
+  {
+   "group": "Original proof: 17.4M lines, 61.6 GB export",
+   "label": "nanoda (Rust)",
+   "kind": "check",
+   "seconds": 1662,
+   "threads": "80 threads set, ~20 cores busy on average",
+   "cpu_hours": 9.2,
+   "memory": "84.8 GiB",
+   "who": "Andrew Sutherland, MIT",
+   "source": "https://math.mit.edu/~drew/grh/nanoda.log"
+  },
+  {
+   "group": "Original proof: 17.4M lines, 61.6 GB export",
+   "label": "con-ron (Rust), master, --compare",
+   "kind": "check",
+   "seconds": 426,
+   "threads": "64 threads",
+   "cpu_hours": 1.24,
+   "memory": "44.6 GiB",
+   "who": "Andrew Sutherland, MIT",
+   "source": "https://math.mit.edu/~drew/grh/con-ron-compare.log"
+  },
+  {
+   "group": "Original proof: 17.4M lines, 61.6 GB export",
+   "label": "con-leche (Lean FRO), master",
+   "kind": "check",
+   "seconds": 195,
+   "threads": "64 threads",
+   "cpu_hours": 2.8,
+   "memory": "45.6 GiB",
+   "who": "Andrew Sutherland, MIT",
+   "source": "https://math.mit.edu/~drew/grh/con-leche-master.log"
+  },
+  {
+   "group": "Condensed proof (25 Nov): 477k lines, 4.5 GB export",
+   "label": "Build from source (find + check)",
+   "kind": "build",
+   "seconds": 1932,
+   "threads": "16-core Ryzen AI Max+ 395, 128 GB",
+   "cpu_hours": null,
+   "memory": null,
+   "who": "Andrew Sutherland, MIT",
+   "source": "https://math.mit.edu/~drew/shortgrh/"
+  },
+  {
+   "group": "Condensed proof (25 Nov): 477k lines, 4.5 GB export",
+   "label": "Lean kernel, whole export, 1 thread",
+   "kind": "check",
+   "seconds": 1769,
+   "threads": "1 thread",
+   "cpu_hours": null,
+   "memory": null,
+   "who": "Andrew Sutherland, MIT",
+   "source": "https://math.mit.edu/~drew/shortgrh/"
+  },
+  {
+   "group": "Condensed proof (25 Nov): 477k lines, 4.5 GB export",
+   "label": "Lean kernel, modules replayed in parallel",
+   "kind": "check",
+   "seconds": 720,
+   "threads": "16-core desktop",
+   "cpu_hours": null,
+   "memory": null,
+   "who": "Andrew Sutherland, MIT",
+   "source": "https://math.mit.edu/~drew/shortgrh/"
+  },
+  {
+   "group": "Condensed proof (25 Nov): 477k lines, 4.5 GB export",
+   "label": "con-leche",
+   "kind": "check",
+   "seconds": 76,
+   "threads": "threads not stated",
+   "cpu_hours": null,
+   "memory": null,
+   "who": "Andrew Sutherland, MIT",
+   "source": "https://math.mit.edu/~drew/shortgrh/"
+  }
+ ],
+ "mathlib_sample": {
+  "files_sampled": 878,
+  "files_total": 8785,
+  "failed": 0,
+  "stage_seconds_sample": {
+   "import": 1002.6,
+   "elab": 1027.2,
+   "kernel": 129.3,
+   "output": 74.6
+  },
+  "stage_share": {
+   "import": 0.4488,
+   "elab": 0.4599,
+   "kernel": 0.0579,
+   "output": 0.0334
+  },
+  "kernel_share_of_elab_plus_kernel": 0.1118,
+  "kernel_share_95ci": [
+   0.0831,
+   0.1442
+  ],
+  "files_where_kernel_exceeds_elab": 3,
+  "median_kernel_to_elab_ratio": 0.0505,
+  "extrapolated_all_mathlib_profiled_hours": {
+   "import": 2.79,
+   "elab": 2.85,
+   "kernel": 0.36,
+   "output": 0.21
+  },
+  "process_cpu_hours_extrapolated": 5.67,
+  "process_wall_hours_extrapolated_single_thread": 6.39,
+  "top_categories_seconds": {
+   "blocked (unaccounted)": 1686.0,
+   "import": 979.8,
+   "interpretation": 291.5,
+   "typeclass inference": 249.0,
+   "simp": 144.6,
+   "type checking": 129.3,
+   "elaboration": 122.8,
+   "tactic execution": 104.9,
+   "initialization": 22.8,
+   "linting": 20.4,
+   "headerLinter": 17.6,
+   "declTypeLinter": 14.4,
+   "process pre-definitions": 14.2,
+   "parsing": 13.0,
+   "aesop": 12.8,
+   "compilation (LCNF base)": 9.8,
+   "to_additive": 9.5,
+   "sym typeclass inference": 9.2,
+   "grind": 8.9,
+   "dsimp": 6.7
+  },
+  "slowest_files": [
+   {
+    "file": "Mathlib/AlgebraicGeometry/ProjectiveSpectrum/Scheme.lean",
+    "wall_s": 29.076,
+    "import": 2.07,
+    "elab": 10.71,
+    "kernel": 15.5,
+    "output": 0.49
+   },
+   {
+    "file": "Mathlib/Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Order.lean",
+    "wall_s": 25.637,
+    "import": 2.99,
+    "elab": 20.26,
+    "kernel": 1.8,
+    "output": 0.47
+   },
+   {
+    "file": "Mathlib/AlgebraicGeometry/Morphisms/Flat.lean",
+    "wall_s": 19.624,
+    "import": 2.18,
+    "elab": 15.5,
+    "kernel": 1.49,
+    "output": 0.27
+   },
+   {
+    "file": "Mathlib/AlgebraicGeometry/ProjectiveSpectrum/StructureSheaf.lean",
+    "wall_s": 18.179,
+    "import": 2.07,
+    "elab": 4.26,
+    "kernel": 11.4,
+    "output": 0.28
+   },
+   {
+    "file": "Mathlib/Analysis/CStarAlgebra/ApproximateUnit.lean",
+    "wall_s": 16.774,
+    "import": 3.43,
+    "elab": 12.56,
+    "kernel": 0.48,
+    "output": 0.17
+   },
+   {
+    "file": "Mathlib/AlgebraicGeometry/AffineScheme.lean",
+    "wall_s": 16.743,
+    "import": 2.91,
+    "elab": 9.44,
+    "kernel": 3.91,
+    "output": 0.3
+   },
+   {
+    "file": "Mathlib/AlgebraicGeometry/ProjectiveSpectrum/Basic.lean",
+    "wall_s": 16.742,
+    "import": 2.03,
+    "elab": 4.74,
+    "kernel": 9.67,
+    "output": 0.18
+   },
+   {
+    "file": "Mathlib/Analysis/Analytic/Binomial.lean",
+    "wall_s": 16.096,
+    "import": 5.2,
+    "elab": 9.88,
+    "kernel": 0.7,
+    "output": 0.11
+   },
+   {
+    "file": "Mathlib/AlgebraicTopology/SimplicialSet/HoFunctorMonoidal.lean",
+    "wall_s": 14.437,
+    "import": 1.88,
+    "elab": 9.57,
+    "kernel": 0.9,
+    "output": 1.77
+   },
+   {
+    "file": "Mathlib/NumberTheory/Chebyshev.lean",
+    "wall_s": 13.972,
+    "import": 1.83,
+    "elab": 10.7,
+    "kernel": 0.65,
+    "output": 0.32
+   }
+  ],
+  "highest_kernel_files": [
+   {
+    "file": "Mathlib/AlgebraicGeometry/ProjectiveSpectrum/Scheme.lean",
+    "kernel_s": 15.5,
+    "elab_s": 10.71
+   },
+   {
+    "file": "Mathlib/AlgebraicGeometry/ProjectiveSpectrum/StructureSheaf.lean",
+    "kernel_s": 11.4,
+    "elab_s": 4.26
+   },
+   {
+    "file": "Mathlib/AlgebraicGeometry/ProjectiveSpectrum/Basic.lean",
+    "kernel_s": 9.67,
+    "elab_s": 4.74
+   },
+   {
+    "file": "Mathlib/AlgebraicGeometry/AffineScheme.lean",
+    "kernel_s": 3.91,
+    "elab_s": 9.44
+   },
+   {
+    "file": "Mathlib/RingTheory/AdicCompletion/AsTensorProduct.lean",
+    "kernel_s": 1.87,
+    "elab_s": 2.22
+   },
+   {
+    "file": "Mathlib/Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Order.lean",
+    "kernel_s": 1.8,
+    "elab_s": 20.26
+   },
+   {
+    "file": "Mathlib/RepresentationTheory/Induced.lean",
+    "kernel_s": 1.53,
+    "elab_s": 3.68
+   },
+   {
+    "file": "Mathlib/AlgebraicGeometry/Morphisms/Flat.lean",
+    "kernel_s": 1.49,
+    "elab_s": 15.5
+   },
+   {
+    "file": "Mathlib/LinearAlgebra/TensorProduct/Associator.lean",
+    "kernel_s": 1.33,
+    "elab_s": 2.45
+   },
+   {
+    "file": "Mathlib/RingTheory/Kaehler/Basic.lean",
+    "kernel_s": 1.25,
+    "elab_s": 5.33
+   }
+  ]
+ },
+ "mathlib_checkers": [
+  {
+   "target": "Mathlib.NumberTheory.LSeries.RiemannZeta and the 2,997 Mathlib files it imports (2,998 in all)",
+   "step": "export",
+   "label": "Export proof terms from .olean files",
+   "command": "leanexport",
+   "threads": "1",
+   "wall_s": 121.92,
+   "user_s": 99.64,
+   "sys_s": 8.14,
+   "max_rss_bytes": 5391138816,
+   "exit": 0,
+   "export_bytes": 2582571452
+  },
+  {
+   "target": "Mathlib.NumberTheory.LSeries.RiemannZeta and the 2,997 Mathlib files it imports (2,998 in all)",
+   "step": "con-leche",
+   "label": "con-leche (Lean FRO, verified mode)",
+   "command": "con-leche --jobs=8",
+   "threads": "8",
+   "wall_s": 35.98,
+   "user_s": 242.33,
+   "sys_s": 2.58,
+   "max_rss_bytes": 2337603584,
+   "exit": 0,
+   "stdout_tail": [
+    "con-leche: accepted 409107 declarations (--verified)"
+   ],
+   "declarations": 409107
+  },
+  {
+   "target": "Mathlib.NumberTheory.LSeries.RiemannZeta and the 2,997 Mathlib files it imports (2,998 in all)",
+   "step": "con-ron",
+   "label": "con-ron (Rust port of con-leche)",
+   "command": "con-ron --jobs=8",
+   "threads": "8",
+   "wall_s": 32.23,
+   "user_s": 132.24,
+   "sys_s": 1.76,
+   "max_rss_bytes": 2600402944,
+   "exit": 0,
+   "stdout_tail": [
+    "con-ron: accepted 409107 declarations (--verified)"
+   ],
+   "declarations": 409107
+  },
+  {
+   "target": "Mathlib.NumberTheory.LSeries.RiemannZeta and the 2,997 Mathlib files it imports (2,998 in all)",
+   "step": "nanoda",
+   "label": "nanoda (Rust)",
+   "command": "nanoda_bin, 8 threads",
+   "threads": "8",
+   "wall_s": 70.74,
+   "user_s": 310.53,
+   "sys_s": 18.06,
+   "max_rss_bytes": 3103555584,
+   "exit": 0,
+   "stdout_tail": [
+    "Checked 419806 declarations with no typechecker errors, 1 pretty printer errors: [",
+    "    \"Unable to print axioms\",",
+    "]"
+   ],
+   "declarations": 419806
+  },
+  {
+   "target": "Mathlib.NumberTheory.LSeries.RiemannZeta and the 2,997 Mathlib files it imports (2,998 in all)",
+   "step": "leanchecker-export",
+   "label": "Lean’s own kernel, reading the export",
+   "command": "leanchecker --from-export",
+   "threads": "1",
+   "wall_s": 1148.07,
+   "user_s": 458.77,
+   "sys_s": 19.44,
+   "max_rss_bytes": 3859234816,
+   "exit": 0,
+   "stdout_tail": [
+    "Lean default kernel accepts the solution"
+   ]
+  },
+  {
+   "target": "Mathlib.NumberTheory.LSeries.RiemannZeta and the 2,997 Mathlib files it imports (2,998 in all)",
+   "step": "leanchecker-fresh",
+   "label": "Lean’s own kernel, reading .olean files",
+   "command": "leanchecker --fresh",
+   "threads": "1",
+   "wall_s": 454.54,
+   "user_s": 391.59,
+   "sys_s": 19.89,
+   "max_rss_bytes": 3202891776,
+   "exit": 0
+  },
+  {
+   "target": "All of Mathlib",
+   "step": "leanchecker-fresh",
+   "label": "Lean’s own kernel, reading .olean files",
+   "command": "leanchecker --fresh",
+   "threads": "1",
+   "wall_s": 1057.55,
+   "user_s": 949.83,
+   "sys_s": 35.47,
+   "max_rss_bytes": 5871796224,
+   "exit": 0
+  }
+ ],
+ "zeta_closure": {
+  "closure_modules": 2998,
+  "sampled_in_closure": 305,
+  "mean_cpu_s_in_closure": 2.09,
+  "mean_cpu_s_all": 2.32,
+  "est_closure_build_cpu_h": 1.74
+ },
+ "micro": {
+  "empty": {
+   "runs": 3,
+   "ok": 3,
+   "exit_codes": [
+    0
+   ],
+   "errors": [],
+   "median_wall_s": 52.24,
+   "median_import_s": 49.1,
+   "median_kernel_s": 0.0,
+   "median_find_s": 0.0,
+   "median_codegen_s": 0
+  },
+  "ineq_nlinarith": {
+   "runs": 3,
+   "ok": 3,
+   "exit_codes": [
+    0
+   ],
+   "errors": [],
+   "median_wall_s": 52.75,
+   "median_import_s": 49.2,
+   "median_kernel_s": 0.012,
+   "median_find_s": 0.092,
+   "median_codegen_s": 0
+  },
+  "ineq_polyrith_style": {
+   "runs": 3,
+   "ok": 3,
+   "exit_codes": [
+    0
+   ],
+   "errors": [],
+   "median_wall_s": 34.61,
+   "median_import_s": 32.8,
+   "median_kernel_s": 0.009,
+   "median_find_s": 0.077,
+   "median_codegen_s": 0
+  },
+  "ineq_term": {
+   "runs": 3,
+   "ok": 3,
+   "exit_codes": [
+    0
+   ],
+   "errors": [],
+   "median_wall_s": 35.42,
+   "median_import_s": 33.5,
+   "median_kernel_s": 0.009,
+   "median_find_s": 0.066,
+   "median_codegen_s": 0
+  },
+  "prime_decide": {
+   "runs": 3,
+   "ok": 0,
+   "exit_codes": [
+    1
+   ],
+   "errors": [
+    "micro/prime_decide.lean:4:36: error: maximum recursion depth has been reached"
+   ],
+   "median_wall_s": 67.29,
+   "median_import_s": 30.8,
+   "median_kernel_s": 0.003,
+   "median_find_s": 31.625,
+   "median_codegen_s": 0
+  },
+  "prime_decide_kernel": {
+   "runs": 3,
+   "ok": 0,
+   "exit_codes": [
+    1
+   ],
+   "errors": [
+    "micro/prime_decide_kernel.lean:3:36: error: (kernel) deep recursion detected, use `set_option maxRecDepth <num>` to increase the limit"
+   ],
+   "median_wall_s": 28.52,
+   "median_import_s": 26.8,
+   "median_kernel_s": 0.168,
+   "median_find_s": 0.006,
+   "median_codegen_s": 0
+  },
+  "prime_native": {
+   "runs": 3,
+   "ok": 3,
+   "exit_codes": [
+    0
+   ],
+   "errors": [],
+   "median_wall_s": 28.57,
+   "median_import_s": 27.0,
+   "median_kernel_s": 0.0,
+   "median_find_s": 0.006,
+   "median_codegen_s": 0.001
+  },
+  "prime_norm_num": {
+   "runs": 3,
+   "ok": 3,
+   "exit_codes": [
+    0
+   ],
+   "errors": [],
+   "median_wall_s": 30.57,
+   "median_import_s": 28.9,
+   "median_kernel_s": 0.008,
+   "median_find_s": 0.014,
+   "median_codegen_s": 0
+  },
+  "sum_simp": {
+   "runs": 3,
+   "ok": 3,
+   "exit_codes": [
+    0
+   ],
+   "errors": [],
+   "median_wall_s": 32.05,
+   "median_import_s": 30.4,
+   "median_kernel_s": 0.001,
+   "median_find_s": 0.025,
+   "median_codegen_s": 0
+  },
+  "sum_simp_only": {
+   "runs": 3,
+   "ok": 3,
+   "exit_codes": [
+    0
+   ],
+   "errors": [],
+   "median_wall_s": 32.63,
+   "median_import_s": 31.0,
+   "median_kernel_s": 0.001,
+   "median_find_s": 0.013,
+   "median_codegen_s": 0
+  },
+  "sum_term": {
+   "runs": 3,
+   "ok": 3,
+   "exit_codes": [
+    0
+   ],
+   "errors": [],
+   "median_wall_s": 37.57,
+   "median_import_s": 35.5,
+   "median_kernel_s": 0.001,
+   "median_find_s": 0.023,
+   "median_codegen_s": 0
+  },
+  "prime_decide_kernel_deep": {
+   "runs": 1,
+   "ok": 0,
+   "exit_codes": [
+    124
+   ],
+   "errors": [
+    "stopped by `timeout 600`: the kernel had not finished after 10 minutes"
+   ],
+   "median_wall_s": 601.3,
+   "median_import_s": 37.5,
+   "median_kernel_s": 0.0,
+   "median_find_s": 0,
+   "median_codegen_s": 0
+  }
+ },
+ "radar_mathlib": {
+  "source": "https://radar.lean-lang.org/api/repos/mathlib4/graph/?n=1&m=build//task-clock (plus every build/profile/*//wall-clock metric)",
+  "commit": "14131a9267b6c9494460f021c2603044d5c9e3ae",
+  "runner": "AMD EPYC 9455, 48 cores",
+  "task_clock_s": 21032.9,
+  "wall_s": 330.25287,
+  "kernel_share_of_task_clock": 0.0783,
+  "stage_seconds": {
+   "import": 3167.6,
+   "elab": 17629.7,
+   "kernel": 1647.8,
+   "output": 1855.0
+  },
+  "kernel_share_of_find_plus_check": 0.0855,
+  "categories_s": {
+   "build//task-clock": 21032.9,
+   "blocked (unaccounted)": 5864.41,
+   "interpretation": 5700.25,
+   "typeclass inference": 3986.14,
+   "import": 2846.19,
+   "elaboration": 2277.13,
+   "simp": 2082.21,
+   "tactic execution": 1680.08,
+   "type checking": 1647.84,
+   "linting": 488.87,
+   "declTypeLinter": 378.54,
+   "build//wall-clock": 330.25,
+   "initialization": 321.44,
+   ".olean serialization": 303.38,
+   "process pre-definitions": 278.25,
+   "headerLinter": 277.99,
+   "aesop": 233.39,
+   "parsing": 215.37,
+   "grind": 150.22,
+   "compilation (LCNF base)": 142.7,
+   "to_additive": 136.28,
+   "sym typeclass inference": 120.54,
+   "tacticAnalysis": 114.79,
+   "attribute application": 98.86,
+   "congr simp thm": 97.12,
+   "dsimp": 93.59,
+   "share common exprs": 86.27,
+   "grind simp": 79.32,
+   "to_dual": 69.82,
+   "compilation (LCNF mono)": 68.68,
+   "do element elaborator": 47.22,
+   "compilation (LCNF impure)": 31.45,
+   "let-to-have transformation": 28.08,
+   "ring": 27.92,
+   "instantiate metavars": 26.98,
+   "fix level params": 24.55,
+   "sym canon": 24.46,
+   "stateful linting": 24.21,
+   "grind mark subsingleton": 21.08,
+   "grind ematch": 20.82,
+   "norm_num": 19.04,
+   "C code generation": 15.51,
+   "compilation (IR)": 7.96,
+   "grind ring": 1.8,
+   "grind cutsat": 1.25,
+   "module linting": 0.87,
+   "grind linarith": 0.73,
+   "grind tactic execution": 0.52,
+   "grind ac": 0.27,
+   "blocked": 0.13,
+   "grind dsimp": 0.01
+  }
+ },
+ "context": {
+  "kernel_lines": {
+   "source": "https://github.com/leanprover/lean4/tree/fe8482e676/src/kernel",
+   "cpp_and_h_lines": 8180
+  },
+  "metamath_set_mm_seconds": {
+   "source": "https://groups.google.com/g/metamath/c/RQX4HPaq954",
+   "metamath-knife": 0.5747
+  },
+  "anthropic_flt": {
+   "source": "https://www.anthropic.com/research/formalizing-fermats-last-theorem",
+   "lines": 13000000,
+   "build_and_nanoda_source": "https://raw.githubusercontent.com/anthropics/fermats-last-theorem/main/README.md",
+   "build": "5 h 32 min at 96 jobs (README)",
+   "nanoda": "about 30 min at 16 threads (README)"
+  },
+  "mathlib_cache_get": {
+   "files": 9211,
+   "seconds": 116,
+   "lake_dir_gb": 7.6
+  }
+ }
+}

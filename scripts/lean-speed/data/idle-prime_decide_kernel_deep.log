@@ -1,0 +1,23 @@
+interpretation of Batteries.Util.LibraryNote.libraryNoteExt took 128ms
+import took 31.3s
+time: command terminated abnormally
+      850.46 real       145.52 user       269.34 sys
+          6807715840  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            56698636  page reclaims
+              123319  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+             1484760  voluntary context switches
+             3547059  involuntary context switches
+          2534904334  instructions retired
+          1077909796  cycles elapsed
+             3281856  peak memory footprint
+time: signal: Invalid argument
+exit=1

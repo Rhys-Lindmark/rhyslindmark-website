@@ -1,0 +1,188 @@
+{
+  "files_sampled": 878,
+  "files_total": 8785,
+  "failed": 0,
+  "stage_seconds_sample": {
+    "import": 1002.6,
+    "elab": 1027.2,
+    "kernel": 129.3,
+    "output": 74.6
+  },
+  "stage_share": {
+    "import": 0.4488,
+    "elab": 0.4599,
+    "kernel": 0.0579,
+    "output": 0.0334
+  },
+  "kernel_share_of_elab_plus_kernel": 0.1118,
+  "kernel_share_95ci": [
+    0.0831,
+    0.1442
+  ],
+  "files_where_kernel_exceeds_elab": 3,
+  "median_kernel_to_elab_ratio": 0.0505,
+  "extrapolated_all_mathlib_profiled_hours": {
+    "import": 2.79,
+    "elab": 2.85,
+    "kernel": 0.36,
+    "output": 0.21
+  },
+  "process_cpu_hours_extrapolated": 5.67,
+  "process_wall_hours_extrapolated_single_thread": 6.39,
+  "top_categories_seconds": {
+    "blocked (unaccounted)": 1686.0,
+    "import": 979.8,
+    "interpretation": 291.5,
+    "typeclass inference": 249.0,
+    "simp": 144.6,
+    "type checking": 129.3,
+    "elaboration": 122.8,
+    "tactic execution": 104.9,
+    "initialization": 22.8,
+    "linting": 20.4,
+    "headerLinter": 17.6,
+    "declTypeLinter": 14.4,
+    "process pre-definitions": 14.2,
+    "parsing": 13.0,
+    "aesop": 12.8,
+    "compilation (LCNF base)": 9.8,
+    "to_additive": 9.5,
+    "sym typeclass inference": 9.2,
+    "grind": 8.9,
+    "dsimp": 6.7
+  },
+  "slowest_files": [
+    {
+      "file": "Mathlib/AlgebraicGeometry/ProjectiveSpectrum/Scheme.lean",
+      "wall_s": 29.076,
+      "import": 2.07,
+      "elab": 10.71,
+      "kernel": 15.5,
+      "output": 0.49
+    },
+    {
+      "file": "Mathlib/Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Order.lean",
+      "wall_s": 25.637,
+      "import": 2.99,
+      "elab": 20.26,
+      "kernel": 1.8,
+      "output": 0.47
+    },
+    {
+      "file": "Mathlib/AlgebraicGeometry/Morphisms/Flat.lean",
+      "wall_s": 19.624,
+      "import": 2.18,
+      "elab": 15.5,
+      "kernel": 1.49,
+      "output": 0.27
+    },
+    {
+      "file": "Mathlib/AlgebraicGeometry/ProjectiveSpectrum/StructureSheaf.lean",
+      "wall_s": 18.179,
+      "import": 2.07,
+      "elab": 4.26,
+      "kernel": 11.4,
+      "output": 0.28
+    },
+    {
+      "file": "Mathlib/Analysis/CStarAlgebra/ApproximateUnit.lean",
+      "wall_s": 16.774,
+      "import": 3.43,
+      "elab": 12.56,
+      "kernel": 0.48,
+      "output": 0.17
+    },
+    {
+      "file": "Mathlib/AlgebraicGeometry/AffineScheme.lean",
+      "wall_s": 16.743,
+      "import": 2.91,
+      "elab": 9.44,
+      "kernel": 3.91,
+      "output": 0.3
+    },
+    {
+      "file": "Mathlib/AlgebraicGeometry/ProjectiveSpectrum/Basic.lean",
+      "wall_s": 16.742,
+      "import": 2.03,
+      "elab": 4.74,
+      "kernel": 9.67,
+      "output": 0.18
+    },
+    {
+      "file": "Mathlib/Analysis/Analytic/Binomial.lean",
+      "wall_s": 16.096,
+      "import": 5.2,
+      "elab": 9.88,
+      "kernel": 0.7,
+      "output": 0.11
+    },
+    {
+      "file": "Mathlib/AlgebraicTopology/SimplicialSet/HoFunctorMonoidal.lean",
+      "wall_s": 14.437,
+      "import": 1.88,
+      "elab": 9.57,
+      "kernel": 0.9,
+      "output": 1.77
+    },
+    {
+      "file": "Mathlib/NumberTheory/Chebyshev.lean",
+      "wall_s": 13.972,
+      "import": 1.83,
+      "elab": 10.7,
+      "kernel": 0.65,
+      "output": 0.32
+    }
+  ],
+  "highest_kernel_files": [
+    {
+      "file": "Mathlib/AlgebraicGeometry/ProjectiveSpectrum/Scheme.lean",
+      "kernel_s": 15.5,
+      "elab_s": 10.71
+    },
+    {
+      "file": "Mathlib/AlgebraicGeometry/ProjectiveSpectrum/StructureSheaf.lean",
+      "kernel_s": 11.4,
+      "elab_s": 4.26
+    },
+    {
+      "file": "Mathlib/AlgebraicGeometry/ProjectiveSpectrum/Basic.lean",
+      "kernel_s": 9.67,
+      "elab_s": 4.74
+    },
+    {
+      "file": "Mathlib/AlgebraicGeometry/AffineScheme.lean",
+      "kernel_s": 3.91,
+      "elab_s": 9.44
+    },
+    {
+      "file": "Mathlib/RingTheory/AdicCompletion/AsTensorProduct.lean",
+      "kernel_s": 1.87,
+      "elab_s": 2.22
+    },
+    {
+      "file": "Mathlib/Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Order.lean",
+      "kernel_s": 1.8,
+      "elab_s": 20.26
+    },
+    {
+      "file": "Mathlib/RepresentationTheory/Induced.lean",
+      "kernel_s": 1.53,
+      "elab_s": 3.68
+    },
+    {
+      "file": "Mathlib/AlgebraicGeometry/Morphisms/Flat.lean",
+      "kernel_s": 1.49,
+      "elab_s": 15.5
+    },
+    {
+      "file": "Mathlib/LinearAlgebra/TensorProduct/Associator.lean",
+      "kernel_s": 1.33,
+      "elab_s": 2.45
+    },
+    {
+      "file": "Mathlib/RingTheory/Kaehler/Basic.lean",
+      "kernel_s": 1.25,
+      "elab_s": 5.33
+    }
+  ]
+}

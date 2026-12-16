@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Lean proofs take hours to compile, and how fast checking really is</title>
+<meta name="description" content="Lean’s “compile” is two jobs: finding the proof (slow) and checking it (much cheaper). For the Lean proof of the Riemann Hypothesis, the build took ~7 hours and Lean's one-thread kernel took 9 to 72 hours to re-check it; a parallel checker did it in 3 minutes. Measured on Mathlib too, with reproducible commands.">
+<link rel="canonical" href="https://ai.rhyslindmark.com/lean-speed">
+<link rel="alternate" type="text/markdown" href="/lean-speed/index.md">
+<link rel="alternate" type="application/json" href="/lean-speed/data.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fbfaf7; --surface:#ffffff; --ink:#191919; --ink-2:#5f5f5f; --ink-3:#8a8a8a; --line:#e7e4dd; --line-2:#d6d2c8;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600;
+  --f-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{ color-scheme:dark;
+    --bg:#121212; --surface:#191919; --ink:#efefef; --ink-2:#a8a8a8; --ink-3:#7d7d7d; --line:#2b2b2b; --line-2:#3a3a3a;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);font-feature-settings:"tnum" 1}
+a{color:inherit;text-decoration-color:var(--line-2);text-underline-offset:2px}
+a:hover{text-decoration-color:currentColor}
+.wrap{max-width:820px;margin:0 auto;padding:0 22px}
+header{padding:52px 0 26px;border-bottom:1px solid var(--line)}
+.kicker{font:500 12px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:0 0 16px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;letter-spacing:-.022em;font-weight:700;margin:0 0 16px}
+.dek{font-size:18.5px;color:var(--ink-2);margin:0}
+.dek b{color:var(--ink);font-weight:600}
+.src{font:400 12.5px/1.4 var(--f-mono);color:var(--ink-2);margin:14px 0 0}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+h2{font-size:23px;letter-spacing:-.01em;line-height:1.25;margin:0 0 10px}
+h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 14px}
+.sub{color:var(--ink-2);margin:0 0 18px}
+ol.answers{padding-left:22px;margin:0}
+ol.answers li{margin:0 0 12px}
+figure{margin:22px 0 6px}
+figcaption{font-size:13px;color:var(--ink-2);margin-top:8px}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font:13px var(--f-body);fill:var(--ink)}
+.chart .g{font-weight:600;font-size:13px;fill:var(--ink-2)}
+.chart .t{fill:var(--ink-2);font-size:12px}
+.chart .v{font-weight:600;font-size:12.5px}
+.chart .v.in{fill:#fff}
+.chart .legend text{font-size:12.5px;fill:var(--ink-2)}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .build,.chart .s1{fill:var(--s1)} .chart .check,.chart .s2{fill:var(--s2)}
+.chart .s3{fill:var(--s3)} .chart .s4{fill:var(--s4)}
+.chart .hit{fill:transparent}
+.chart .row:hover .hit{fill:var(--line);opacity:.45}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0 6px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:12.5px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.03em}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+details{margin:10px 0}
+summary{cursor:pointer;color:var(--ink-2);font-size:14px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font:12.5px/1.5 var(--f-mono)}
+code{font:0.9em var(--f-mono)}
+.note{font-size:13.5px;color:var(--ink-2)}
+footer{padding:28px 0 60px;color:var(--ink-2);font-size:13.5px}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <p class="kicker">AI × math · measured December 16, 2026</p>
+  <h1>Why Lean proofs take hours to “compile,” and how fast checking really is</h1>
+  <p class="dek">Lean’s “compile” does two jobs. It <b>finds</b> the proof (runs tactics, searches, fills in every detail), then a small trusted kernel <b>checks</b> the finished proof. Finding is most of the time. For the Lean proof of the Riemann Hypothesis, the “~10 hours” matches both the build (about 7 hours on a 128-core cloud machine) and a re-check by Lean’s kernel on <b>one thread</b> (9 to 72 hours). <b>A parallel checker re-verified the same proof in 3 minutes</b> on a 64-thread server. Math is still far cheaper to check than to find. AI-written proofs are huge, and the default checker is serial. That is a tooling problem, not a reason for a new language.</p>
+  <p class="src"><a href="https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/scripts/lean-speed">Source</a> · <a href="https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/scripts/lean-speed/data">Data</a> · <a href="/lean-speed/index.md">Markdown</a></p>
+</header>
+
+<main class="wrap">
+<section>
+  <h2>Finding a proof is slow. Checking one can be fast.</h2>
+  <p class="sub">Time to build and to re-check the Lean proof of the Riemann Hypothesis (Levent Alpöge with Claude, announced November 20, 2026), log scale. Hover a bar for threads, CPU-hours, memory and source.</p>
+  <figure>
+    <!-- chart:rh --><svg class="chart" viewBox="0 0 760 416" role="img" aria-labelledby="rh-title rh-desc"><title id="rh-title">Time to build and to check the Lean proof of the Riemann Hypothesis</title><desc id="rh-desc">Log-scale bars. Building the 17.4 million line original took about 7 hours on 48 threads. Lean's kernel took 9 to 72 hours on one thread to re-check the export. Parallel checkers took 3 to 28 minutes on 64-thread servers.</desc><g class="legend"><rect class="build" x="290" y="4" width="12" height="12" rx="3"/><text x="308" y="14">Build: find the proof and check it</text><rect class="check" x="530" y="4" width="12" height="12" rx="3"/><text x="548" y="14">Check only: re-verify the exported proof</text></g><line class="grid" x1="290.0" x2="290.0" y1="26" y2="387"/><text class="t" x="290.0" y="406" text-anchor="middle">1 min</text><line class="grid" x1="388.9" x2="388.9" y1="26" y2="387"/><text class="t" x="388.9" y="406" text-anchor="middle">10 min</text><line class="grid" x1="465.8" x2="465.8" y1="26" y2="387"/><text class="t" x="465.8" y="406" text-anchor="middle">1 h</text><line class="grid" x1="564.6" x2="564.6" y1="26" y2="387"/><text class="t" x="564.6" y="406" text-anchor="middle">10 h</text><line class="grid" x1="663.5" x2="663.5" y1="26" y2="387"/><text class="t" x="663.5" y="406" text-anchor="middle">100 h</text><text class="g" x="0" y="30">Original proof: 17.4M lines, 61.6 GB export</text><g class="row"><title>Build from source (find + check): 6 h 58 min (48 build threads on 128 vCPUs, 210 GiB peak incl. file cache). Source: Kaiyi Zhang</title><rect class="hit" x="0" y="36" width="760" height="24"/><text class="l" x="280" y="52" text-anchor="end">Build from source (find + check)</text><path class="build" d="M290,40 H545.1 a4,4 0 0 1 4,4 V52 a4,4 0 0 1 -4,4 H290 Z"/><text class="v" x="555.1" y="52">6 h 58 min</text></g><g class="row"><title>Lean paranoid kernel, 1 thread: 72 h 20 min (1 thread, default allocator, 72.3 CPU-hours, 98.8 GiB). Source: Andrew Sutherland, MIT</title><rect class="hit" x="0" y="63" width="760" height="24"/><text class="l" x="280" y="79" text-anchor="end">Lean paranoid kernel, 1 thread</text><path class="check" d="M290,67 H645.6 a4,4 0 0 1 4,4 V79 a4,4 0 0 1 -4,4 H290 Z"/><text class="v" x="655.6" y="79">72 h 20 min</text></g><g class="row"><title>Lean kernel, 1 thread: 48 h 03 min (1 thread, default allocator, 48.0 CPU-hours, 82.6 GiB). Source: Andrew Sutherland, MIT</title><rect class="hit" x="0" y="90" width="760" height="24"/><text class="l" x="280" y="106" text-anchor="end">Lean kernel, 1 thread</text><path class="check" d="M290,94 H628.0 a4,4 0 0 1 4,4 V106 a4,4 0 0 1 -4,4 H290 Z"/><text class="v" x="638.0" y="106">48 h 03 min</text></g><g class="row"><title>Lean paranoid kernel, tuned allocator: 10 h (1 thread, MIMALLOC_GENERIC_COLLECT set, 10.0 CPU-hours, 98.8 GiB). Source: Andrew Sutherland, MIT</title><rect class="hit" x="0" y="117" width="760" height="24"/><text class="l" x="280" y="133" text-anchor="end">Lean paranoid kernel, tuned allocator</text><path class="check" d="M290,121 H560.6 a4,4 0 0 1 4,4 V133 a4,4 0 0 1 -4,4 H290 Z"/><text class="v" x="570.6" y="133">10 h</text></g><g class="row"><title>Lean kernel, tuned allocator: 9 h 08 min (1 thread, MIMALLOC_GENERIC_COLLECT set, 9.1 CPU-hours, 82.6 GiB). Source: Andrew Sutherland, MIT</title><rect class="hit" x="0" y="144" width="760" height="24"/><text class="l" x="280" y="160" text-anchor="end">Lean kernel, tuned allocator</text><path class="check" d="M290,148 H556.7 a4,4 0 0 1 4,4 V160 a4,4 0 0 1 -4,4 H290 Z"/><text class="v" x="566.7" y="160">9 h 08 min</text></g><g class="row"><title>nanoda (Rust): 27 min 42 s (80 threads set, ~20 cores busy on average, 9.2 CPU-hours, 84.8 GiB). Source: Andrew Sutherland, MIT</title><rect class="hit" x="0" y="171" width="760" height="24"/><text class="l" x="280" y="187" text-anchor="end">nanoda (Rust)</text><path class="check" d="M290,175 H428.6 a4,4 0 0 1 4,4 V187 a4,4 0 0 1 -4,4 H290 Z"/><text class="v" x="438.6" y="187">27 min 42 s</text></g><g class="row"><title>con-ron (Rust), master, --compare: 7 min 06 s (64 threads, 1.24 CPU-hours, 44.6 GiB). Source: Andrew Sutherland, MIT</title><rect class="hit" x="0" y="198" width="760" height="24"/><text class="l" x="280" y="214" text-anchor="end">con-ron (Rust), master, --compare</text><path class="check" d="M290,202 H370.1 a4,4 0 0 1 4,4 V214 a4,4 0 0 1 -4,4 H290 Z"/><text class="v" x="380.1" y="214">7 min 06 s</text></g><g class="row"><title>con-leche (Lean FRO), master: 3 min 15 s (64 threads, 2.8 CPU-hours, 45.6 GiB). Source: Andrew Sutherland, MIT</title><rect class="hit" x="0" y="225" width="760" height="24"/><text class="l" x="280" y="241" text-anchor="end">con-leche (Lean FRO), master</text><path class="check" d="M290,229 H336.6 a4,4 0 0 1 4,4 V241 a4,4 0 0 1 -4,4 H290 Z"/><text class="v" x="346.6" y="241">3 min 15 s</text></g><text class="g" x="0" y="276">Condensed proof (25 Nov): 477k lines, 4.5 GB export</text><g class="row"><title>Build from source (find + check): 32 min 12 s (16-core Ryzen AI Max+ 395, 128 GB). Source: Andrew Sutherland, MIT</title><rect class="hit" x="0" y="282" width="760" height="24"/><text class="l" x="280" y="298" text-anchor="end">Build from source (find + check)</text><path class="build" d="M290,286 H435.1 a4,4 0 0 1 4,4 V298 a4,4 0 0 1 -4,4 H290 Z"/><text class="v" x="445.1" y="298">32 min 12 s</text></g><g class="row"><title>Lean kernel, whole export, 1 thread: 29 min 29 s (1 thread). Source: Andrew Sutherland, MIT</title><rect class="hit" x="0" y="309" width="760" height="24"/><text class="l" x="280" y="325" text-anchor="end">Lean kernel, whole export, 1 thread</text><path class="check" d="M290,313 H431.3 a4,4 0 0 1 4,4 V325 a4,4 0 0 1 -4,4 H290 Z"/><text class="v" x="441.3" y="325">29 min 29 s</text></g><g class="row"><title>Lean kernel, modules replayed in parallel: 12 min 00 s (16-core desktop). Source: Andrew Sutherland, MIT</title><rect class="hit" x="0" y="336" width="760" height="24"/><text class="l" x="280" y="352" text-anchor="end">Lean kernel, modules replayed in parallel</text><path class="check" d="M290,340 H392.7 a4,4 0 0 1 4,4 V352 a4,4 0 0 1 -4,4 H290 Z"/><text class="v" x="402.7" y="352">12 min 00 s</text></g><g class="row"><title>con-leche: 76 s (threads not stated). Source: Andrew Sutherland, MIT</title><rect class="hit" x="0" y="363" width="760" height="24"/><text class="l" x="280" y="379" text-anchor="end">con-leche</text><path class="check" d="M290,367 H296.1 a4,4 0 0 1 4,4 V379 a4,4 0 0 1 -4,4 H290 Z"/><text class="v" x="306.1" y="379">76 s</text></g></svg><!-- /chart:rh -->
+    <figcaption>Blue bars include finding the proof (elaboration). Orange bars only re-check a proof already exported from a build (<code>lean4export</code>, which took 1 h 25 min for the original). Machines differ between rows, and the fast checkers ran on 64 threads with about 45 GiB of memory. Sources: <a href="https://math.mit.edu/~drew/grh/">Andrew Sutherland’s verification page</a> (MIT) and its logs, <a href="https://math.mit.edu/~drew/shortgrh/">his condensed-proof page</a>, <a href="https://proveriemannhypothesis.github.io/">Kaiyi Zhang’s build</a>.</figcaption>
+  </figure>
+  <details><summary>Table view</summary>
+    <div class="tablewrap"><table><thead><tr><th>Version</th><th>Stage</th><th class="n">Time</th><th class="n">CPU-h</th><th>Memory</th><th>Threads · source</th></tr></thead><tbody>
+    <!-- table:rh --><tr><td>Original proof: 17.4M lines, 61.6 GB export</td><td>Build from source (find + check)</td><td class="n">6 h 58 min</td><td class="n">–</td><td>210 GiB peak incl. file cache</td><td>48 build threads on 128 vCPUs · <a href="https://proveriemannhypothesis.github.io/">Kaiyi Zhang</a></td></tr><tr><td>Original proof: 17.4M lines, 61.6 GB export</td><td>Lean paranoid kernel, 1 thread</td><td class="n">72 h 20 min</td><td class="n">72.3</td><td>98.8 GiB</td><td>1 thread, default allocator · <a href="https://math.mit.edu/~drew/grh/">Andrew Sutherland, MIT</a></td></tr><tr><td>Original proof: 17.4M lines, 61.6 GB export</td><td>Lean kernel, 1 thread</td><td class="n">48 h 03 min</td><td class="n">48.0</td><td>82.6 GiB</td><td>1 thread, default allocator · <a href="https://math.mit.edu/~drew/grh/lean-default-kernel.log">Andrew Sutherland, MIT</a></td></tr><tr><td>Original proof: 17.4M lines, 61.6 GB export</td><td>Lean paranoid kernel, tuned allocator</td><td class="n">10 h</td><td class="n">10.0</td><td>98.8 GiB</td><td>1 thread, MIMALLOC_GENERIC_COLLECT set · <a href="https://math.mit.edu/~drew/grh/lean-paranoid-kernel-tuned.log">Andrew Sutherland, MIT</a></td></tr><tr><td>Original proof: 17.4M lines, 61.6 GB export</td><td>Lean kernel, tuned allocator</td><td class="n">9 h 08 min</td><td class="n">9.1</td><td>82.6 GiB</td><td>1 thread, MIMALLOC_GENERIC_COLLECT set · <a href="https://math.mit.edu/~drew/grh/lean-default-kernel-tuned.log">Andrew Sutherland, MIT</a></td></tr><tr><td>Original proof: 17.4M lines, 61.6 GB export</td><td>nanoda (Rust)</td><td class="n">27 min 42 s</td><td class="n">9.2</td><td>84.8 GiB</td><td>80 threads set, ~20 cores busy on average · <a href="https://math.mit.edu/~drew/grh/nanoda.log">Andrew Sutherland, MIT</a></td></tr><tr><td>Original proof: 17.4M lines, 61.6 GB export</td><td>con-ron (Rust), master, --compare</td><td class="n">7 min 06 s</td><td class="n">1.24</td><td>44.6 GiB</td><td>64 threads · <a href="https://math.mit.edu/~drew/grh/con-ron-compare.log">Andrew Sutherland, MIT</a></td></tr><tr><td>Original proof: 17.4M lines, 61.6 GB export</td><td>con-leche (Lean FRO), master</td><td class="n">3 min 15 s</td><td class="n">2.8</td><td>45.6 GiB</td><td>64 threads · <a href="https://math.mit.edu/~drew/grh/con-leche-master.log">Andrew Sutherland, MIT</a></td></tr><tr><td>Condensed proof (25 Nov): 477k lines, 4.5 GB export</td><td>Build from source (find + check)</td><td class="n">32 min 12 s</td><td class="n">–</td><td>–</td><td>16-core Ryzen AI Max+ 395, 128 GB · <a href="https://math.mit.edu/~drew/shortgrh/">Andrew Sutherland, MIT</a></td></tr><tr><td>Condensed proof (25 Nov): 477k lines, 4.5 GB export</td><td>Lean kernel, whole export, 1 thread</td><td class="n">29 min 29 s</td><td class="n">–</td><td>–</td><td>1 thread · <a href="https://math.mit.edu/~drew/shortgrh/">Andrew Sutherland, MIT</a></td></tr><tr><td>Condensed proof (25 Nov): 477k lines, 4.5 GB export</td><td>Lean kernel, modules replayed in parallel</td><td class="n">12 min 00 s</td><td class="n">–</td><td>–</td><td>16-core desktop · <a href="https://math.mit.edu/~drew/shortgrh/">Andrew Sutherland, MIT</a></td></tr><tr><td>Condensed proof (25 Nov): 477k lines, 4.5 GB export</td><td>con-leche</td><td class="n">76 s</td><td class="n">–</td><td>–</td><td>threads not stated · <a href="https://math.mit.edu/~drew/shortgrh/">Andrew Sutherland, MIT</a></td></tr><!-- /table:rh -->
+    </tbody></table></div>
+  </details>
+</section>
+
+<section>
+  <h2>The short answer</h2>
+  <ol class="answers">
+    <li><b>“~10 hours” is real, but it is not the cost of checking.</b> <a href="https://x.com/labenz/status/2133215552877252994">The post</a> doesn’t say which run it means. Building the original 17.4-million-line proof took 6 h 58 min with 48 threads (<a href="https://proveriemannhypothesis.github.io/">Zhang</a>; 8 h 22 min end to end). Re-checking its 61.6 GB export with Lean’s kernel on one thread took 48 hours, and 9 to 10 hours once an allocator setting was changed. <a href="https://github.com/leanprover/con-leche">con-leche</a>, a checker built by the Lean FRO with a consistency proof written in Lean, did the same check in 3 min 15 s on 64 threads (about 2.8 CPU-hours, 45.6 GiB).</li>
+    <li><b>On ordinary math the kernel is a small slice.</b> On Lean FRO’s benchmark server, the kernel is 7.8% of the CPU time it takes to build all of Mathlib; finding the proofs is about 73% of profiled time. My laptop run on 878 random Mathlib files agrees: kernel 5.8%, finding 46% (imports took a bigger share there because the laptop was short of memory).</li>
+    <li><b>Re-checking is about 5% of the cost of building.</b> Lean’s kernel re-checked all of Mathlib in 17 min 37 s on one laptop thread (16 CPU-minutes). Building Mathlib costs about 5.7 CPU-hours (5.8 on the server). On the 2,998 Mathlib files under the Riemann zeta function, con-leche on 8 threads took 36 s, against 7 min 34 s for Lean’s kernel on one.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>What “compiling” a Lean proof does</h2>
+  <p>A Lean file goes through four stages, and only one of them has to be trusted.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Stage</th><th>What it does</th><th>Trusted?</th></tr></thead>
+    <tbody>
+      <tr><td>Load imports</td><td>Reads the compiled <code>.olean</code> files of everything the file imports (all of Mathlib, often).</td><td>No</td></tr>
+      <tr><td>Find (elaborate)</td><td>Turns what a person or AI wrote into a complete proof term: runs tactics like <code>simp</code>, <code>omega</code>, <code>aesop</code>, <code>grind</code> and <code>norm_num</code>, searches for typeclass instances, solves unification problems, runs metaprograms. This is search, and it can take as long as it likes.</td><td>No</td></tr>
+      <tr><td>Check (kernel)</td><td>Type-checks the finished proof term. Lean 4’s kernel is about 8,200 lines of C++ (<a href="https://github.com/leanprover/lean4/tree/fe8482e676/src/kernel"><code>src/kernel</code></a>); the elaborator, tactic framework and Mathlib’s tactics are far larger.</td><td><b>Yes</b></td></tr>
+      <tr><td>Write output</td><td>Compiles definitions to runnable code, runs linters, saves the <code>.olean</code> for the next file.</td><td>No</td></tr>
+    </tbody>
+  </table></div>
+  <p>This split is the <b>de Bruijn criterion</b>: a proof assistant should produce proofs that a small, simple checker can verify, so that you trust the checker, not the clever and buggy machinery that found the proof. It is why “easy to verify” is a fair claim. If the elaborator produces a bad proof, the kernel rejects it. The fine print: this assumes no extra axioms slipped in (<code>native_decide</code> adds one that trusts Lean’s compiler), that the exporter and file reader are faithful, and that the kernel itself has no bug, which is why several independent kernels now exist.</p>
+  <p>It also means a verifier does not need to repeat the search. Export the finished proof terms once (<code>lean4export</code>, shipped as <code>leanexport</code>) and any number of independent kernels can re-check them.</p>
+  <figure>
+    <!-- chart:mathlib --><svg class="chart" viewBox="0 0 760 216" role="img" aria-label="Share of Mathlib build time by stage, on Lean FRO's server and on a laptop"><text class="g" x="0" y="18">Lean FRO benchmark server: all of Mathlib</text><text class="t" x="0" y="32">48-core AMD EPYC 9455 · radar.lean-lang.org, commit 14131a92</text><g class="row"><title>Load imports: 13.0%</title><rect class="s3" x="0.0" y="40" width="97.1" height="22" rx="4"/></g><text class="v in" x="6.0" y="55.5">13%</text><g class="row"><title>Find: elaboration and tactics: 72.5%</title><rect class="s1" x="99.1" y="40" width="549.4" height="22" rx="0"/></g><text class="v in" x="105.1" y="55.5">73%</text><g class="row"><title>Check: kernel: 6.8%</title><rect class="s2" x="650.4" y="40" width="49.5" height="22" rx="0"/></g><text class="v" x="700.0" y="78" text-anchor="end">7%</text><g class="row"><title>Write output, codegen, linting: 7.6%</title><rect class="s4" x="702.0" y="40" width="58.0" height="22" rx="4"/></g><text class="v" x="760.0" y="78" text-anchor="end">8%</text><text class="g" x="0" y="110">This laptop: random 10% of Mathlib (878 files)</text><text class="t" x="0" y="124">M1 Pro, 16 GB, one thread per file · imports slowed by memory pressure</text><g class="row"><title>Load imports: 44.9%</title><rect class="s3" x="0.0" y="132" width="339.1" height="22" rx="4"/></g><text class="v in" x="6.0" y="147.5">45%</text><g class="row"><title>Find: elaboration and tactics: 46.0%</title><rect class="s1" x="341.1" y="132" width="347.5" height="22" rx="0"/></g><text class="v in" x="347.1" y="147.5">46%</text><g class="row"><title>Check: kernel: 5.8%</title><rect class="s2" x="690.6" y="132" width="42.0" height="22" rx="0"/></g><text class="v" x="732.6" y="170" text-anchor="end">6%</text><g class="row"><title>Write output, codegen, linting: 3.3%</title><rect class="s4" x="734.6" y="132" width="25.4" height="22" rx="4"/></g><text class="v" x="760.0" y="170" text-anchor="end">3%</text><rect class="s3" x="0" y="198" width="12" height="12" rx="3"/><text class="t" x="18" y="208">Load imports</text><rect class="s1" x="114.80000000000001" y="198" width="12" height="12" rx="3"/><text class="t" x="132.8" y="208">Find: elaboration and tactics</text><rect class="s2" x="338.40000000000003" y="198" width="12" height="12" rx="3"/><text class="t" x="356.40000000000003" y="208">Check: kernel</text><rect class="s4" x="459.6" y="198" width="12" height="12" rx="3"/><text class="t" x="477.6" y="208">Write output, codegen, linting</text></svg><!-- /chart:mathlib -->
+    <figcaption>Where Mathlib’s build time goes, from Lean’s built-in profiler. Top: <a href="https://radar.lean-lang.org">Lean FRO’s radar</a>, a full build. Bottom: 878 of Mathlib’s 8,785 files chosen at random, each re-elaborated on one thread on this laptop with imports from the prebuilt cache. Kernel share of find + check: 8.5% on the server, 11% on the laptop (8–14% across resamples of files; that interval does not cover machine noise). “Find” includes interpreted tactic code.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Re-checking Mathlib on a laptop</h2>
+  <p class="sub">Every declaration re-checked from scratch, with no proof search. Two targets: all of Mathlib (about 2.4 million lines), checked by Lean’s kernel from the <code>.olean</code> files; and Mathlib’s definition of the Riemann zeta function with everything it imports (2,998 of 8,785 files), exported once and checked by four independent kernels. Apple M1 Pro, 8 cores, 16 GB.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Step</th><th>Threads</th><th class="n">Wall</th><th class="n">CPU</th><th class="n">Max RSS</th></tr></thead>
+    <tbody><!-- table:checkers --><tr><td colspan="5"><b>Mathlib.NumberTheory.LSeries.RiemannZeta and the 2,997 Mathlib files it imports (2,998 in all)</b></td></tr><tr><td>Export proof terms from .olean files (2.6 GB)</td><td>1 thread</td><td class="n">2 min 01 s</td><td class="n">1 min 47 s</td><td class="n">5.0 GiB</td></tr><tr><td>con-leche (Lean FRO, verified mode) · 409,107 declarations</td><td>8 threads</td><td class="n">36 s</td><td class="n">4 min 04 s</td><td class="n">2.2 GiB</td></tr><tr><td>con-ron (Rust port of con-leche) · 409,107 declarations</td><td>8 threads</td><td class="n">32 s</td><td class="n">2 min 14 s</td><td class="n">2.4 GiB</td></tr><tr><td>nanoda (Rust) · 419,806 declarations</td><td>8 threads</td><td class="n">71 s</td><td class="n">5 min 28 s</td><td class="n">2.9 GiB</td></tr><tr><td>Lean’s own kernel, reading the export</td><td>1 thread</td><td class="n">19 min 08 s</td><td class="n">7 min 58 s</td><td class="n">3.6 GiB</td></tr><tr><td>Lean’s own kernel, reading .olean files</td><td>1 thread</td><td class="n">7 min 34 s</td><td class="n">6 min 51 s</td><td class="n">3.0 GiB</td></tr><tr><td colspan="5"><b>All of Mathlib</b></td></tr><tr><td>Lean’s own kernel, reading .olean files</td><td>1 thread</td><td class="n">17 min 37 s</td><td class="n">16 min 25 s</td><td class="n">5.5 GiB</td></tr><!-- /table:checkers --></tbody>
+  </table></div>
+  <p class="note">The checkers trust neither the elaborator nor the cache: they re-check every declaration. con-leche used about 40% less CPU than Lean’s kernel here; most of its lead is parallelism. Lean’s kernel reading the export spent more than half its wall time waiting rather than computing. nanoda counts declarations differently from con-leche, hence the different totals. Building this closure from source would cost about 1.7 CPU-hours on this laptop (estimated from the 305 sampled files inside it). An export of all of Mathlib needed more memory than the laptop has: after an hour it was mostly swapping, and the file had stopped growing at expression 100,663,291, so I stopped it and used the smaller target.</p>
+</section>
+
+<section>
+  <h2>Does this undercut “math is easy to verify”?</h2>
+  <p>Mostly no, with three caveats.</p>
+  <p><b>Why no.</b> The asymmetry holds even in the hardest case. Building the original Riemann proof took about 6 to 7 hours with 48 to 64 build threads. Re-checking its export took 3 minutes with con-leche on 64 threads, or about 2.8 CPU-hours: still a fraction of the build, and the build is only the last step of finding the proof. Checking parallelizes well across declarations, with a long tail (con-leche’s slowest single theorem took 55 s).</p>
+  <p><b>Caveat 1: size and computation.</b> Check time grows with the size of the proof term and with how much computation the kernel is asked to do. AI-written proofs are enormous: the original Riemann proof was 17.4 million lines in 175,187 files, and Anthropic’s Fermat proof was <a href="https://www.anthropic.com/research/formalizing-fermats-last-theorem">13 million lines</a>. By November 25 the community had condensed the Riemann proof to 477,000 lines (<a href="https://github.com/leanprover-community/riemann-hypothesis">leanprover-community/riemann-hypothesis</a>); its export shrank 14×, from 61.6 GB to 4.5 GB, the build fell to 32 minutes, and con-leche checked it in 76 seconds.</p>
+  <p><b>Caveat 2: you need the hardware or the patience.</b> The fast checks used servers with 64 threads and 45 GiB of memory; Lean’s kernel needed 83 to 99 GiB. Downloading the export is 7.7 GB compressed. On a 16 GB laptop, checking a proof this size is not practical today.</p>
+  <p><b>Caveat 3: the kernel is not the whole story.</b> The kernel shows the proof term proves <i>some</i> statement. A person still has to check that the statement is the one they care about: that <code>riemannHypothesis</code> uses Mathlib’s real definition of the zeta function, and that no extra axioms crept in. <code>lake comparator</code> automates the mechanical part against a short file of the statements, but on the original proof it took <a href="https://math.mit.edu/~drew/grh/">122 h 45 min</a>, because its kernel stages run on one thread.</p>
+</section>
+
+<section>
+  <h2>What would make it faster, ranked</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>Lever</th><th>Evidence</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>Parallel checkers</b></td><td>Riemann proof: 9–48 h on one thread → 3 min 15 s (con-leche, 64 threads), 7 min (con-ron, Rust), 28 min (nanoda, Rust). Laptop, zeta closure: 7 min 34 s → 36 s. Lean can also replay modules in parallel: 12 min vs. 29 min single-threaded on the condensed proof.</td><td>con-leche, con-ron and nanoda ship with Lean 4.37. The 3-minute run used con-leche built from its main branch; the copies bundled with Lean 4.36 declined the proof over one unsupported inductive type. Lean FRO’s <a href="https://lean-lang.org/fro/roadmap/y4-1">roadmap</a> adds <code>lake check</code>, which uses the official (serial) kernel unless you pick another.</td></tr>
+      <tr><td>2</td><td><b>Ship proof terms; verifiers skip the search</b></td><td>Mathlib on this laptop: about 5.7 CPU-hours to build vs. 16 CPU-minutes for Lean’s kernel to re-check all of it.</td><td>Works today with <code>lean4export</code> plus any checker. Cached <code>.olean</code> files need no trust if an independent kernel re-checks them (and you check the statements).</td></tr>
+      <tr><td>3</td><td><b>Shrink the proof</b></td><td>Riemann proof: 17.4M → 0.48M lines, export 61.6 → 4.5 GB: build ~7 h → 32 min, Lean kernel 9 h → 29 min (on different machines).</td><td>Done by the community within five days. Golfing AI proofs before release should be routine.</td></tr>
+      <tr><td>4</td><td><b>Tune the reference kernel</b></td><td>One allocator setting (<code>MIMALLOC_GENERIC_COLLECT</code>) cut Lean’s kernel from 48 h to 9 h on the Riemann export.</td><td>Cheap. The kernel already uses GMP for big-number arithmetic.</td></tr>
+      <tr><td>5</td><td><b>Certificates instead of computation</b></td><td>Proving 1,000,003 is prime: <code>norm_num</code> builds a certificate in 14 ms that the kernel checks in 8 ms. Plain <code>decide</code> hits the recursion limit (raised to 100,000) after about 30 s of elaboration. <code>decide +kernel</code> hits the kernel’s own recursion limit in 0.2 s; with the limit raised to 1,000,000, Lean ran 14 minutes and then crashed without an answer. <code>native_decide</code> takes 6 ms but adds an axiom.</td><td>A checkable certificate gives speed without new trust. <code>native_decide</code> is fast but trusts the compiler (each use is now its own axiom), so Mathlib bans it.</td></tr>
+      <tr><td>6</td><td><b>Cheaper tactics in finished proofs</b></td><td>On small goals the gaps are milliseconds: <code>simp</code> 25 ms vs. <code>simp only</code> 13 ms; <code>nlinarith</code> 92 ms vs. a <code>calc</code> proof 77 ms. Across Mathlib, <code>simp</code> is about 10% of build CPU time (radar).</td><td>Speeds the find stage only. Worth it in libraries that rebuild constantly, like Mathlib.</td></tr>
+      <tr><td>7</td><td><b>Caching and parallel builds</b></td><td>Mathlib’s cache: 9,211 files in under 2 minutes, vs. 5.5 minutes on Lean FRO’s 48-core server or about an hour or more on a laptop.</td><td>Done. A cache alone verifies nothing, but pairs well with #1 and #2.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Do we need a new language?</h2>
+  <p><b>No, though Lean’s design does explain part of the cost.</b> <a href="https://us.metamath.org/">Metamath</a> checks all of set.mm in about half a second (<a href="https://groups.google.com/g/metamath/c/RQX4HPaq954">metamath-knife, 575 ms</a>), because each step is an explicit substitution and checking is linear. Lean’s kernel is different: to compare two terms it may have to unfold definitions and compute, so a small proof can demand a lot of work (a one-line <code>decide +kernel</code> proof that 1,000,003 is prime ran 14 minutes and crashed without an answer, while a <code>norm_num</code> certificate for the same fact checks in 8 ms). That is a deliberate trade: proofs stay short, and the kernel does routine computation.</p>
+  <p>Lean already has the levers to control that cost: certificates instead of kernel computation, limits on reduction, and a library culture (Mathlib’s) that bans the shortcuts. The slow part, finding proofs, is search, and it is slow in every system; a new language would not change that. What the Riemann case shows is a tooling gap that is already closing: the default checker was serial and memory-hungry, and the fast ones were weeks old. The useful work is to make a parallel checker the default in <code>lake check</code>, to golf AI proofs before release, and to publish proof-term exports with every big result.</p>
+</section>
+
+<section>
+  <h2>Method and how to reproduce</h2>
+  <p>Machine: Apple M1 Pro, 8 cores (6 performance, 2 efficiency), 16 GB, macOS 15.8.4, with other apps running. Lean v4.37.0, Mathlib v4.37.0 (commit <code>b19a33db</code>). All scripts and raw data are in <a href="https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/scripts/lean-speed">scripts/lean-speed</a>; its README has the full steps.</p>
+  <h3>1. Install Lean and fetch Mathlib’s prebuilt cache</h3>
+<pre>curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+mkdir bench &amp;&amp; cp lean-toolchain lakefile.toml bench/ &amp;&amp; cd bench   # files from scripts/lean-speed
+echo 'import Mathlib.Tactic' &gt; LeanSpeed.lean
+lake update &amp;&amp; lake exe cache get      # 9,211 files, about 2 minutes, 7.6 GB</pre>
+  <h3>2. Split time by stage on a random 10% of Mathlib</h3>
+<pre>python3 ../profile_sample.py "$PWD" data/sample10.jsonl 0.10 42 5
+python3 ../analyze_sample.py data/sample10.jsonl 8785</pre>
+  <p class="note">Each file runs as <code>lean -Dprofiler=true -j1 FILE</code> with the options Mathlib’s lakefile passes (<code>maxSynthPendingDepth=3</code>, its linters). It writes no <code>.olean</code>, so serialization time is missing. The profiler’s “type checking” category is the kernel call. Five files ran at once.</p>
+  <h3>3. Re-check with independent kernels</h3>
+<pre>lake env leanchecker --fresh Mathlib            # all of Mathlib, Lean's kernel
+bash ../run_checkers.sh "$PWD" exports data/checkers-zeta Mathlib.NumberTheory.LSeries.RiemannZeta
+#   leanexport MODULE &gt; export.ndjson
+#   con-leche --jobs=8 export.ndjson ; con-ron --jobs=8 export.ndjson
+#   nanoda_bin nanoda.json ; leanchecker --from-export export.ndjson ; leanchecker --fresh MODULE</pre>
+  <h3>4. Proof-style micro-benchmarks</h3>
+<pre>cp -r ../micro . &amp;&amp; bash ../run_micro.sh "$PWD" data/micro.jsonl</pre>
+  <p class="note">Not done here: building the Riemann proof. Its repository fetches a third-party build cache with its own scripts, which this run did not execute. The Riemann numbers are published ones, linked per row.</p>
+</section>
+</main>
+<footer class="wrap">
+  <p>By <a href="https://rhyslindmark.com">Rhys Lindmark</a>, with Claude. An outside review of an earlier draft caught several errors, now fixed. Corrections welcome. <a href="/">More at ai.rhyslindmark.com</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,26 @@
+== export
+      121.92 real        99.64 user         8.14 sys
+          5391138816  maximum resident set size
+exit=0
+-rw-r--r--@ 1 rhyslindmark  wheel  2582571452 Dec 16 13:22 exports/export.ndjson
+== con-leche: con-leche --jobs=8 exports/export.ndjson
+       35.98 real       242.33 user         2.58 sys
+          2337603584  maximum resident set size
+exit=0
+== con-ron: con-ron --jobs=8 exports/export.ndjson
+       32.23 real       132.24 user         1.76 sys
+          2600402944  maximum resident set size
+exit=0
+== nanoda: nanoda_bin exports/nanoda.json
+       70.74 real       310.53 user        18.06 sys
+          3103555584  maximum resident set size
+exit=0
+== leanchecker-export: leanchecker --from-export exports/export.ndjson
+     1148.07 real       458.77 user        19.44 sys
+          3859234816  maximum resident set size
+exit=0
+== leanchecker-fresh: leanchecker --fresh Mathlib.NumberTheory.LSeries.RiemannZeta
+      454.54 real       391.59 user        19.89 sys
+          3202891776  maximum resident set size
+exit=0
+== all done

@@ -1,0 +1,21 @@
+con-leche: stats: phases: parse 3.9s (index 0.2s), check 32.0s
+con-leche: stats: check pool: 32.011s wall, 8 workers, 409107 records, busy 255.547s (99.7%); tail 0.035s after the last start, 8 busy then, 0.021s worker-time in it (7.6%)
+       35.98 real       242.33 user         2.58 sys
+          2337603584  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              161260  page reclaims
+                 579  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  11  voluntary context switches
+              159429  involuntary context switches
+       1829169083854  instructions retired
+        701525756645  cycles elapsed
+          2306758848  peak memory footprint
+exit=0

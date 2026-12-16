@@ -1,0 +1,4 @@
+== leanchecker --fresh Mathlib
+     1057.55 real       949.83 user        35.47 sys
+          2259013312  peak memory footprint
+exit=0

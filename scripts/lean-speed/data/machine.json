@@ -1,0 +1,3 @@
+{"model": "Apple M1 Pro", "cores": 8, "performance_cores": 6, "efficiency_cores": 2, "memory_gb": 16,
+ "os": "macOS 15.8.4", "lean": "v4.37.0", "mathlib": "v4.37.0 (b19a33db3379)", "elan": "4.5.0",
+ "note": "Other apps and agent sessions were running; timings are wall clock on a shared laptop."}
