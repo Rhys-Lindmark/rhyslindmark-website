@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevRel outputs</title>
+<meta name="claude:search" content="A chief-of-staff board listing parallel work threads, what each produced and links to every output. Grouped into needs you, running now, shipped and parked, like a newspaper-style daily briefing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef0);--mute:light-dark(#555,#9fb0b8);--red:#e3120b;--slate:light-dark(#2e6f8e,#7fb6cf);--panel:light-dark(#e3ecf0,#18252c);--rule:light-dark(#d5d5d5,#2b3a42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:0 18px 48px}
+.tab{background:var(--red);color:#fff;display:inline-block;padding:6px 12px;font-weight:600;font-size:14px}
+h1{font:600 clamp(32px,6vw,48px)/1.05 "Source Serif 4",Georgia,serif;margin:18px 0 8px}
+.sub{color:var(--mute);margin:0 0 20px}
+.lead{background:var(--panel);padding:18px 20px;margin:0 -18px 28px;border-left:6px solid var(--red)}
+.lead strong{display:block;font:600 22px/1.2 "Source Serif 4",Georgia,serif;margin-bottom:4px}
+h2{font:600 26px/1.15 "Source Serif 4",Georgia,serif;margin:36px 0 4px;padding-top:12px;border-top:2px solid var(--ink)}
+h2 span{color:var(--mute);font:400 15px Inter,sans-serif;margin-left:8px}
+.item{padding:16px 0;border-bottom:1px solid var(--rule)}
+.item h3{margin:0 0 4px;font-size:17px;font-weight:600}
+.item p{margin:0 0 8px;color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:6px;background:var(--panel);color:var(--slate);text-decoration:none;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.links a.main{background:var(--red);color:#fff}
+.links a:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.none{color:var(--mute);font-size:14px;font-style:italic}
+.need h3::before{content:"";display:inline-block;width:10px;height:10px;background:var(--red);border-radius:50%;margin-right:8px}
+
+.how{margin-top:40px}
+.how .tier{display:grid;gap:12px;margin:0}
+.how .t3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.how .box{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;background:var(--bg)}
+.how .box.me{background:var(--panel);border-left:6px solid var(--red)}
+.how .box.cos{background:var(--panel);border-left:6px solid var(--slate)}
+.how .box b{display:block;font-size:16px;margin-bottom:2px}
+.how .box small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.how ol{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.45}
+.how ol li{margin:2px 0}
+.gate{display:inline-block;font-size:12px;font-weight:600;color:var(--red);border:1.5px solid var(--red);border-radius:4px;padding:0 5px;margin-right:4px;line-height:1.5}
+.how .arrow{text-align:center;color:var(--mute);font-size:13px;margin:6px 0}
+.how .legend{font-size:13px;color:var(--mute);margin:10px 0 0}
+.how .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 18px;font-size:14px;margin-top:14px;padding:12px 14px;background:var(--panel);border-radius:8px}
+footer{color:var(--mute);font-size:13px;margin-top:32px}
+</style>
+</head>
+<body>
+<main>
+<div class="tab">DevRel chief of staff</div>
+<h1>OSS Bot: 8 PRs, 2 merged; DevRelBot is live</h1>
+<p class="sub" id="upd">Updated Wed 16 Dec 2026, ~3:00 PT · GitHub and site best practices: 37 of 37</p>
+
+
+<p class="sub"><a href="#how">How it works ↓</a></p>
+<div id="root"></div>
+
+<section class="how" id="how">
+<h2>How it works<span>who does what, and where the checks are</span></h2>
+<div class="tier"><div class="box me"><b>You</b><small>Only things that need you: sign-ins, keys, approving a blocked step, posting on your accounts, merging your profile PR.</small></div></div>
+<div class="arrow">↓ you tell me what you want; I only bring you what needs you ↑</div>
+<div class="tier"><div class="box cos"><b>Chief of staff (this chat)</b><small>Every 30 min, 8am to 7pm: reads each thread, checks PRs on GitHub, runs the best-practices check, verifies every claimed "done" against the live page or repo, sends each thread its next step, updates this board.</small></div></div>
+<div class="arrow">↓ sends briefs to each thread · threads report back ↑</div>
+<div class="tier t3">
+<div class="box"><b>OSS Bot thread</b><small>Fixes bugs in open-source projects</small>
+<ol><li>Finds repos whose rules allow autonomous agent PRs</li><li>Triage picks ready issues: DeepSeek, with Jev as fallback</li><li>Agent fixes the bug and adds tests</li><li><span class="gate">gate</span>Fresh review agent reads the diff cold; repo tests must pass</li><li><span class="gate">gate</span>At most 1 open PR per repo, with AI disclosure</li><li>PR goes to the maintainers, who decide</li></ol></div>
+<div class="box"><b>AEO thread</b><small>What AI recommends, per category</small>
+<ol><li>Asks 10 models the same buyer questions</li><li>Scores which tools each answer names first</li><li><span class="gate">gate</span>Neutrality checks: blind agents flag questions worded to favor a tool</li><li>Publishes /aeo with method and caveats</li></ol></div>
+<div class="box"><b>DevRelBot</b><small>An AI DevRel with its own GitHub org and X account</small>
+<ol><li>Picks a tool developers need, by demand data</li><li>Builds it, with tests and a red-team pass</li><li><span class="gate">gate</span><b style="display:inline;font-size:14px">The reviewer</b>: a separate agent in this thread checks every README and post against the evidence. Blocked means fix it and send it to a fresh reviewer; a claim blocked 3 times is dropped</li><li><span class="gate">gate</span>Pushes only through gh.mjs as devrelbot[bot]: no deletes, no force pushes, max 3 repos a week</li><li>Ships to github.com/devrelbot. X posts are drafted, not posted yet</li></ol></div>
+<div class="box"><b>One-off threads</b><small>Lean speed, Marketing Lead (archived when done)</small>
+<ol><li>Research or design task from you</li><li><span class="gate">gate</span>Fresh agent red-teams the result against the raw data</li><li>Page or files ship; thread is archived</li></ol></div>
+</div>
+<div class="arrow">↓ outputs</div>
+<div class="tier t3">
+<div class="box"><b>ai.rhyslindmark.com</b><small>/oss-bot, /aeo, /devrel-bot, /lean-speed and the rest, each with a markdown copy for agents</small></div>
+<div class="box"><b>Upstream PRs</b><small>In other people’s repos, opened as Rhys-Lindmark with AI disclosure</small></div>
+<div class="box"><b>github.com/devrelbot</b><small>The bot’s own repos, committed as devrelbot[bot]</small></div>
+<div class="box"><b>@dev_rel_bot</b><small>Automated label on; not posting until the X API is paid for</small></div>
+</div>
+<div class="rules"><div><b>Never</b>: agents post as you on X or HN, or report security bugs in public</div><div><b>Budget</b>: OpenRouter key capped at $50 a week; cheap open models by default</div></div>
+<p class="legend"><span class="gate">gate</span> = a check that can stop work before it goes public.</p>
+</section>
+
+
+
+</main>
+<script>
+{
+const S=id=>'claude://claude.ai/epitaxy/local_'+id;
+const groups=[
+ {name:'Needs you',cls:'need',items:[
+ ]},
+ {name:'Running now',items:[
+  {t:'OSS Bot: 8 PRs, 2 merged',d:'Spare agent capacity fixing bugs in projects that allow autonomous AI PRs. About 55M tokens per PR (~$24 at API prices). Charts on AI and open source next.',links:[['/oss-bot','https://ai.rhyslindmark.com/oss-bot',1]]},
+  {t:'DevRelBot ships its first tools',d:'command-guard (makes agents ask before destructive commands) and devrelbot/skills (restructured like Matt Pocock’s skills repo), each after a fresh reviewer pass.',links:[['devrelbot org','https://github.com/devrelbot',1]]},
+  {t:'AEO Market Pull',d:'Questions written from hot startups’ buyer situations, checked for leading wording, now running on all 10 models.',links:[['/aeo','https://ai.rhyslindmark.com/aeo/',1]]}
+ ]},
+ {name:'Shipped',items:[
+  {t:'DevRelBot (formerly Auto DevRel)',d:'An AI DevRel with its own GitHub org and X account (@dev_rel_bot). Ships tools for developers and agents: API status page, HN agent rankings, a free MCP server, skills.',links:[['/devrel-bot','https://ai.rhyslindmark.com/devrel-bot',1]]},
+  {t:'Why Lean proofs take hours',d:'Finding proofs is slow; checking is cheap. A parallel checker re-verified the 61.6 GB Riemann proof in 3 minutes. No new language needed.',links:[['/lean-speed','https://ai.rhyslindmark.com/lean-speed',1]]},
+  {t:'Open AEO',d:'What 10 AI models recommend across 50 dev-tool and business categories, and why tools win.',links:[['/aeo','https://ai.rhyslindmark.com/aeo/',1]]},
+  {t:'X link cards',d:'Every rhyslindmark.com link unfurls on X as a big question card.',links:[['Example','https://ai.rhyslindmark.com/og/aeo/agent-frameworks.png',1]]},
+  {t:'Python guide: 2019 vs 2026',d:'uv passed pip in Sep 2026, yet 77% of active repos have no lockfile.',links:[['/python','https://ai.rhyslindmark.com/python',1]]},
+  {t:'Agent Developer Survey 2027',d:'192 answers from 24 models across 10 labs.',links:[['Survey','https://ai.rhyslindmark.com/ai-dev-survey-2027',1]]},
+  {t:'Dev tools market map',d:'78 companies, 207 sourced figures, fact-checked.',links:[['Market map','https://ai.rhyslindmark.com/dev-tools-market-map',1]]},
+  {t:'DevRel podcast transcripts',d:'Daily, on a cheap open model; 22 of 22 episodes clean.',links:[['Transcripts','https://rhys-lindmark.github.io/podcast-transcripts/',1]]}
+ ]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'\u2019'}[c]));
+document.getElementById('root').innerHTML=groups.map(g=>`<section class="${g.cls||''}"><h2>${esc(g.name)}<span>${g.items.length}</span></h2>${g.items.map(i=>`<div class="item"><h3>${esc(i.t)}</h3><p>${esc(i.d)}</p><div class="links">${i.links.map(([l,u,m])=>`<a class="${m?'main':''}" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></div>`).join('')}</section>`).join('');
+}
+</script>
+</body>
+</html>
