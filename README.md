@@ -18,6 +18,13 @@ public/                # static assets served as-is (e.g. resume.pdf)
 
 Several top-level `*.md` files (`about-me-source.md`, `date-me-source.md`, `us-book-source.md`, `work-with-me.md`, `resume.md`, `music-for-18-pianos-source.md`) hold the long-form writing rendered on their respective pages via `marked`.
 
+## ai.rhyslindmark.com projects in this repo
+
+This repo also serves [ai.rhyslindmark.com](https://ai.rhyslindmark.com). Most projects there have their own repo; these live here:
+
+- **Auto DevRel hub**: [ai.rhyslindmark.com/auto-devrel](https://ai.rhyslindmark.com/auto-devrel). Page: `src/pages/auto-devrel/`; experiment list: `public/auto-devrel/experiments.json`; hit counter (human / agent / crawler, no IPs): `functions/_lib/devrel-log.js`; stats API: `functions/auto-devrel/stats.js`. Each experiment has its own repo (devrel-models, devrel-since, devrel-mcp, devrel-hn-agents).
+- **Dev tools market map**: [ai.rhyslindmark.com/dev-tools-market-map](https://ai.rhyslindmark.com/dev-tools-market-map). Research, fact-checks, curation and build script: `scripts/dev-tools-market-map/` (see its README); data: `scripts/dev-tools-market-map/data.json`.
+
 ## Development
 
 ```sh

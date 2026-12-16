@@ -1,6 +1,8 @@
 # Dev Tools Market Map, December 2026
 
-Updated December 14, 2026. Canonical page: https://ai.rhyslindmark.com/dev-tools-market-map · Data: https://ai.rhyslindmark.com/dev-tools-market-map/data.json
+Updated December 14, 2026. Canonical page: https://ai.rhyslindmark.com/dev-tools-market-map
+
+Source: https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/scripts/dev-tools-market-map · Data: https://github.com/Rhys-Lindmark/rhyslindmark-website/blob/main/scripts/dev-tools-market-map/data.json
 
 Funding tables tell you who raised. This map counts the work instead: CI jobs, databases, sandboxes, deploys, downloads. Across all five stages the story is the same: coding agents became the fastest-growing user of developer infrastructure in 2026. They now start over 40% of GitHub pull requests and create most new databases on Supabase and Neon, and the CI, sandbox and hosting companies downstream of them grew 10x or more in a year.
 

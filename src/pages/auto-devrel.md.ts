@@ -7,7 +7,7 @@ export function GET() {
 		'',
 		data.about,
 		'',
-		'Live numbers (JSON): https://ai.rhyslindmark.com/auto-devrel/stats?days=7',
+		'Source: https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/src/pages/auto-devrel · Data: https://ai.rhyslindmark.com/auto-devrel/stats?days=7',
 		'',
 		'## Experiments',
 		'',

@@ -164,6 +164,7 @@ header.top{padding:56px 0 28px;border-bottom:1px solid var(--line)}
 .kicker{font:500 12px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:0 0 18px}
 h1{font-size:clamp(32px,4.6vw,56px);line-height:1.04;letter-spacing:-.025em;font-weight:700;margin:0 0 18px;max-width:17ch}
 .dek{font-size:18px;color:var(--ink-2);max-width:68ch;margin:0}
+.src{font-size:13px;color:var(--ink-2);margin:12px 0 0}.src a{color:inherit}
 .dek b{color:var(--ink);font-weight:600}
 h2{font-size:24px;letter-spacing:-.01em;margin:0 0 6px}
 .sub{color:var(--ink-2);margin:0 0 22px;max-width:75ch}
@@ -263,6 +264,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <p class="kicker">Market map · updated ${esc(data.updated_display)}</p>
   <h1>${esc(data.headline)}</h1>
   <p class="dek">${data.dek_html}</p>
+  <p class="src"><a href="https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/scripts/dev-tools-market-map">Source</a> · <a href="https://github.com/Rhys-Lindmark/rhyslindmark-website/blob/main/scripts/dev-tools-market-map/data.json">Data</a></p>
   <div class="tiles">${heroTiles}
   </div>
 </div></header>
@@ -389,7 +391,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 // Markdown twin for agents and readers without JS.
 const md = [
   `# ${data.title}`, '',
-  `Updated ${data.updated_display}. Canonical page: https://ai.rhyslindmark.com/dev-tools-market-map · Data: https://ai.rhyslindmark.com/dev-tools-market-map/data.json`, '',
+  `Updated ${data.updated_display}. Canonical page: https://ai.rhyslindmark.com/dev-tools-market-map`, '',
+  `Source: https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/scripts/dev-tools-market-map · Data: https://github.com/Rhys-Lindmark/rhyslindmark-website/blob/main/scripts/dev-tools-market-map/data.json`, '',
   data.dek_md, '',
   '## Headline numbers', '',
   ...data.hero_stats.map((h) => `- **${h.value}** ${h.label} (${h.sub}). Source: ${h.source_url}`), '',
