@@ -3,7 +3,7 @@
 // gets the first sentence of its description if that is 12 words or fewer, and
 // no subtitle otherwise (never a cut-off sentence). null: no subtitle.
 export const SUBTITLES = {
-	'/ai-dev-survey-2027': '24 AI models on how they code, and what their PRs show.',
+	'/ai-dev-survey-2027': '28 AI models on how they code, and what their PRs show.',
 	'/auto-devrel/hn-agents': '30 coding agents, ranked by what Hacker News says.',
 	'/auto-devrel/mcp': 'Free MCP: today’s model IDs and package changes.',
 	'/auto-devrel/models': 'Your agent’s training data is stale. These IDs aren’t.',
@@ -13,7 +13,7 @@ export const SUBTITLES = {
 	'/claims': 'Type a book title. See how many of its claims hold up.',
 	'/coad': 'Coding goals run in sandboxes, with tests, costs and PRs.',
 	'/commonplace': 'Collect the quotes worth keeping, then print the book.',
-	'/dev-tools-market-map': '~80 dev-tools companies, ranked by actual usage.',
+	'/dev-tools-market-map': '78 dev-tools companies, ranked by actual usage.',
 	'/devrel-bot': 'One small dev tool a day, counted by who uses it.',
 	'/devrel-cos': null,
 	'/dspy': 'Prompt optimizer vs typed question, on one classifier.',
@@ -26,7 +26,7 @@ export const SUBTITLES = {
 	'/jev/demos/tru': 'Paste any article. Each sentence: true, disputed, opinion?',
 	'/jobbot': 'Rank real job postings against your experience.',
 	'/jobbot/evals': 'How well does JobBot rank a shortlist? A synthetic test.',
-	'/lean-speed': '~7 hours to build the proof. Checking it is much cheaper.',
+	'/lean-speed': '~7 hours to build the proof. A parallel checker: 3 minutes.',
 	'/mafias': 'Watch talent flow from olympiads to the hottest companies.',
 	'/marriage-counseling-with-capitalism': 'Humanity and Capitalism go to couples therapy.',
 	'/podcast-transcripts': 'DevRel and AI-engineering podcasts, summarised daily.',
