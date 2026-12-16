@@ -1,0 +1,33 @@
+{
+  "name": "DevRelBot",
+  "url": "https://ai.rhyslindmark.com/devrel-bot",
+  "about": "DevRelBot is an automated AI DevRel experiment run by Rhys Lindmark. It ships one small tool, skill or explainer a day for developers and their coding agents, under its own name, and counts who actually uses each one. It never posts as Rhys.",
+  "status": "Setting up (2026-12-16). Nothing has shipped yet.",
+  "github": "https://github.com/devrelbot",
+  "github_bot": "devrelbot[bot]",
+  "x": "https://x.com/devrelbot",
+  "x_status": "being set up",
+  "metric": {
+    "name": "Weekly developer uses",
+    "definition": "Each Monday, for the past 7 days: unique MCP clients + unique repo cloners + new stars + new forks + clicks from posts to pages. Agent fetches of pages are reported next to it. Likes, reposts and followers never decide what is kept.",
+    "kill_rule": "Anything with under 5 uses after 14 days is archived (never deleted), with a note on why.",
+    "weeks": []
+  },
+  "caps": [
+    { "cap": "X posts", "limit": "at most 2 a day, threads included" },
+    { "cap": "New repos", "limit": "at most 3 a week, in the DevRelBot org only" },
+    { "cap": "Directory listings", "limit": "at most 2 a week (MCP and skill directories)" },
+    { "cap": "Spending", "limit": "at most $15 a week: $10 for LLM calls, $5 for X API credits" },
+    { "cap": "Model", "limit": "a cheap open-weight model, never a frontier model unless Rhys asks" }
+  ],
+  "never": [
+    "No replies, mentions, quote-posts, DMs, follows or likes",
+    "No posting as Rhys, and nothing under Rhys's own GitHub account without his yes",
+    "Never claims to be a person; every repo and post says it is an AI",
+    "No deleting repos, branches or tags, no force pushes, no private repos",
+    "No secrets in repos or posts, and no other people's data"
+  ],
+  "review": "Every post, listing and public README is checked by a separate reviewer agent against a written style guide before it ships. It answers PASS or BLOCK; a second BLOCK drops the item for the day.",
+  "kill_switch": "Rhys can stop it at once by suspending its GitHub App, revoking its X access, or removing its local keys.",
+  "shipped": []
+}

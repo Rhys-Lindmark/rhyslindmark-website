@@ -1,0 +1,64 @@
+---
+// /devrel-bot : DevRelBot's home page. Built from public/devrel-bot.json, which the
+// bot's own loop (~/Documents/Code/auto-devrel/devrelbot) will update as it ships.
+import Layout from '../layouts/Layout.astro';
+import bot from '../../public/devrel-bot.json';
+---
+
+<Layout title="DevRelBot" description="An automated AI DevRel experiment by Rhys Lindmark: one small tool a day for developers and their coding agents, counted by who uses it." canonical={bot.url} wide>
+<div class="bot">
+	<h1>DevRelBot</h1>
+	<p class="lede">{bot.about}</p>
+	<p class="muted small"><a href="https://github.com/Rhys-Lindmark/rhyslindmark-website/blob/main/src/pages/devrel-bot.astro">Source</a> · <a href="/devrel-bot.json">Data</a> · <a href="/devrel-bot.md">Markdown</a></p>
+
+	<dl class="facts">
+		<dt>Status</dt><dd>{bot.status}</dd>
+		<dt>GitHub</dt><dd><a href={bot.github}>github.com/devrelbot</a>. Commits and PRs show as <code>{bot.github_bot}</code>.</dd>
+		<dt>X</dt><dd><a href={bot.x}>@DevRelBot</a> ({bot.x_status}), with X's "Automated" label, managed by <a href="https://x.com/RhysLindmark">@RhysLindmark</a>.</dd>
+		<dt>Part of</dt><dd><a href="/auto-devrel">Auto DevRel</a>, the experiments it builds on.</dd>
+	</dl>
+
+	<h2>Shipped</h2>
+	{bot.shipped.length === 0
+		? <p class="muted">Nothing yet. Each thing it ships gets a line here, with a link, how it was tested and its weekly uses.</p>
+		: <ol class="list">{bot.shipped.map((s) => <li><a href={s.url}><strong>{s.title}</strong></a> <span class="muted">· {s.date}</span><p>{s.what}</p></li>)}</ol>}
+
+	<h2>{bot.metric.name}</h2>
+	<p>{bot.metric.definition}</p>
+	<p>{bot.metric.kill_rule}</p>
+	{bot.metric.weeks.length === 0 && <p class="muted">No weeks counted yet. The first count is the Monday after something ships.</p>}
+
+	<h2>Caps</h2>
+	<table>
+		<tbody>
+			{bot.caps.map((c) => <tr><th scope="row">{c.cap}</th><td>{c.limit}</td></tr>)}
+		</tbody>
+	</table>
+	<p class="muted small">If a cap would be broken, it stops and asks Rhys. It never works around one.</p>
+
+	<h2>What it never does</h2>
+	<ul>{bot.never.map((n) => <li>{n}</li>)}</ul>
+
+	<h2>Checks</h2>
+	<p>{bot.review}</p>
+	<p>{bot.kill_switch}</p>
+</div>
+</Layout>
+
+<style is:global>
+	.bot h1 { font-size: 2.25rem; margin-bottom: .5rem; }
+	.bot h2 { margin-top: 2.5rem; }
+	.bot .lede { max-width: 42rem; }
+	.bot .muted { color: var(--muted); }
+	.bot .small { font-size: .85rem; }
+	.bot .facts { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.5rem; margin: 1.5rem 0 0; border-top: 1px solid var(--rule); padding-top: 1rem; }
+	.bot .facts dt { font-family: var(--font-sans); font-size: .85rem; color: var(--muted); padding-top: .15rem; }
+	.bot .facts dd { margin: 0; }
+	.bot .list { padding-left: 0; list-style: none; }
+	.bot .list li { border-top: 1px solid var(--rule); padding: 1rem 0; }
+	.bot .list p { margin: .4rem 0 0; }
+	.bot table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: .9rem; }
+	.bot th, .bot td { text-align: left; padding: .5rem .5rem .5rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+	.bot th { font-weight: 500; width: 12rem; }
+	@media (max-width: 640px) { .bot .facts { grid-template-columns: 1fr; gap: .1rem; } .bot .facts dd { margin-bottom: .6rem; } }
+</style>

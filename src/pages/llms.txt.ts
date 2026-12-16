@@ -16,6 +16,7 @@ export function GET() {
 		'## About',
 		'',
 		'- [Auto DevRel](https://ai.rhyslindmark.com/auto-devrel.md): what this site is testing and its live traffic numbers',
+		'- [DevRelBot](https://ai.rhyslindmark.com/devrel-bot.md): the AI that runs the same loop under its own GitHub org and X account, with its caps and what it has shipped',
 		'- [All projects](https://ai.rhyslindmark.com/)',
 		'',
 	];
