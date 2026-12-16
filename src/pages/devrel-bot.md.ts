@@ -11,7 +11,7 @@ export function GET() {
 		'',
 		`- Status: ${bot.status}`,
 		`- GitHub: ${bot.github} (commits and PRs show as \`${bot.github_bot}\`)`,
-		`- X: ${bot.x_handle}, ${bot.x} (${bot.x_status}), with X's "Automated" label, managed by @RhysLindmark`,
+		`- X: ${bot.x_handle}, ${bot.x} (${bot.x_status}), managed by @RhysLindmark. X's "Automated" label is ${bot.x_label}.`,
 		'- Part of: https://ai.rhyslindmark.com/auto-devrel',
 		'',
 		'## Shipped',

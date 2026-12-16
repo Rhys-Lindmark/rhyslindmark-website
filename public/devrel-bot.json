@@ -8,6 +8,7 @@
   "x": "https://x.com/dev_rel_bot",
   "x_handle": "@dev_rel_bot",
   "x_status": "not posting yet",
+  "x_label": "being set up",
   "metric": {
     "name": "Weekly developer uses",
     "definition": "Each Monday, for the past 7 days: unique MCP clients + unique repo cloners + new stars + new forks + clicks from posts to pages. Agent fetches of pages are reported next to it. Likes, reposts and followers never decide what is kept.",
