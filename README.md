@@ -1,6 +1,6 @@
 # rhyslindmark.com
 
-Source for [rhyslindmark.com](https://rhyslindmark.com), built with [Astro](https://astro.build) and deployed on Cloudflare Pages.
+Source for [rhyslindmark.com](https://rhyslindmark.com) and [ai.rhyslindmark.com](https://ai.rhyslindmark.com) (the [Auto DevRel hub](https://ai.rhyslindmark.com/auto-devrel) and the [dev tools market map](https://ai.rhyslindmark.com/dev-tools-market-map); [list below](#airhyslindmarkcom-projects-in-this-repo)), built with [Astro](https://astro.build) and deployed on Cloudflare Pages.
 
 ## Structure
 
