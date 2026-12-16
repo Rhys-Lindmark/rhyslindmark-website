@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://www.rhyslindmark.com/sitemap-index.xml
+Sitemap: https://ai.rhyslindmark.com/aeo/sitemap.xml
