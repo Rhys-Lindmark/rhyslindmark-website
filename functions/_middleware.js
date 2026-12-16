@@ -5,7 +5,7 @@ import { poppyDiscovery } from './_lib/poppy-discovery.js';
 import { jevGate, serveJevPage, shortToDocs, isPrivatePath, privateGate, handleJevLogin } from './_lib/jev-view.js';
 import { withJevTheme } from './_lib/jev-theme.js';
 import { logHit } from './_lib/devrel-log.js';
-import { wantsCardTags, withCardTags } from './_lib/og-cards.js';
+import { UNFURL_BOTS, wantsCardTags, withCardTags } from './_lib/og-cards.js';
 
 const AI_SITES = {
 	'/tools/lean-coffee': 'https://lean-coffee-together.rhyslindmark.chatgpt.site',
@@ -154,6 +154,9 @@ export function buildUpstreamRequest(request, url, prefix, origin) {
 	if (!proxyMethodAllowed(request, url, prefix)) return null;
 	const headers = new Headers(request.headers);
 	for (const name of SENSITIVE_UPSTREAM_HEADERS) headers.delete(name);
+	// Link-preview bots need the HTML page (with its card tags), even from projects
+	// that answer markdown to clients that don't ask for HTML.
+	if (request.method === 'GET' && UNFURL_BOTS.test(headers.get('user-agent') || '')) headers.set('accept', 'text/html');
 	if (prefix === '/tools/lean-coffee' && headers.has('origin')) {
 		if (headers.get('origin') !== url.origin) return null;
 		headers.set('origin', new URL(origin).origin);

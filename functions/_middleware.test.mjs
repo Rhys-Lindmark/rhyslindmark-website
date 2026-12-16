@@ -361,3 +361,11 @@ test('Auto DevRel first URLs redirect (308) under /auto-devrel/, query kept', ()
 	assert.equal(to('https://ai.rhyslindmark.com/auto-devrel/models'), null);
 	assert.equal(to('https://www.rhyslindmark.com/models'), null);
 });
+
+test('link-preview bots ask mounted projects for HTML; agents keep their Accept header', () => {
+	const url = new URL('https://ai.rhyslindmark.com/auto-devrel/mcp');
+	const bot = buildUpstreamRequest(new Request(url, { headers: { 'user-agent': 'Twitterbot/1.0', accept: '*/*' } }), url, '/auto-devrel/mcp', 'https://devrel-mcp.rhyslindmark.workers.dev');
+	assert.equal(bot.headers.get('accept'), 'text/html');
+	const agent = buildUpstreamRequest(new Request(url, { headers: { 'user-agent': 'claude-code/2.0', accept: 'text/markdown' } }), url, '/auto-devrel/mcp', 'https://devrel-mcp.rhyslindmark.workers.dev');
+	assert.equal(agent.headers.get('accept'), 'text/markdown');
+});

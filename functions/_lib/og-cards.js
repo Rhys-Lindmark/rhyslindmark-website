@@ -7,6 +7,8 @@
 // A page that sets its own og:image keeps it.
 
 export const SITE_NAME = 'Rhys Lindmark';
+// Crawlers that fetch a page to draw its link preview (X, Facebook/WhatsApp, Slack, LinkedIn, Discord, Telegram, iMessage...).
+export const UNFURL_BOTS = /Twitterbot|facebookexternalhit|Facebot|Slackbot|LinkedInBot|Discordbot|TelegramBot|WhatsApp|redditbot|Applebot|Pinterestbot|Embedly|Iframely|Mastodon|Bluesky|Cardyb/i;
 export const HOSTS = new Set(['www.rhyslindmark.com', 'rhyslindmark.com', 'ai.rhyslindmark.com']);
 
 function attr(value) {
