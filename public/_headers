@@ -1,0 +1,4 @@
+# Link-card images (built by scripts/og/build.mjs). Pages link them with ?v=<hash>,
+# so a changed card gets a new URL; a day of caching is safe.
+/og/*
+  Cache-Control: public, max-age=86400

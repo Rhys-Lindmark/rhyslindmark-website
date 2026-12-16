@@ -77,6 +77,14 @@ under everyone else). What keeps them safe:
 - Every request to `ai.rhyslindmark.com`, mounted projects included, is logged
   to the `DEVREL_DB` D1 database (human / agent / crawler, no IPs) by
   `functions/_lib/devrel-log.js`, so a new project gets view counts for free.
+- Every page, mounted projects included, also gets a link card for X and other
+  unfurlers for free: `npm run build` runs `scripts/og/build.mjs`, which renders
+  a 1200×630 card to `/og/<path>.png` from the page's `<title>` and description
+  and adds the og:/twitter: tags; `functions/_lib/og-cards.js` adds them at
+  request time to Function and mounted pages. A page that sets its own og:image
+  keeps it. For a card that shows the page's key numbers, add it to
+  `scripts/og/cards.mjs` (see the /aeo and /oss-bot cards). Check with
+  `npm run og` after `astro build`, and look at `dist/og/`.
 
 ## This article
 

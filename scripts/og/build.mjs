@@ -1,0 +1,206 @@
+// Runs after `astro build`: gives every built page a link card.
+//
+// 1. Collects data cards (scripts/og/cards.mjs) and a generic card for every
+//    other HTML page in dist/, from its <title> and description.
+// 2. Renders each to dist/og/<path>.png (1200×630) and adds the missing
+//    og:/twitter: tags to the page. A page that sets its own og:image keeps it.
+// 3. Writes share pages for /aeo categories (/aeo/c/<slug>), whose app routes
+//    are #/c/<slug> hashes that crawlers never see.
+// 4. Renders cards for mounted projects and Function pages, fetched live, and
+//    writes dist/og/manifest.json, which functions/_lib/og-cards.js reads to tag
+//    those pages at request time.
+//
+// Usage: node scripts/og/build.mjs            (after astro build)
+//        node scripts/og/build.mjs --only /aeo (render a subset, for checking)
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { aeoCards, ossBotCards, siteCards } from './cards.mjs';
+import { renderCard } from './template.mjs';
+import { cardPath, cardTags } from '../../functions/_lib/og-cards.js';
+
+const ROOT = process.cwd();
+const DIST = join(ROOT, 'dist');
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
+
+const MAIN = 'https://www.rhyslindmark.com';
+const AI = 'https://ai.rhyslindmark.com';
+// Paths that belong to the main site; everything else in dist/ is an ai.rhyslindmark.com page.
+const MAIN_PATHS = ['/', '/work-with-me', '/resume', '/us', '/music-for-18-pianos', '/marriage-counseling-with-capitalism', '/tools', '/posts', '/podcast-transcripts'];
+const isMain = (p) => p !== '/tools/sf-hosting' && MAIN_PATHS.some((m) => p === m || (m !== '/' && p.startsWith(`${m}/`)));
+// Behind the /jev login, or not pages at all: no card.
+const SKIP = (p) => p === '/404' || p.startsWith('/jev-private') || p.startsWith('/vendor/')
+	|| (p.startsWith('/jev') && !p.startsWith('/jev/demos/wiki') && !p.startsWith('/jev/demos/tru'));
+// Pages not in dist/ (Functions, proxies) whose card is made from the live page: path → origin.
+const LIVE_PAGES = { '/exa': 'https://ai.rhyslindmark.com', '/coad': 'https://ai.rhyslindmark.com', '/podcast-transcripts': 'https://www.rhyslindmark.com' };
+
+const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []);
+const decode = (s) => s.replace(/&(#x[\da-f]+|#\d+|amp|quot|apos|lt|gt|nbsp|mdash|ndash|middot|rsquo|lsquo|ldquo|rdquo);/gi, (m, c) => {
+	if (c[0] === '#') return String.fromCodePoint(c[1].toLowerCase() === 'x' ? parseInt(c.slice(2), 16) : Number(c.slice(1)));
+	return { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', mdash: '—', ndash: '–', middot: '·', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”' }[c.toLowerCase()];
+});
+
+// What a page's <head> already says.
+export function readHead(html) {
+	const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? '';
+	const has = new Set();
+	const meta = {};
+	for (const [tag] of head.matchAll(/<meta\b[^>]*>/gi)) {
+		const name = tag.match(/\b(?:property|name)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase();
+		if (!name) continue;
+		has.add(name);
+		const content = tag.match(/\bcontent\s*=\s*"([^"]*)"/i)?.[1] ?? tag.match(/\bcontent\s*=\s*'([^']*)'/i)?.[1];
+		if (content !== undefined) meta[name] = decode(content).trim();
+	}
+	const title = decode(head.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '').replace(/\s+/g, ' ').trim();
+	const canonical = head.match(/<link\b[^>]*rel=["']canonical["'][^>]*>/i)?.[0].match(/href=["']([^"']+)["']/i)?.[1];
+	return { has, meta, title, canonical, hasHead: /<\/head>/i.test(html) };
+}
+
+const cleanTitle = (t) => t.replace(/\s+[—–|-]\s+Rhys Lindmark$/, '').trim();
+function clip(text, max) {
+	if (!text || text.length <= max) return text;
+	const cut = text.slice(0, max - 1);
+	return `${cut.slice(0, cut.lastIndexOf(' ') > max * 0.6 ? cut.lastIndexOf(' ') : cut.length).replace(/[,;:.\s]+$/, '')}…`;
+}
+
+function pageOrigin(path, canonical) {
+	if (canonical && /^https:\/\/(www\.|ai\.)?rhyslindmark\.com\//.test(canonical)) return new URL(canonical).origin.replace('//rhyslindmark.com', '//www.rhyslindmark.com');
+	return isMain(path) ? MAIN : AI;
+}
+function pageURL(path, canonical) {
+	if (canonical && /^https:\/\/(www\.|ai\.)?rhyslindmark\.com\//.test(canonical)) return canonical;
+	if (path === '/ai') return `${AI}/`;
+	return `${pageOrigin(path)}${path}`;
+}
+function markFor(origin, path) {
+	const host = origin.replace('https://', '').replace(/^www\./, '');
+	if (path === '/ai' && host.startsWith('ai.')) return host;
+	return path === '/' ? host : `${host}${path}`;
+}
+function genericCard(path, origin, head) {
+	const title = clip(cleanTitle(head.meta['og:title'] || head.title) || 'Rhys Lindmark', 80);
+	const description = head.meta['og:description'] || head.meta.description;
+	return {
+		type: 'generic',
+		mark: markFor(origin, path),
+		title,
+		subtitle: description && description !== title && description !== 'Rhys Lindmark' ? clip(description, 105) : undefined,
+		alt: description ? `${title}: ${description}` : title,
+	};
+}
+
+const keyFor = (path) => (path === '/' ? 'home' : path.slice(1));
+async function writeCard(path, card, origin) {
+	const png = await renderCard(card);
+	const file = join(DIST, 'og', `${keyFor(path)}.png`);
+	mkdirSync(dirname(file), { recursive: true });
+	writeFileSync(file, png);
+	// The hash changes when the card does, so a new post never gets a card X cached earlier.
+	const v = createHash('sha1').update(png).digest('hex').slice(0, 8);
+	return { img: `${origin}/og/${keyFor(path)}.png?v=${v}`, alt: card.alt || card.title, bytes: png.length };
+}
+
+function inject(html, tags) {
+	return html.replace(/<\/head>/i, () => `${tags}\n</head>`);
+}
+
+async function main() {
+	// A data source that fails (moved file, renamed field, network) falls back to
+	// generic cards; it must never fail the site build.
+	const data = {};
+	for (const [name, source] of [['site', () => siteCards(ROOT)], ['aeo', () => aeoCards(ROOT)], ['oss-bot', ossBotCards]]) {
+		try { Object.assign(data, await source()); } catch (e) { console.warn(`og: ${name} cards unavailable (${e.message}); generic cards instead`); }
+	}
+
+	const manifest = {};
+	const report = [];
+	const want = (p) => !only || p === only || p.startsWith(`${only}/`) || p.startsWith('_');
+
+	// 1–2. Every built page.
+	for (const file of walk(DIST)) {
+		const path = cardPath(`/${relative(DIST, file)}`);
+		if (SKIP(path) || !want(path)) continue;
+		const html = readFileSync(file, 'utf8');
+		const head = readHead(html);
+		if (!head.hasHead) { report.push([path, 'no </head>, skipped']); continue; }
+		const origin = pageOrigin(path, head.canonical);
+		const url = pageURL(path, head.canonical);
+		const title = head.meta['og:title'] || head.title || 'Rhys Lindmark';
+		const description = head.meta['og:description'] || head.meta.description;
+		let card = null;
+		let image = head.meta['og:image'] || head.meta['twitter:image'];
+		if (!image) {
+			const spec = data[path] || genericCard(path, origin, head);
+			card = await writeCard(path, spec, origin);
+			image = card.img;
+			manifest[path] = { img: card.img, alt: card.alt };
+		}
+		const tags = cardTags({ title, description, url, image, alt: card?.alt || head.meta['og:image:alt'] || title, width: card ? 1200 : null, height: card ? 630 : null }, head.has);
+		if (tags) writeFileSync(file, inject(html, tags));
+		report.push([path, card ? `card ${Math.round(card.bytes / 1024)} KB` : 'own image']);
+	}
+
+	// 3. /aeo/c/<slug> share pages: the right tags for crawlers, then the app's #/c/<slug> view.
+	for (const [path, spec] of Object.entries(data)) {
+		if (!path.startsWith('/aeo/c/') || !want(path)) continue;
+		const slug = path.slice('/aeo/c/'.length);
+		const card = await writeCard(path, spec, AI);
+		manifest[path] = { img: card.img, alt: card.alt };
+		const url = `${AI}${path}`;
+		const app = `/aeo/#/c/${slug}`;
+		const tags = cardTags({ title: spec.pageTitle, description: spec.description, url, image: card.img, alt: card.alt });
+		const page = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${spec.pageTitle.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</title>
+<meta name="description" content="${spec.description.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}">
+<link rel="canonical" href="${url}">
+${tags}
+<script>location.replace(${JSON.stringify(app)} + location.search);</script>
+</head>
+<body><p><a href="${app}">${spec.title.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</a></p></body>
+</html>
+`;
+		// /aeo/c/<slug>.html is served at /aeo/c/<slug> with no redirect.
+		mkdirSync(join(DIST, 'aeo', 'c'), { recursive: true });
+		writeFileSync(join(DIST, 'aeo', 'c', `${slug}.html`), page);
+		report.push([path, `share page + card ${Math.round(card.bytes / 1024)} KB`]);
+	}
+
+	// 4. Mounted projects and Function pages: cards from live data or the live page.
+	const middleware = readFileSync(join(ROOT, 'functions', '_middleware.js'), 'utf8');
+	const block = middleware.match(/const AI_SITES = \{([\s\S]*?)\n\};/)?.[1] ?? '';
+	const mounts = [...block.matchAll(/^\s*'(\/[^']+)':/gm)].map((m) => m[1]);
+	const live = { ...Object.fromEntries(mounts.map((m) => [m, AI])), ...LIVE_PAGES };
+	await Promise.all(Object.entries(live).filter(([path]) => want(path)).map(async ([path, origin]) => {
+		let spec = data[path];
+		if (!spec) {
+			try {
+				const res = await fetch(`${origin}${path}`, { headers: { 'user-agent': 'Twitterbot/1.0' }, signal: AbortSignal.timeout(15000) });
+				const head = readHead(await res.text());
+				if (!res.ok) throw new Error(String(res.status));
+				if (head.meta['og:image'] || head.meta['twitter:image']) { report.push([path, 'mounted, own image']); return; }
+				spec = genericCard(path, origin, head);
+			} catch (e) { report.push([path, `mounted, fetch failed (${e.message}); default card`]); return; }
+		}
+		const card = await writeCard(path, spec, origin);
+		// mount: pages under this path fall back to this card.
+		manifest[path] = { img: card.img, alt: card.alt, mount: true };
+		report.push([path, `mounted, card ${Math.round(card.bytes / 1024)} KB`]);
+	}));
+
+	// Defaults for any page with no card of its own.
+	manifest._ai = await writeCard('/_default-ai', { type: 'generic', mark: 'ai.rhyslindmark.com', title: 'AI projects by Rhys Lindmark', subtitle: 'Open experiments, trackers and tools for AI builders.', alt: 'AI projects by Rhys Lindmark' }, AI).then(({ img, alt }) => ({ img, alt }));
+	manifest._main = await writeCard('/_default', { type: 'generic', mark: 'rhyslindmark.com', title: 'Rhys Lindmark', subtitle: 'Essays, projects and tools.', alt: 'Rhys Lindmark' }, MAIN).then(({ img, alt }) => ({ img, alt }));
+
+	writeFileSync(join(DIST, 'og', 'manifest.json'), `${JSON.stringify(manifest, null, '\t')}\n`);
+	const cards = Object.keys(manifest).length;
+	console.log(`og: ${cards} cards, ${report.length} pages`);
+	if (process.argv.includes('--verbose')) for (const [p, r] of report.sort()) console.log(`  ${p}  ${r}`);
+}
+
+// Cards are a nice-to-have: if anything here breaks, warn and let the deploy go out.
+try { await main(); } catch (e) { console.error(`og: card build failed, deploying without new cards: ${e.stack || e}`); }

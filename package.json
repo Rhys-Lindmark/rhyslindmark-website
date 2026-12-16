@@ -7,14 +7,18 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/og/build.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "resume:pdf": "astro build && node scripts/build-resume-pdf.mjs"
+    "resume:pdf": "astro build && node scripts/build-resume-pdf.mjs",
+    "og": "node scripts/og/build.mjs --verbose"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
+    "@fontsource/inter": "^5.3.1",
     "astro": "^7.2.8",
-    "marked": "^18.0.6"
+    "marked": "^18.0.6",
+    "satori": "^0.64.3",
+    "sharp": "^0.35.5"
   }
 }
