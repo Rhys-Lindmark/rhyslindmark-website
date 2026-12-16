@@ -7,8 +7,9 @@ preview; a new post gets the new one. Numbers below are as of 2026-12-16.
 
 ## Open AEO (/aeo)
 
-Each category has its own shareable URL, `ai.rhyslindmark.com/aeo/c/<slug>`,
-whose card shows the top three products. One link per post or reply: each
+Each category has its own shareable URL, `ai.rhyslindmark.com/aeo/<slug>`,
+whose card asks the question (e.g. "92% of AI answers pick the same agent
+framework first. Which one?") and the page answers it. One link per post or reply: each
 reply in a thread gets its own chart card.
 
 Main post:
@@ -21,16 +22,16 @@ Main post:
 Thread replies (one card each):
 
 > Agent frameworks: LangGraph, by a mile.
-> ai.rhyslindmark.com/aeo/c/agent-frameworks
+> ai.rhyslindmark.com/aeo/agent-frameworks
 
 > Speech-to-text: Deepgram 89%, AssemblyAI 36%.
-> ai.rhyslindmark.com/aeo/c/speech-to-text
+> ai.rhyslindmark.com/aeo/speech-to-text
 
 > LLM tracing: Langfuse 98%. Nobody else is close.
-> ai.rhyslindmark.com/aeo/c/llm-tracing
+> ai.rhyslindmark.com/aeo/llm-tracing
 
 > Agent memory: Mem0 69%, Zep 33%.
-> ai.rhyslindmark.com/aeo/c/agent-memory
+> ai.rhyslindmark.com/aeo/agent-memory
 
 Other strong single-category posts: coding agents (Claude Code 88%),
 durable workflows (Temporal 100%), managed Postgres (Neon 94%), CI/CD
