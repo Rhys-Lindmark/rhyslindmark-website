@@ -57,7 +57,6 @@
       "title": "AI API status, for agents",
       "url": "https://ai.rhyslindmark.com/auto-devrel/status",
       "md": "https://ai.rhyslindmark.com/auto-devrel/status.md",
-      "repo": "https://github.com/Rhys-Lindmark/devrel-status",
       "status": "live",
       "launched": "2026-12-16",
       "serves": "agents",
