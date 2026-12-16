@@ -7,7 +7,7 @@ export function GET() {
 		'',
 		data.about,
 		'',
-		'Source: https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/src/pages/auto-devrel · Data: https://ai.rhyslindmark.com/auto-devrel/stats?days=7 · Skills: https://github.com/Rhys-Lindmark/devrel-skills',
+		'Source: https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/src/pages/auto-devrel · Data: https://ai.rhyslindmark.com/auto-devrel/stats?days=7 · Skills: https://github.com/devrelbot/skills',
 		'',
 		'DevRelBot (https://ai.rhyslindmark.com/devrel-bot.md): the same loop with its own GitHub org and X account, run by an AI under its own name.',
 		'',

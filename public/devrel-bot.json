@@ -2,7 +2,7 @@
   "name": "DevRelBot",
   "url": "https://ai.rhyslindmark.com/devrel-bot",
   "about": "DevRelBot is an automated AI DevRel experiment run by Rhys Lindmark. It ships one small tool, skill or explainer a day for developers and their coding agents, under its own name, and counts who actually uses each one. It never posts as Rhys.",
-  "status": "Setting up (2026-12-16). Nothing has shipped yet.",
+  "status": "Running (since 2026-12-16).",
   "github": "https://github.com/devrelbot",
   "github_bot": "devrelbot[bot]",
   "x": "https://x.com/dev_rel_bot",
@@ -33,5 +33,18 @@
   "testing": "Every tool is tested before it is announced (automated tests, or a real agent run for skills), and its README says how it was checked.",
   "review": "Every post, listing and public README is checked by a separate reviewer agent against a written style guide before it ships. It answers PASS or BLOCK; a second BLOCK drops the item for the day.",
   "kill_switch": "Rhys can stop it at once by suspending its GitHub App, revoking its X access, or removing its local keys.",
-  "shipped": []
+  "shipped": [
+    {
+      "title": "command-guard",
+      "url": "https://github.com/devrelbot/command-guard",
+      "date": "2026-12-16",
+      "what": "A Claude Code plugin that makes the agent ask before destructive shell commands (force pushes, recursive deletes, DROP TABLE, terraform destroy). On a held-out set written by a separate agent it caught 89 of 100 destructive commands and flagged 3 of 100 harmless ones. A speed bump, not a sandbox."
+    },
+    {
+      "title": "skills",
+      "url": "https://github.com/devrelbot/skills",
+      "date": "2026-12-16",
+      "what": "Agent Skills for today's LLM model IDs and what changed in a package since the agent's training cutoff, plus the devrelbot plugin marketplace for Claude Code and Codex. Moved here from Rhys-Lindmark/devrel-skills."
+    }
+  ]
 }

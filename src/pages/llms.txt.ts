@@ -17,6 +17,7 @@ export function GET() {
 		'',
 		'- [Auto DevRel](https://ai.rhyslindmark.com/auto-devrel.md): what this site is testing and its live traffic numbers',
 		'- [DevRelBot](https://ai.rhyslindmark.com/devrel-bot.md): the AI that runs the same loop under its own GitHub org and X account, with its caps and what it has shipped',
+		'- [DevRelBot skills](https://github.com/devrelbot/skills): Agent Skills for today\'s model IDs and package changes since your cutoff; also a Claude Code and Codex plugin marketplace',
 		'- [All projects](https://ai.rhyslindmark.com/)',
 		'',
 	];
