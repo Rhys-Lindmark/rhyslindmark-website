@@ -4,8 +4,8 @@
 //    other HTML page in dist/, from its <title> and description.
 // 2. Renders each to dist/og/<path>.png (1200×630) and adds the missing
 //    og:/twitter: tags to the page. A page that sets its own og:image keeps it.
-// 3. Writes share pages for /aeo categories (/aeo/c/<slug>), whose app routes
-//    are #/c/<slug> hashes that crawlers never see.
+// 3. Writes the old /aeo/c/<slug> share URLs, which redirect to /aeo/<slug>
+//    (or the app's #/c/<slug> view until that page exists).
 // 4. Renders cards for mounted projects and Function pages, fetched live, and
 //    writes dist/og/manifest.json, which functions/_lib/og-cards.js reads to tag
 //    those pages at request time.
@@ -13,7 +13,7 @@
 // Usage: node scripts/og/build.mjs            (after astro build)
 //        node scripts/og/build.mjs --only /aeo (render a subset, for checking)
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { cardPath, cardTags } from '../../functions/_lib/og-cards.js';
 
@@ -32,6 +32,8 @@ const SKIP = (p) => p === '/404' || p.startsWith('/jev-private') || p.startsWith
 // Pages not in dist/ (Functions, proxies) whose card is made from the live page: path → origin.
 const LIVE_PAGES = { '/exa': 'https://ai.rhyslindmark.com', '/coad': 'https://ai.rhyslindmark.com', '/podcast-transcripts': 'https://www.rhyslindmark.com' };
 
+// Card images this script makes; a page or proxy that already points at one is still ours to draw.
+const OURS = /^https:\/\/(www\.|ai\.)?rhyslindmark\.com\/og\//;
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []);
 const decode = (s) => s.replace(/&(#x[\da-f]+|#\d+|amp|quot|apos|lt|gt|nbsp|mdash|ndash|middot|rsquo|lsquo|ldquo|rdquo);/gi, (m, c) => {
 	if (c[0] === '#') return String.fromCodePoint(c[1].toLowerCase() === 'x' ? parseInt(c.slice(2), 16) : Number(c.slice(1)));
@@ -150,6 +152,15 @@ async function main() {
 	const report = [];
 	const want = (p) => !only || p === only || p.startsWith(`${only}/`) || p.startsWith('_');
 
+	// AEO category cards are rendered whether or not their page exists yet, so the
+	// URL scheme /og/aeo/<slug>.png is always there for the AEO app to point at.
+	const rendered = {};
+	for (const [path, spec] of Object.entries(data)) {
+		if (!path.startsWith('/aeo/') || !want(path)) continue;
+		rendered[path] = await writeCard(path, spec, AI);
+		manifest[path] = { img: rendered[path].img, alt: rendered[path].alt };
+	}
+
 	// 1–2. Every built page.
 	const pages = walk(DIST).map((file) => ({ file, path: cardPath(`/${relative(DIST, file)}`) })).filter(({ path }) => !SKIP(path) && want(path));
 	for (const page of pages) page.html = readFileSync(page.file, 'utf8');
@@ -165,10 +176,11 @@ async function main() {
 		const description = head.meta['og:description'] || head.meta.description;
 		let card = null;
 		let image = head.meta['og:image'] || head.meta['twitter:image'];
-		if (!image) {
-			const spec = data[path] || genericCard(path, origin, head, repeated);
-			card = await writeCard(path, spec, origin);
-			image = card.img;
+		// A page may point at its card's URL itself (/og/<path>.png): still draw the card.
+		const ours = image && OURS.test(image);
+		if (!image || ours) {
+			card = rendered[path] || await writeCard(path, data[path] || genericCard(path, origin, head, repeated), origin);
+			if (!image) image = card.img;
 			manifest[path] = { img: card.img, alt: card.alt };
 		}
 		const tags = cardTags({ title, description, url, image, alt: card?.alt || head.meta['og:image:alt'] || title, width: card ? 1200 : null, height: card ? 630 : null }, head.has);
@@ -176,14 +188,15 @@ async function main() {
 		report.push([path, card ? `card ${Math.round(card.bytes / 1024)} KB` : 'own image']);
 	}
 
-	// 3. /aeo/c/<slug> share pages: the right tags for crawlers, then the app's #/c/<slug> view.
+	// 3. /aeo/c/<slug>, the first share URLs: the right tags for crawlers, then the
+	// category's page (/aeo/<slug>) once the app has one, else its #/c/<slug> view.
 	for (const [path, spec] of Object.entries(data)) {
-		if (!path.startsWith('/aeo/c/') || !want(path)) continue;
-		const slug = path.slice('/aeo/c/'.length);
-		const card = await writeCard(path, spec, AI);
-		manifest[path] = { img: card.img, alt: card.alt };
-		const url = `${AI}${path}`;
-		const app = `/aeo/#/c/${slug}`;
+		if (!path.startsWith('/aeo/') || !want(path)) continue;
+		const slug = path.slice('/aeo/'.length);
+		const card = rendered[path];
+		const hasPage = [join(DIST, 'aeo', slug, 'index.html'), join(DIST, 'aeo', `${slug}.html`)].some((f) => existsSync(f));
+		const app = hasPage ? `/aeo/${slug}` : `/aeo/#/c/${slug}`;
+		const url = hasPage ? `${AI}/aeo/${slug}` : `${AI}/aeo/c/${slug}`;
 		const tags = cardTags({ title: spec.pageTitle, description: spec.description, url, image: card.img, alt: card.alt });
 		const page = `<!doctype html>
 <html lang="en">
@@ -196,13 +209,13 @@ async function main() {
 ${tags}
 <script>location.replace(${JSON.stringify(app)} + location.search);</script>
 </head>
-<body><p><a href="${app}">${spec.title.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</a></p></body>
+<body><p><a href="${app}">${spec.pageTitle.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</a></p></body>
 </html>
 `;
 		// /aeo/c/<slug>.html is served at /aeo/c/<slug> with no redirect.
 		mkdirSync(join(DIST, 'aeo', 'c'), { recursive: true });
 		writeFileSync(join(DIST, 'aeo', 'c', `${slug}.html`), page);
-		report.push([path, `share page + card ${Math.round(card.bytes / 1024)} KB`]);
+		report.push([`/aeo/c/${slug}`, `share page → ${app}`]);
 	}
 
 	// 4. Mounted projects and Function pages: cards from live data or the live page.
@@ -217,7 +230,9 @@ ${tags}
 				const res = await fetch(`${origin}${path}`, { headers: { 'user-agent': 'Twitterbot/1.0', accept: 'text/html' }, signal: AbortSignal.timeout(15000) });
 				const head = readHead(await res.text());
 				if (!res.ok) throw new Error(String(res.status));
-				if (head.meta['og:image'] || head.meta['twitter:image']) { report.push([path, 'mounted, own image']); return; }
+				// Tags our own middleware added (/og/ images) don't count as the page's own.
+				const own = head.meta['og:image'] || head.meta['twitter:image'];
+				if (own && !OURS.test(own)) { report.push([path, 'mounted, own image']); return; }
 				spec = genericCard(path, origin, head);
 			} catch (e) { report.push([path, `mounted, fetch failed (${e.message}); default card`]); return; }
 		}

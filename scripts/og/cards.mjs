@@ -1,49 +1,53 @@
-// Data cards: pages whose link card should show their key numbers, built from
-// the same data the page shows, so a card is current as of the last deploy.
-// Every other page gets a generic card from its <title> and description (build.mjs).
+// Data cards: pages whose link card leads with a key number, built from the same
+// data the page shows, so a card is current as of the last deploy. Every other
+// page gets a generic card from its <title> and description (build.mjs).
 // To give a new page a data card, add a function here that returns { path: card }.
+//
+// Card text follows marketing/og-card-rules.md: one big number, one short line
+// that ends on the question the page answers (*highlighted*), never the answer
+// itself unless the number is the payoff. alt and description carry the full answer.
 import { readFileSync } from 'node:fs';
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 const n = (x) => x.toLocaleString('en-US');
 
+// "Which agent framework gets recommended?" or "Which agent framework?" → "agent framework".
+function noun(c) {
+	const m = c.headline.match(/^Which (.+?)(?: gets recommended.*)?\?$/);
+	return (m ? m[1] : c.category).replace(/^AI (?=\w+ \w)/, '');
+}
+
 // Open AEO (/aeo): home and one card per category, from public/aeo/data/results.json.
 export function aeoCards(root) {
 	const data = JSON.parse(readFileSync(`${root}/public/aeo/data/results.json`, 'utf8'));
 	const models = data.models.length;
+	const cats = data.categories.filter((c) => c.products.length);
+	const unanimous = cats.filter((c) => c.distinct_top_picks === 1);
 	const cards = {
 		'/aeo': {
-			type: 'numbers',
+			type: 'number',
 			mark: 'ai.rhyslindmark.com/aeo',
-			title: 'What does AI recommend?',
-			stats: [
-				{ value: n(data.totals.categories), label: 'categories' },
-				{ value: n(models), label: 'AI models' },
-				{ value: n(data.totals.answers), label: 'answers' },
-			],
-			alt: `What does AI recommend? ${data.totals.categories} product categories, ${models} AI models, ${n(data.totals.answers)} answers.`,
+			number: `${unanimous.length} of ${cats.length}`,
+			title: `product categories where all ${models} AIs pick the same #1. *Which tools?*`,
+			alt: `In ${unanimous.length} of ${cats.length} product categories, all ${models} AI models recommend the same #1, e.g. ${unanimous.slice(0, 3).map((c) => `${c.products[0].name} (${noun(c)})`).join(', ')}.`,
 		},
 	};
-	for (const c of data.categories) {
+	for (const c of cats) {
 		const top = c.products.slice(0, 3);
-		if (!top.length) continue;
-		// "Which AI code sandbox gets recommended for AI agents?" → "Which code sandbox does AI recommend?"
-		const title = c.headline
-			.replace(/ gets recommended\b/, ' does AI recommend')
-			.replace(/^Which AI /, 'Which ')
-			.replace(/ for (AI agents|software teams|a new app)\?$/, '?');
-		// A lead under 5 points is a close race: the top two share the winner styling.
-		const close = top.length > 1 && top[0].score - top[1].score < 0.05;
-		cards[`/aeo/c/${c.slug}`] = {
-			type: 'ranked',
+		const what = noun(c);
+		const answer = `${top.map((p) => `${p.name} ${pct(p.score)}`).join(', ')}`;
+		const card = top[0].first_rate >= 0.5
+			// A clear favourite: how often it is the first pick (the page's "first pick" column).
+			? { number: pct(top[0].first_rate), title: `of AI answers pick the same ${what} first. *Which one?*` }
+			// No consensus: how many different #1s the models picked.
+			: { number: `${c.distinct_top_picks} picks`, title: `for #1 ${what} from ${c.models} AIs. *Who wins?*` };
+		cards[`/aeo/${c.slug}`] = {
+			type: 'number',
 			mark: 'ai.rhyslindmark.com/aeo',
-			sub: `${close ? 'Close race · ' : ''}AI recommendation score · ${c.models} models, ${c.valid} answers`,
-			lead: close ? 2 : 1,
-			title,
-			rows: top.map((p) => ({ label: p.name, value: p.score, display: pct(p.score) })),
-			alt: `${title} ${top.map((p) => `${p.name} ${pct(p.score)}`).join(', ')}.`,
-			pageTitle: `${title} ${top.map((p) => `${p.name} ${pct(p.score)}`).join(' · ')}`,
-			description: `We asked ${c.models} AI models which ${c.category} to pick (${c.valid} answers). ${top[0].name} leads with a ${pct(top[0].score)} recommendation score. Every answer is open.`,
+			...card,
+			alt: `Which ${what} do AI models recommend? ${answer}.`,
+			pageTitle: `Which ${what} do AIs recommend?`,
+			description: `We asked ${c.models} AI models which ${c.category} to pick (${c.valid} answers). See which one wins, and every answer.`,
 		};
 	}
 	return cards;
@@ -54,20 +58,16 @@ export async function ossBotCards() {
 	const res = await fetch('https://ai.rhyslindmark.com/oss-bot/prs.json', { signal: AbortSignal.timeout(15000) });
 	if (!res.ok) throw new Error(`oss-bot prs.json: ${res.status}`);
 	const { prs } = await res.json();
-	const merged = prs.filter((p) => p.status === 'merged').length;
-	const repos = new Set(prs.map((p) => p.repo)).size;
-	const stats = [
-		{ value: n(prs.length), label: prs.length === 1 ? 'PR opened' : 'PRs opened' },
-		{ value: n(merged), label: 'merged' },
-	];
-	if (repos > 1) stats.push({ value: n(repos), label: 'repos' });
+	const merged = prs.filter((p) => p.status === 'merged');
 	return {
 		'/oss-bot': {
-			type: 'numbers',
+			type: 'number',
 			mark: 'ai.rhyslindmark.com/oss-bot',
-			title: 'An AI agent fixing open-source bugs',
-			stats,
-			alt: `An AI agent fixing open-source bugs: ${prs.length} PRs opened, ${merged} merged${repos > 1 ? `, across ${repos} repos` : ''}.`,
+			number: `${merged.length} of ${prs.length}`,
+			title: merged.length
+				? `AI-written PRs merged into open source. *Which repos said yes?*`
+				: `AI-written PRs sent to open-source maintainers. *Will they merge?*`,
+			alt: `An AI agent fixing open-source bugs: ${prs.length} PRs opened, ${merged.length} merged${merged.length ? ` (${[...new Set(merged.map((p) => p.repo))].join(', ')})` : ''}.`,
 		},
 	};
 }
@@ -85,18 +85,17 @@ export function siteCards(root) {
 			alt: 'Rhys Lindmark: founder type mapping and helping technical ecosystems.',
 		},
 		'/ai': {
-			type: 'numbers',
+			type: 'number',
 			mark: 'ai.rhyslindmark.com',
-			title: 'AI projects by Rhys Lindmark',
-			stats: [{ value: n(projects), label: 'open projects' }],
-			foot: 'Open AEO · OSS bot · Auto DevRel · Python in 2026',
+			number: n(projects),
+			title: 'open AI projects by Rhys Lindmark. *Data and code included.*',
 			alt: `AI projects by Rhys Lindmark: ${projects} open projects, including Open AEO, the OSS bot and Auto DevRel.`,
 		},
 		'/work-with-me': {
-			type: 'numbers',
+			type: 'number',
 			mark: 'rhyslindmark.com/work-with-me',
-			title: 'Work with me: ecosystems at the AI frontier',
-			stats: [{ value: '4x', label: 'founder' }, { value: '25+', label: 'hires' }, { value: '10k+', label: 'community members' }],
+			number: '4x',
+			title: 'founder. 25+ hires, 10k+ community members. *Work with me.*',
 			alt: 'Work with Rhys Lindmark: 4x founder, 25+ hires, 10,000+ community members reached.',
 		},
 	};
