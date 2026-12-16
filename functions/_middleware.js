@@ -5,6 +5,7 @@ import { poppyDiscovery } from './_lib/poppy-discovery.js';
 import { jevGate, serveJevPage, shortToDocs, isPrivatePath, privateGate, handleJevLogin } from './_lib/jev-view.js';
 import { withJevTheme } from './_lib/jev-theme.js';
 import { logHit } from './_lib/devrel-log.js';
+import { wantsCardTags, withCardTags } from './_lib/og-cards.js';
 
 const AI_SITES = {
 	'/tools/lean-coffee': 'https://lean-coffee-together.rhyslindmark.chatgpt.site',
@@ -327,7 +328,10 @@ export async function proxyPodcasts(request, url) {
 // Every request to ai.rhyslindmark.com, mounted projects included, is counted
 // for the /auto-devrel scoreboard after the response is sent (see _lib/devrel-log.js).
 export async function onRequest(context) {
-	const response = await handle(context);
+	let response = await handle(context);
+	// Link cards: any HTML page still missing og:image gets one (see _lib/og-cards.js).
+	const pageURL = new URL(context.request.url);
+	if (wantsCardTags(context.request, response, pageURL)) response = await withCardTags(context, response, pageURL);
 	if (context.env?.DEVREL_DB && typeof context.waitUntil === 'function') {
 		context.waitUntil(logHit(context.env, context.request, new URL(context.request.url), response.status));
 	}
