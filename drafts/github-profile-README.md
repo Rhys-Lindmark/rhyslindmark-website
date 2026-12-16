@@ -18,8 +18,8 @@ Read the findings at **[ai.rhyslindmark.com](https://ai.rhyslindmark.com)**. Che
 |---|---|---|---|
 | Open AEO | When you ask an AI what to buy, what does it recommend? 8 models, about 2,500 answers, rerunnable | [/aeo](https://ai.rhyslindmark.com/aeo) | [open-aeo](https://github.com/Rhys-Lindmark/open-aeo) |
 | Agent Developer Survey 2027 | A Stack Overflow-style survey where the respondents are AI coding agents | [/ai-dev-survey-2027](https://ai.rhyslindmark.com/ai-dev-survey-2027) | [agent-dev-survey](https://github.com/Rhys-Lindmark/agent-dev-survey) |
-| OSS bonus cycles | Open-source tasks where a coding agent's spare capacity helps maintainers most | [/oss](https://ai.rhyslindmark.com/oss) | [oss-bonus-cycles](https://github.com/Rhys-Lindmark/oss-bonus-cycles) |
-| OSS bot | Every pull request my open-source bot has opened, and what happened to it | [/oss-bot](https://ai.rhyslindmark.com/oss-bot) | [oss-bonus-cycles/bot](https://github.com/Rhys-Lindmark/oss-bonus-cycles/tree/main/bot) |
+| OSS bonus cycles | Open-source tasks where a coding agent's spare capacity helps maintainers most | [/oss](https://ai.rhyslindmark.com/oss) | [oss-bot](https://github.com/Rhys-Lindmark/oss-bot) |
+| OSS bot | Every pull request my open-source bot has opened, and what happened to it | [/oss-bot](https://ai.rhyslindmark.com/oss-bot) | [oss-bot](https://github.com/Rhys-Lindmark/oss-bot) |
 | Python in 2026, benchmarked | The 2019 and 2026 Python stacks on the same jobs: uv, ruff, ty, Pydantic v2, DuckDB | [/python](https://ai.rhyslindmark.com/python) | [python-guide](https://github.com/Rhys-Lindmark/python-guide) |
 | Dev tools market map | 78 developer-tool companies measured by usage, every figure sourced | [/dev-tools-market-map](https://ai.rhyslindmark.com/dev-tools-market-map) | [scripts/dev-tools-market-map](https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/scripts/dev-tools-market-map) |
 | Podcast transcripts | Daily transcripts and takeaways from DevRel, devtools and AI-engineering podcasts | [/podcast-transcripts](https://www.rhyslindmark.com/podcast-transcripts/) | [podcast-transcripts](https://github.com/Rhys-Lindmark/podcast-transcripts) |
@@ -64,7 +64,7 @@ GitHub pins only public repos you own or contributed to. In order:
 
 1. **open-aeo**: the biggest study, and anyone can rerun it.
 2. **agent-dev-survey**: an unusual idea, with raw answers committed.
-3. **oss-bonus-cycles**: agents doing real open-source work, and it links to the merged PRs.
+3. **oss-bot**: agents doing real open-source work, and it links to the merged PRs.
 4. **python-guide**: polished, reproducible benchmarks with an MIT license.
 5. **devrel-mcp**: a working remote MCP server that a developer can add in one line.
 6. **model-router-workshop**: shows teaching, with slides, starter and solution.
