@@ -12,6 +12,8 @@ const cases = [
 	['curl/8.7.1', 'script'],
 	['axios/1.7.2', 'script'],
 	['python-httpx/0.27.0', 'script'],
+	['codex_cli_rs/0.44.0 (Mac OS 15.6.0; arm64) iTerm.app/3.5.14', 'agent', 'codex'],
+	['Mozilla/5.0 (X11; Linux x86_64) ChatGPT-Sites-Index/1.0', 'search', 'chatgpt-sites-index'],
 	['', 'unknown', 'none'],
 	['pircrawl/0.1 (+https://swlee.me/pircrawl/; pirwebcrawl@berkeley.edu)', 'bot', 'other-bot'],
 	['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Safari/537.36 AppEngine-Google; (+http://code.google.com/appengine; appid: s~virustotalcloud)', 'bot', 'other-bot'],

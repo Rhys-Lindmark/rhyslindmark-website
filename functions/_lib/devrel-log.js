@@ -16,7 +16,14 @@ import { AGENTS, HTTP_CLIENTS } from './agent-traffic.js';
 //       human   = a real browser (sends sec-fetch-* headers)
 //       unknown = anything else, including browser UAs without browser headers
 const compile = list => list.map(entry => ({ ...entry, re: [].concat(entry.ua).map(src => new RegExp(src, 'i')) }));
-const AGENT_RULES = compile(AGENTS);
+// Gaps in the vendored list, found in our own logs. Kept here so a refresh of
+// agent-traffic.js doesn't drop them. Seen 2026-12-16: codex_cli_rs/0.44.0
+// (Codex CLI's own HTTP client) and ChatGPT-Sites-Index/1.0 (an OpenAI indexer).
+const LOCAL_AGENTS = [
+	{ id: 'codex', c: 'agent', k: 'coding', ua: ['^codex_[a-z_]+/'] },
+	{ id: 'chatgpt-sites-index', c: 'crawler', k: 'ai-search', ua: ['\\bChatGPT-Sites-Index/'] },
+];
+const AGENT_RULES = compile([...LOCAL_AGENTS, ...AGENTS]);
 const CLIENT_RULES = compile(HTTP_CLIENTS);
 
 function kindOf({ c, k }) {
