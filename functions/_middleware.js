@@ -36,13 +36,16 @@ export function legacyDevrelRedirect(url) {
 	if (url.hostname !== 'ai.rhyslindmark.com') return null;
 	const p = url.pathname;
 	let to = null;
-	if (p === '/devrel' || p === '/devrel/') to = '/auto-devrel';
-	else if (p === '/devrel.md') to = '/auto-devrel.md';
+	let status = 308;
+	// The Auto DevRel hub folded into /devrel-bot on 2026-12-16 (one identity). Its
+	// tools keep their /auto-devrel/<slug> URLs, so the MCP endpoint never moves.
+	if (['/devrel', '/devrel/', '/auto-devrel', '/auto-devrel/'].includes(p)) { to = '/devrel-bot'; status = 301; }
+	else if (p === '/devrel.md' || p === '/auto-devrel.md') { to = '/devrel-bot.md'; status = 301; }
 	else if (LEGACY_DEVREL.some((s) => p === s || p === `${s}.md` || p.startsWith(`${s}/`))) to = `/auto-devrel${p}`;
 	if (!to) return null;
 	const next = new URL(url);
 	next.pathname = to;
-	return Response.redirect(next.toString(), 308);
+	return Response.redirect(next.toString(), status);
 }
 
 // Tru (/jev/demos/tru), Wiki Odds for any web page: public like Wiki Odds, so

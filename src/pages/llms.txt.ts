@@ -1,5 +1,5 @@
 // /llms.txt : what's on ai.rhyslindmark.com, for agents. Built from the
-// Auto DevRel experiments list (public/auto-devrel/experiments.json).
+// DevRelBot's live tools list (public/auto-devrel/experiments.json; the path keeps its old name).
 import data from '../../public/auto-devrel/experiments.json';
 
 export function GET() {
@@ -15,8 +15,7 @@ export function GET() {
 		'',
 		'## About',
 		'',
-		'- [Auto DevRel](https://ai.rhyslindmark.com/auto-devrel.md): what this site is testing and its live traffic numbers',
-		'- [DevRelBot](https://ai.rhyslindmark.com/devrel-bot.md): the AI that runs the same loop under its own GitHub org and X account, with its caps and what it has shipped',
+		'- [DevRelBot](https://ai.rhyslindmark.com/devrel-bot.md): the AI that builds these tools under its own GitHub org and X account (formerly Auto DevRel), with what it has shipped, its caps and live traffic numbers',
 		'- [DevRelBot skills](https://github.com/devrelbot/skills): Agent Skills for today\'s model IDs and package changes since your cutoff; also a Claude Code and Codex plugin marketplace',
 		'- [All projects](https://ai.rhyslindmark.com/)',
 		'',

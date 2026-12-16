@@ -355,8 +355,15 @@ test('Auto DevRel first URLs redirect (308) under /auto-devrel/, query kept', ()
 	assert.equal(r.headers.get('location'), 'https://ai.rhyslindmark.com/auto-devrel/since/npm/react?from=2025-06');
 	assert.equal(to('https://ai.rhyslindmark.com/models.md').headers.get('location'), 'https://ai.rhyslindmark.com/auto-devrel/models.md');
 	assert.equal(to('https://ai.rhyslindmark.com/mcp').headers.get('location'), 'https://ai.rhyslindmark.com/auto-devrel/mcp');
-	assert.equal(to('https://ai.rhyslindmark.com/devrel/').headers.get('location'), 'https://ai.rhyslindmark.com/auto-devrel');
-	assert.equal(to('https://ai.rhyslindmark.com/devrel.md').headers.get('location'), 'https://ai.rhyslindmark.com/auto-devrel.md');
+	assert.equal(to('https://ai.rhyslindmark.com/devrel/').headers.get('location'), 'https://ai.rhyslindmark.com/devrel-bot');
+	assert.equal(to('https://ai.rhyslindmark.com/devrel.md').headers.get('location'), 'https://ai.rhyslindmark.com/devrel-bot.md');
+	// The hub folded into /devrel-bot (301); its tools and the MCP endpoint stay put.
+	assert.equal(to('https://ai.rhyslindmark.com/auto-devrel').status, 301);
+	assert.equal(to('https://ai.rhyslindmark.com/auto-devrel').headers.get('location'), 'https://ai.rhyslindmark.com/devrel-bot');
+	assert.equal(to('https://ai.rhyslindmark.com/auto-devrel/').headers.get('location'), 'https://ai.rhyslindmark.com/devrel-bot');
+	assert.equal(to('https://ai.rhyslindmark.com/auto-devrel.md').headers.get('location'), 'https://ai.rhyslindmark.com/devrel-bot.md');
+	assert.equal(to('https://ai.rhyslindmark.com/auto-devrel/mcp'), null);
+	assert.equal(to('https://ai.rhyslindmark.com/auto-devrel/stats?days=7'), null);
 	assert.equal(to('https://ai.rhyslindmark.com/modelsx'), null);
 	assert.equal(to('https://ai.rhyslindmark.com/auto-devrel/models'), null);
 	assert.equal(to('https://www.rhyslindmark.com/models'), null);

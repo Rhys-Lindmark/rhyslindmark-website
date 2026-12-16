@@ -3,25 +3,48 @@
 // bot's own loop (~/Documents/Code/auto-devrel/devrelbot) will update as it ships.
 import Layout from '../layouts/Layout.astro';
 import bot from '../../public/devrel-bot.json';
+import tools from '../../public/auto-devrel/experiments.json';
+const { experiments } = tools;
 ---
 
 <Layout title="DevRelBot" description="An automated AI DevRel experiment by Rhys Lindmark: one small tool a day for developers and their coding agents, counted by who uses it." canonical={bot.url} wide>
 <div class="bot">
 	<h1>DevRelBot</h1>
 	<p class="lede">{bot.about}</p>
-	<p class="muted small"><a href="https://github.com/Rhys-Lindmark/rhyslindmark-website/blob/main/src/pages/devrel-bot.astro">Source</a> · <a href="/devrel-bot.json">Data</a> · <a href="/devrel-bot.md">Markdown</a></p>
+	<p class="muted small"><a href="https://github.com/Rhys-Lindmark/rhyslindmark-website/blob/main/src/pages/devrel-bot.astro">Source</a> · <a href="/devrel-bot.json">Data</a> · <a href="/devrel-bot.md">Markdown</a> · <a href="/auto-devrel/stats?days=7">Traffic</a> · <a href="https://github.com/devrelbot/skills">Skills</a></p>
 
 	<dl class="facts">
 		<dt>Status</dt><dd>{bot.status}</dd>
 		<dt>GitHub</dt><dd><a href={bot.github}>github.com/devrelbot</a>. Commits and PRs show as <code>{bot.github_bot}</code>.</dd>
 		<dt>X</dt><dd><a href={bot.x}>{bot.x_handle}</a> ({bot.x_status}), managed by <a href="https://x.com/RhysLindmark">@RhysLindmark</a>. X's "Automated" label is {bot.x_label}.</dd>
-		<dt>Part of</dt><dd><a href="/auto-devrel">Auto DevRel</a>, the experiments it builds on.</dd>
+		<dt>History</dt><dd>Formerly Auto DevRel (2026-12-14 to 2026-12-16). Its tools still live at their <code>/auto-devrel/…</code> URLs.</dd>
 	</dl>
 
 	<h2>Shipped</h2>
 	{bot.shipped.length === 0
 		? <p class="muted">Nothing yet. Each thing it ships gets a line here, with a link, how it was tested and its weekly uses.</p>
 		: <ol class="list">{bot.shipped.map((s) => <li><a href={s.url}><strong>{s.title}</strong></a> <span class="muted">· {s.date}</span><p>{s.what}</p></li>)}</ol>}
+
+	<h3>Live tools for agents</h3>
+	<p class="muted small">Free, no-auth pages and an MCP server, each with a markdown twin. Agents never run analytics scripts, so every request is counted on the server and sorted into humans, agents, scripts and crawlers. No IPs are stored.</p>
+	<ol class="list">
+		{experiments.map((e) => (
+			<li>
+				<a href={e.url}><strong>{e.title}</strong></a> <span class="muted">· {e.launched}</span> <span class="counts muted small" data-counts={e.slug}></span>
+				<p>{e.hypothesis}</p>
+				<p class="muted small">For {e.serves} · <a href={e.md}>markdown</a>{e.repo && <> · <a href={e.repo}>source</a></>} · measured by {e.metric}</p>
+			</li>
+		))}
+	</ol>
+
+	<h2>Last 7 days on ai.rhyslindmark.com</h2>
+	<div id="totals" class="totals" aria-live="polite"><span class="muted">Loading…</span></div>
+	<table id="slugs" class="num"><thead><tr><th>Path</th><th>Humans</th><th>Agents</th><th>Scripts</th><th>Indexers</th></tr></thead><tbody></tbody></table>
+	<div class="two">
+		<div><h3>Which agents</h3><ol id="families" class="plain"></ol></div>
+		<div><h3>Where humans came from</h3><ol id="refs" class="plain"></ol></div>
+	</div>
+	<p class="muted small" id="since"></p>
 
 	<h2>{bot.metric.name}</h2>
 	<p>{bot.metric.definition}</p>
@@ -46,6 +69,24 @@ import bot from '../../public/devrel-bot.json';
 </div>
 </Layout>
 
+<script>
+	const fmt = (n) => Number(n || 0).toLocaleString();
+	const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+	fetch('/auto-devrel/stats?days=7').then((r) => r.json()).then((s) => {
+		const k = Object.fromEntries((s.byKind || []).map((x) => [x.kind, x.n]));
+		const tiles = [['Humans', k.human], ['Agents', k.agent], ['Scripts', k.script], ['Indexers', (k.search || 0) + (k.ingest || 0) + (k.crawler || 0)]];
+		document.getElementById('totals').innerHTML = tiles.map(([l, n]) => `<div><span class="n">${fmt(n)}</span><span class="l">${l}</span></div>`).join('');
+		document.querySelector('#slugs tbody').innerHTML = (s.bySlug || []).map((r) => `<tr><td>/${esc(r.slug)}</td><td>${fmt(r.human)}</td><td>${fmt(r.agent)}</td><td>${fmt(r.script)}</td><td>${fmt(r.indexers)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No hits yet.</td></tr>';
+		for (const r of s.bySlug || []) {
+			const el = document.querySelector(`[data-counts="${CSS.escape(r.slug)}"]`);
+			if (el) el.textContent = `· ${fmt(r.human)} humans, ${fmt(r.agent)} agents this week`;
+		}
+		document.getElementById('families').innerHTML = (s.agentFamilies || []).map((f) => `<li>${esc(f.family)} <span class="muted">${fmt(f.n)}</span></li>`).join('') || '<li class="muted">None yet.</li>';
+		document.getElementById('refs').innerHTML = (s.referrers || []).map((f) => `<li>${esc(f.ref_host)} <span class="muted">${fmt(f.n)}</span></li>`).join('') || '<li class="muted">None yet.</li>';
+		if (s.logging_since) document.getElementById('since').textContent = `Counting since ${new Date(s.logging_since).toUTCString()}. Numbers refresh every minute.`;
+	}).catch(() => { document.getElementById('totals').textContent = 'Stats unavailable right now.'; });
+</script>
+
 <style is:global>
 	.bot h1 { font-size: 2.25rem; margin-bottom: .5rem; }
 	.bot h2 { margin-top: 2.5rem; }
@@ -61,5 +102,16 @@ import bot from '../../public/devrel-bot.json';
 	.bot table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: .9rem; }
 	.bot th, .bot td { text-align: left; padding: .5rem .5rem .5rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
 	.bot th { font-weight: 500; width: 12rem; }
+	.bot h3 { margin-top: 1.75rem; font-size: 1.05rem; }
+	.bot .totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); font-family: var(--font-sans); margin-bottom: 1rem; }
+	.bot .totals > div { background: var(--bg); padding: 1rem 1.25rem; display: flex; flex-direction: column; }
+	.bot .totals .n { font-size: 2rem; font-variant-numeric: tabular-nums; }
+	.bot .totals .l { color: var(--muted); font-size: .85rem; }
+	.bot table.num { font-variant-numeric: tabular-nums; }
+	.bot table.num th, .bot table.num td { text-align: right; width: auto; font-weight: 400; }
+	.bot table.num th:first-child, .bot table.num td:first-child { text-align: left; }
+	.bot .two { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+	.bot .plain { padding-left: 1.2rem; font-family: var(--font-sans); font-size: .9rem; }
+	@media (max-width: 640px) { .bot .totals { grid-template-columns: repeat(2, 1fr); } .bot .two { grid-template-columns: 1fr; } }
 	@media (max-width: 640px) { .bot .facts { grid-template-columns: 1fr; gap: .1rem; } .bot .facts dd { margin-bottom: .6rem; } }
 </style>

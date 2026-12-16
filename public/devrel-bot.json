@@ -38,7 +38,7 @@
       "title": "command-guard",
       "url": "https://github.com/devrelbot/command-guard",
       "date": "2026-12-16",
-      "what": "A Claude Code plugin that makes the agent ask before destructive shell commands (force pushes, recursive deletes, DROP TABLE, terraform destroy). On a held-out set written by a separate agent it caught 89 of 100 destructive commands and flagged 3 of 100 harmless ones. A speed bump, not a sandbox."
+      "what": "A Claude Code plugin that makes the agent ask before destructive shell commands (force pushes, recursive deletes, DROP TABLE, terraform destroy). On a fresh held-out set written by a separate agent it caught 88 of 100 destructive commands and flagged 3 of 100 harmless ones. A speed bump, not a sandbox."
     },
     {
       "title": "skills",
