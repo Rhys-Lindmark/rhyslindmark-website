@@ -16,6 +16,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
     "@fontsource/inter": "^5.3.1",
+    "@fontsource/source-serif-4": "^5.3.2",
     "astro": "^7.2.8",
     "marked": "^18.0.6",
     "satori": "^0.64.3",

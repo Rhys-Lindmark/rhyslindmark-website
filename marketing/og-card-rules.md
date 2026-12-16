@@ -18,9 +18,11 @@ question the thumbnail raises and only the video answers).
 3. **One focal visual.** A giant number, one bar chart, or one ranked list.
    Never two competing elements, never a paragraph.
 4. **Contrast on both timelines.** X is black (dark mode) or white (light mode).
-   Pure white cards vanish on light, pure black ones on dark; a saturated or deep
-   coloured background stands out on both. Highlight the one to three words that
-   carry the hook in a single accent colour.
+   Stay in the brand (white, near-black serif) but give a white card a hairline
+   grey frame so it holds its edge on light mode, and one saturated accent that
+   stands out on both: a yellow block behind the number, or a marker stroke under
+   the title. One accent only; a full yellow field stops the scroll but stops
+   looking like Rhys.
 5. **Open a curiosity gap.** Ask the question and show the shape of the answer
    (the #1 bar at 93%, the gap to #2) but hide the payoff (the #1 name), so the
    click is how you find out. Don't repeat in the image what the post text says.
@@ -28,8 +30,9 @@ question the thumbnail raises and only the video answers).
    the number.
 6. **Tease only what the page pays off.** Every number is real, labelled and on
    the page one click away. No bait the page doesn't answer; trust compounds.
-7. **One recognisable frame.** Same background, type, accent and small site mark
-   (top-left) on every card, so a repeat viewer knows it's Rhys before reading.
+7. **One recognisable frame.** Same background, type, accent, page path
+   (top-left) and "Rhys" wordmark (bottom-right, dark enough to read in a 250px
+   thumbnail) on every card, so a repeat viewer knows it's Rhys before reading.
    Cards are generated from page data, so they are never stale.
 8. **Judge at real size, by an outside eye.** Render at 500px on a mock dark
    (and light) X timeline and have someone who hasn't seen the work pick what
