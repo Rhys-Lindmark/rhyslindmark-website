@@ -53,7 +53,7 @@ export function aeoCards(root) {
 	return cards;
 }
 
-// OSS bot (/oss-bot, a mounted Worker): PR counts from its live prs.json.
+// OSS Bot (/oss-bot, a mounted Worker): PR counts from its live prs.json.
 export async function ossBotCards() {
 	const res = await fetch('https://ai.rhyslindmark.com/oss-bot/prs.json', { signal: AbortSignal.timeout(15000) });
 	if (!res.ok) throw new Error(`oss-bot prs.json: ${res.status}`);
@@ -89,7 +89,7 @@ export function siteCards(root) {
 			mark: 'ai.rhyslindmark.com',
 			number: n(projects),
 			title: 'open AI projects by Rhys Lindmark. *Data and code included.*',
-			alt: `AI projects by Rhys Lindmark: ${projects} open projects, including Open AEO, the OSS bot and Auto DevRel.`,
+			alt: `AI projects by Rhys Lindmark: ${projects} open projects, including Open AEO, the OSS Bot and Auto DevRel.`,
 		},
 		'/work-with-me': {
 			type: 'number',

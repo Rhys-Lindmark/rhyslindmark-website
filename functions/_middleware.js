@@ -17,7 +17,7 @@ const AI_SITES = {
 	'/claims': 'https://ai-claims-accelerator.rhyslindmark.chatgpt.site',
 	'/bubble': 'https://ai-bubble-observatory.rhyslindmark.chatgpt.site',
 	'/python': 'https://python-guide.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/python-guide
-	'/oss-bot': 'https://oss-bot.rhyslindmark.workers.dev', // every PR the OSS bot opened; bot/ in github.com/Rhys-Lindmark/oss-bot
+	'/oss-bot': 'https://oss-bot.rhyslindmark.workers.dev', // every PR the OSS Bot opened; bot/ in github.com/Rhys-Lindmark/oss-bot
 	'/ai-dev-survey-2027': 'https://agent-dev-survey.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/agent-dev-survey
 	// Auto DevRel experiments live under /auto-devrel/ (one repo + Worker each; see AGENTS.md and ~/Documents/Code/auto-devrel).
 	'/auto-devrel/models': 'https://devrel-models.rhyslindmark.workers.dev',
