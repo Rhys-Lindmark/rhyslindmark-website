@@ -15,8 +15,6 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { aeoCards, ossBotCards, siteCards } from './cards.mjs';
-import { renderCard } from './template.mjs';
 import { cardPath, cardTags } from '../../functions/_lib/og-cards.js';
 
 const ROOT = process.cwd();
@@ -136,7 +134,11 @@ function inject(html, tags) {
 	return html.replace(/<\/head>/i, () => `${tags}\n</head>`);
 }
 
+let renderCard, aeoCards, ossBotCards, siteCards;
 async function main() {
+	// Imported here so a checkout without `npm install` (no satori) skips cards instead of failing the build.
+	({ renderCard } = await import('./template.mjs'));
+	({ aeoCards, ossBotCards, siteCards } = await import('./cards.mjs'));
 	// A data source that fails (moved file, renamed field, network) falls back to
 	// generic cards; it must never fail the site build.
 	const data = {};
