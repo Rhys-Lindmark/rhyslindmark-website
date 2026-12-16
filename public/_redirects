@@ -14,3 +14,10 @@
 # --- Date Me moved to a Google Doc (2026-12-09) ---
 /date-me https://docs.google.com/document/d/17TCMT8PWJDgj1N4UEq8FRcb_lohCK76kPURfs0Z7YZ0/edit?usp=sharing 301
 /date-me/ https://docs.google.com/document/d/17TCMT8PWJDgj1N4UEq8FRcb_lohCK76kPURfs0Z7YZ0/edit?usp=sharing 301
+
+# --- Ghost posts whose slug changed on Substack (found via Search Console 404s, 2026-12-15) ---
+# Destinations verified with HTTP GET (200) on 2026-12-15.
+/92-tamim-ansary https://rhyslindmark.substack.com/p/the-rhys-show-92-tamim-ansary 301
+/92-tamim-ansary/ https://rhyslindmark.substack.com/p/the-rhys-show-92-tamim-ansary 301
+/ftx-future-fund https://rhyslindmark.substack.com/p/ftx-future-fund-and-longtermism 301
+/ftx-future-fund/ https://rhyslindmark.substack.com/p/ftx-future-fund-and-longtermism 301
