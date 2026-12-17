@@ -23,8 +23,9 @@ export async function loadSurvey(here) {
   const n = raw.months.length - 1;
   const p = raw.months.indexOf(prevYear(raw.months[n]));
   if (p < 0) throw new Error('Survey has no month a year before its latest');
-  // "Any marker" = the sum of the per-tool series (the survey's own total; its queries don't overlap).
-  const marker = (i) => Object.values(raw.agent_prs).reduce((s, arr) => s + (arr[i] || 0), 0);
+  // "Any marker": the survey's ai_any series (each PR counted once) once it ships;
+  // until then the sum of the per-tool series, which double-counts the few PRs with two tools' markers.
+  const marker = (i) => raw.ai_any?.[i] ?? Object.values(raw.agent_prs).reduce((s, arr) => s + (arr[i] || 0), 0);
   const pt = (i) => ({ month: raw.months[i], label: monthLabel(raw.months[i]), days: daysIn(raw.months[i]), all: raw.all_prs[i], marker: marker(i) });
   const now = pt(n), ago = pt(p);
   return { collected: raw.collected, now, ago, pct: (now.marker / now.all) * 100, pctAgo: (ago.marker / ago.all) * 100 };
