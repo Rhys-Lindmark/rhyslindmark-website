@@ -47,15 +47,44 @@ h2 span{color:var(--mute);font:400 15px Inter,sans-serif;margin-left:8px}
 .how .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 18px;font-size:14px;margin-top:14px;padding:12px 14px;background:var(--panel);border-radius:8px}
 footer{color:var(--mute);font-size:13px;margin-top:32px}
 </style>
+<!--PRMCSS--><style>
+#prm{margin:18px 0 8px}#prm h2{font-size:1rem;margin:0 0 8px}
+#prm .tiles{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+#prm .tile{background:var(--panel);border-radius:8px;padding:8px 12px;min-width:120px}
+#prm .tile b{display:block;font-size:1.5rem;line-height:1.1}#prm .tile span{font-size:.8rem;color:var(--mute)}
+#prm svg{width:100%;max-width:640px;height:auto;display:block}
+#prm .s1{fill:light-dark(#257de0,#338ced)}#prm .s2{fill:light-dark(#f47230,#e76624)}
+#prm .g{stroke:var(--rule);stroke-width:1}#prm .ax{fill:var(--mute);font-size:11px}
+#prm rect:hover{opacity:.8}
+#prm .legend{font-size:.8rem;color:var(--mute);margin:4px 0}
+#prm .k{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+#prm .k.s1{background:light-dark(#257de0,#338ced)}#prm .k.s2{background:light-dark(#f47230,#e76624)}
+#prm table{border-collapse:collapse;font-size:.8rem;margin:6px 0}#prm td,#prm th{padding:2px 8px;text-align:left;border-bottom:1px solid var(--rule)}
+</style><!--/PRMCSS-->
 </head>
 <body>
 <main>
 <div class="tab">DevRel chief of staff</div>
 <h1>Agent-native language: test triage beats new syntax</h1>
-<p class="sub" id="upd">Updated Wed 16 Dec 2026, ~8:45 PT · GitHub and site best practices: 37 of 37</p>
+<p class="sub" id="upd">Updated Wed 16 Dec 2026, ~9:10 PT · GitHub and site best practices: 37 of 37</p>
 
 
 <p class="sub"><a href="#how">How it works ↓</a></p>
+<!--PRM-->
+<section id="prm">
+<h2>Main metric: PR throughput</h2>
+<div class="tiles">
+<div class="tile"><b>5.3</b><span>PRs/day</span></div>
+<div class="tile"><b>1.5</b><span>usefulness-weighted PRs/day</span></div>
+<div class="tile"><b>16</b><span>PRs since Dec 14</span></div>
+</div>
+<p class="legend"><i class="k s1"></i>PRs opened <i class="k s2"></i>Usefulness-weighted (−1 to +1 each)</p>
+<svg viewBox="0 0 640 180" role="img" aria-label="PRs per day and usefulness-weighted PRs per day"><line x1="34" x2="640" y1="154.0" y2="154.0" class="g"/><text x="28" y="158.0" text-anchor="end" class="ax">0</text><line x1="34" x2="640" y1="88.5" y2="88.5" class="g"/><text x="28" y="92.5" text-anchor="end" class="ax">5</text><line x1="34" x2="640" y1="10.0" y2="10.0" class="g"/><text x="28" y="14.0" text-anchor="end" class="ax">11</text><rect x="112.0" y="140.9" width="22.0" height="13.1" rx="3" class="s1"><title>2026-12-14: PRs 1, 0 merged so far</title></rect><rect x="136.0" y="154.0" width="22.0" height="1.5" rx="3" class="s2"><title>2026-12-14: Usefulness-weighted 0</title></rect><text x="135.0" y="172" text-anchor="middle" class="ax">12/14</text><rect x="314.0" y="101.6" width="22.0" height="52.4" rx="3" class="s1"><title>2026-12-15: PRs 4, 3 merged so far</title></rect><rect x="338.0" y="124.5" width="22.0" height="29.5" rx="3" class="s2"><title>2026-12-15: Usefulness-weighted 2.25</title></rect><text x="337.0" y="172" text-anchor="middle" class="ax">12/15</text><rect x="516.0" y="10.0" width="22.0" height="144.0" rx="3" class="s1"><title>2026-12-16: PRs 11, 1 merged so far</title></rect><rect x="540.0" y="124.5" width="22.0" height="29.5" rx="3" class="s2"><title>2026-12-16: Usefulness-weighted 2.25</title></rect><text x="539.0" y="172" text-anchor="middle" class="ax">12/16</text></svg>
+<p class="sub">Each PR scores by what humans did: merged +1, approved or maintainer commit +0.5, maintainer engaged +0.25, no response yet 0, closed −0.5, closed as unwanted −1. Own-repo PRs cap at +0.25. Scores update as maintainers respond; days are Pacific, by date opened. Updated 21:04 PT.</p>
+<details><summary>Table</summary><table><tr><th>Day</th><th>PRs</th><th>Weighted</th><th>Merged</th></tr><tr><td>2026-12-16</td><td>11</td><td>2.25</td><td>1</td></tr><tr><td>2026-12-15</td><td>4</td><td>2.25</td><td>3</td></tr><tr><td>2026-12-14</td><td>1</td><td>0</td><td>0</td></tr></table>
+<table><tr><th>Opened</th><th>PR</th><th>Score</th><th>Why</th></tr><tr><td>2026-12-16</td><td><a href="https://github.com/pypa/pipenv/pull/6920">pypa/pipenv#6920</a></td><td>+0.00</td><td>no human response yet</td></tr><tr><td>2026-12-16</td><td><a href="https://github.com/mistralai/mistral-common/pull/575">mistralai/mistral-common#575</a></td><td>+0.00</td><td>no human response yet</td></tr><tr><td>2026-12-16</td><td><a href="https://github.com/lirantal/npq/pull/470">lirantal/npq#470</a></td><td>+0.00</td><td>no human response yet</td></tr><tr><td>2026-12-16</td><td><a href="https://github.com/libgit2/pygit2/pull/1523">libgit2/pygit2#1523</a></td><td>+0.00</td><td>no human response yet</td></tr><tr><td>2026-12-16</td><td><a href="https://github.com/invoke-ai/InvokeAI/pull/10602">invoke-ai/InvokeAI#10602</a></td><td>+0.25</td><td>maintainer engaged</td></tr><tr><td>2026-12-16</td><td><a href="https://github.com/go-gitea/gitea/pull/40900">go-gitea/gitea#40900</a></td><td>+0.50</td><td>approved or maintainer commit</td></tr><tr><td>2026-12-16</td><td><a href="https://github.com/gitpython-developers/GitPython/pull/2386">gitpython-developers/GitPython#2386</a></td><td>+1.00</td><td>merged</td></tr><tr><td>2026-12-16</td><td><a href="https://github.com/YishenTu/claudian/pull/2443">YishenTu/claudian#2443</a></td><td>+0.00</td><td>no human response yet</td></tr><tr><td>2026-12-16</td><td><a href="https://github.com/Rhys-Lindmark/Rhys-Lindmark/pull/1">Rhys-Lindmark/Rhys-Lindmark#1</a></td><td>+0.00</td><td>no human response yet</td></tr><tr><td>2026-12-16</td><td><a href="https://github.com/OutlineFoundation/outline-apps/pull/3007">OutlineFoundation/outline-apps#3007</a></td><td>+0.00</td><td>no human response yet</td></tr><tr><td>2026-12-16</td><td><a href="https://github.com/GitoxideLabs/gitoxide/pull/3361">GitoxideLabs/gitoxide#3361</a></td><td>+0.50</td><td>approved or maintainer commit</td></tr><tr><td>2026-12-15</td><td><a href="https://github.com/tracel-ai/burn/pull/6895">tracel-ai/burn#6895</a></td><td>+0.00</td><td>no human response yet</td></tr><tr><td>2026-12-15</td><td><a href="https://github.com/libgit2/pygit2/pull/1522">libgit2/pygit2#1522</a></td><td>+1.00</td><td>merged</td></tr><tr><td>2026-12-15</td><td><a href="https://github.com/apache/kvrocks/pull/3880">apache/kvrocks#3880</a></td><td>+1.00</td><td>merged</td></tr><tr><td>2026-12-15</td><td><a href="https://github.com/Rhys-Lindmark/open-aeo/pull/1">Rhys-Lindmark/open-aeo#1</a></td><td>+0.25</td><td>merged (own repo, capped)</td></tr><tr><td>2026-12-14</td><td><a href="https://github.com/melissawm/open-source-ai-contribution-policies/pull/99">melissawm/open-source-ai-contribution-policies#99</a></td><td>+0.00</td><td>no human response yet</td></tr></table></details>
+</section>
+<!--/PRM-->
 <div id="root"></div>
 
 <section class="how" id="how">
