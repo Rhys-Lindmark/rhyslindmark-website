@@ -20,10 +20,10 @@ question the thumbnail raises and only the video answers).
    Never two competing elements, never a paragraph.
 4. **Contrast on both timelines.** X is black (dark mode) or white (light mode).
    Stay in the brand (white, near-black serif) but give a white card a grey
-   hairline frame so it holds its edge on light mode. One saturated accent: a
-   yellow block behind the big number on stat cards. Titles stay plain; yellow
-   labels on every title read as loud, and a stripe through the middle of the
-   letters looks accidental.
+   hairline frame so it holds its edge on light mode. One saturated accent, the
+   yellow, as a full-height highlighter behind the title (tight padding) or a
+   block behind the big number on stat cards. Never a stripe through the middle
+   of the letters: it looks accidental.
 5. **Open a curiosity gap.** Ask the question and show the shape of the answer
    (the #1 bar at 93%, the gap to #2) but hide the payoff (the #1 name), so the
    click is how you find out. Don't repeat in the image what the post text says.
@@ -32,9 +32,10 @@ question the thumbnail raises and only the video answers).
 6. **Tease only what the page pays off.** Every number is real, labelled and on
    the page one click away. No bait the page doesn't answer; trust compounds.
 7. **One recognisable frame.** Same white background, serif type, small filled
-   "Rhys" badge (bottom-right; its shape reads even at 250px) and one soft
-   watercolor blot top-right, seeded by the page path so each card's differs a
-   little. No URL: X already shows the domain.
+   "Rhys" badge bottom-right (its shape reads even at 250px) with one small
+   flourish beside it: two slanted strokes, near-black and yellow. No URL: X
+   already shows the domain. Rhys tried a watercolor blot and rejected it; keep
+   decoration crisp and flat.
    Cards are generated from page data, so they are never stale.
 8. **Judge at real size, by an outside eye.** Render at 500px on a mock dark
    (and light) X timeline and have someone who hasn't seen the work pick what

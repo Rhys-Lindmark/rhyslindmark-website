@@ -3,18 +3,16 @@
 // the answer. Rules: marketing/og-card-rules.md.
 //
 // In the site's look: white, near-black serif, X's domain not repeated, a small
-// "Rhys" badge bottom-right, one soft watercolor blot top-right (wash.mjs,
-// seeded by the page path) and one accent: a yellow block behind the big number
-// on stat cards. Titles stay plain. Picked over a version with yellow labels on
-// every title and one with the blot behind the badge (2 of 2 blind judges, mock
-// X light and dark timelines at 500px and 250px, 2026-12-16). Headlines mark the
-// hook words with *asterisks*, set bold. Serif: Source Serif 4, the closest open
-// font to the site's Iowan Old Style.
+// "Rhys" badge bottom-right with a two-stroke flourish beside it, and the old
+// card yellow as a full-height highlight behind the title, or a block behind
+// the big number on stat cards. (Rhys, 2026-12-16: no watercolor, no stripe
+// through the middle of the letters.) Headlines mark the hook words with
+// *asterisks*, set bold. Serif: Source Serif 4, the closest open font to the
+// site's Iowan Old Style.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import sharp from 'sharp';
-import { washPNG } from './wash.mjs';
 
 export const WIDTH = 1200;
 export const HEIGHT = 630;
@@ -44,7 +42,7 @@ const h = (type, style, ...children) => ({ type, props: { style: { display: 'fle
 
 // "of AI answers pick it first. *Which?*" → word boxes; *words* get the accent.
 // Split on spaces first, so "*Which*?" stays one word.
-function words(text, size, weight, color) {
+function words(text, size, weight, color, mark = false) {
 	let on = false;
 	// A highlighted phrase never breaks across lines ("Who / wins?"): join it with no-break spaces.
 	const joined = text.replace(/\*([^*]+)\*/g, (m, x) => `*${x.trim().replace(/\s+/g, ' ')}*`);
@@ -56,8 +54,13 @@ function words(text, size, weight, color) {
 		}
 		return parts;
 	});
-	return h('div', { flexWrap: 'wrap', fontFamily: 'Serif', fontSize: size, fontWeight: weight, lineHeight: 1.12, letterSpacing: -size * 0.015, color },
-		list.map((parts) => h('div', { marginRight: size * 0.24 }, parts.map(({ t, on }) => h('span', on ? { fontWeight: 700 } : {}, t)))));
+	const gap = size * 0.24, pad = size * 0.12;
+	// mark: a full-height yellow highlight behind the words (gaps filled, tight padding).
+	const box = (parts, last) => mark
+		? h('div', { background: ACCENT, paddingLeft: pad, paddingRight: last ? pad : gap - pad, paddingTop: size * 0.02, marginBottom: size * 0.08 }, parts)
+		: h('div', { marginRight: gap }, parts);
+	return h('div', { flexWrap: 'wrap', fontFamily: 'Serif', fontSize: size, fontWeight: weight, lineHeight: 1.12, letterSpacing: -size * 0.015, color, marginLeft: mark ? -pad : 0 },
+		list.map((parts, i) => box(parts.map(({ t, on }) => h('span', on ? { fontWeight: 700 } : {}, t)), i === list.length - 1)));
 }
 export const plain = (text) => text.replaceAll('*', '');
 
@@ -73,9 +76,14 @@ function badge() {
 	return h('div', { position: 'absolute', right: PAD_X - 6, bottom: 44, padding: '4px 16px 6px', borderRadius: 8, background: INK,
 		fontFamily: 'Serif', fontSize: 38, fontWeight: 700, letterSpacing: -0.3, color: '#ffffff' }, 'Rhys');
 }
+// The one flourish: two short slanted strokes, near-black and yellow, just left
+// of the badge ("// Rhys"). Picked over a short bar above the headline, which
+// read as a stray dash.
+const flourish = () => [0, 1].map((i) => h('div', { position: 'absolute', right: PAD_X - 6 + 138 + i * 20, bottom: 49, width: 8, height: 42, background: i ? ACCENT : INK, transform: 'rotate(24deg)' }));
 function frame(card, ...body) {
 	return h('div', { width: WIDTH, height: HEIGHT, background: BG, position: 'relative' },
 		h('div', { width: WIDTH - 2 * PAD_X, height: HEIGHT - TOP - BOTTOM, marginLeft: PAD_X, marginTop: TOP, flexDirection: 'column' }, ...body),
+		...flourish(),
 		h('div', { position: 'absolute', left: 0, top: 0, width: WIDTH, height: HEIGHT, border: `6px solid ${BORDER}` }),
 		badge());
 }
@@ -93,17 +101,14 @@ function number(card) {
 function generic(card) {
 	return frame(card,
 		h('div', { marginTop: 'auto', flexDirection: 'column' },
-			words(card.title, titleSize(card.title), 700, INK),
+			words(card.title, titleSize(card.title), 700, INK, true),
 			card.subtitle ? h('div', { marginTop: 24, fontFamily: 'Inter', fontSize: 36, fontWeight: 600, lineHeight: 1.3, color: MUTED_DARK }, card.subtitle) : null));
 }
 
 const LAYOUTS = { number, generic };
 
-// key seeds the watercolor blot (the page path), so each card's is a little different.
+// key (the page path) is accepted for callers but not used.
 export async function renderCard(card, key = card.title) {
 	const svg = await satori(LAYOUTS[card.type](card), { width: WIDTH, height: HEIGHT, fonts: FONTS });
-	const page = await sharp(Buffer.from(svg)).png().toBuffer();
-	// The card is white, so multiplying it over the wash shows the blot only in its empty space.
-	const wash = await washPNG(key, { width: WIDTH, height: HEIGHT, where: 'corner' });
-	return sharp(wash).composite([{ input: page, blend: 'multiply' }]).png({ compressionLevel: 9, palette: true, quality: 95, dither: 0.6 }).toBuffer();
+	return sharp(Buffer.from(svg)).png({ compressionLevel: 9, palette: true, quality: 95 }).toBuffer();
 }
