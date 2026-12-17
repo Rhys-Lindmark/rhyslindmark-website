@@ -275,6 +275,14 @@
         "note": "Self-reported"
       },
       {
+        "display": "Drex",
+        "label": "Nace.AI's decision models: instead of writing text, they pick an answer from a fixed set (yes/no, one option from a list, a level on a scale) and give each a probability; available through LiteLLM as nace/drex-*",
+        "as_of": "Dec 2026",
+        "source_url": "https://docs.litellm.ai/docs/providers/nace",
+        "source_type": "company",
+        "note": "Nace's own docs list Drex Max v2, released Dec 11, 2026; no usage figures published"
+      },
+      {
         "display": "79% vs 21%",
         "label": "of OpenRouter tokens vs requests come from agentic keys: token counts hide how many calls there are",
         "as_of": "Nov 2026",

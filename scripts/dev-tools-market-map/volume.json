@@ -61,20 +61,14 @@
       "label": "Pull requests opened, per GitHub search (public repos)",
       "unit": "per day",
       "ago": {
-        "value": 272300,
-        "display": "272K",
-        "as_of": "Nov 2025",
         "source_url": "https://ai.rhyslindmark.com/ai-dev-survey-2027",
         "source_type": "own",
-        "note": "8,169,085 in Nov 2025 ÷ 30, GitHub search counts compiled by this site's Agent Developer Survey. November, to avoid December's holiday dip."
+        "_filled_by": "survey.mjs at build time, from /ai-dev-survey-2027/data/github.json"
       },
       "now": {
-        "value": 1247000,
-        "display": "1.25M",
-        "as_of": "Nov 2026",
         "source_url": "https://ai.rhyslindmark.com/ai-dev-survey-2027",
         "source_type": "own",
-        "note": "37,396,880 in Nov 2026 ÷ 30"
+        "_filled_by": "survey.mjs at build time, from /ai-dev-survey-2027/data/github.json"
       },
       "window": "12 months, same month a year apart",
       "like_for_like": true,
@@ -87,20 +81,14 @@
       "label": "…of which carry an AI coding tool's marker (a floor)",
       "unit": "per day",
       "ago": {
-        "value": 16100,
-        "display": "16.1K",
-        "as_of": "Nov 2025 (5.9%)",
         "source_url": "https://ai.rhyslindmark.com/ai-dev-survey-2027",
         "source_type": "own",
-        "note": "483,289 ÷ 30"
+        "_filled_by": "survey.mjs at build time, from /ai-dev-survey-2027/data/github.json"
       },
       "now": {
-        "value": 295000,
-        "display": "295K",
-        "as_of": "Nov 2026 (23.7%)",
         "source_url": "https://ai.rhyslindmark.com/ai-dev-survey-2027",
         "source_type": "own",
-        "note": "8,849,554 ÷ 30. A floor: tools that leave no marker aren't counted, and some growth is tools turning attribution on by default. A different measure, GitHub's share of PRs started from an agent's draft (Octoverse, Sept 2026, public and private), is over 40%."
+        "_filled_by": "survey.mjs at build time, from /ai-dev-survey-2027/data/github.json"
       },
       "window": "12 months; a subset of the row above, so left out of the median",
       "like_for_like": false,

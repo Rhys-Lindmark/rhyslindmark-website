@@ -28,7 +28,9 @@ export async function loadSurvey(here) {
   const marker = (i) => raw.ai_any?.[i] ?? Object.values(raw.agent_prs).reduce((s, arr) => s + (arr[i] || 0), 0);
   const pt = (i) => ({ month: raw.months[i], label: monthLabel(raw.months[i]), days: daysIn(raw.months[i]), all: raw.all_prs[i], marker: marker(i) });
   const now = pt(n), ago = pt(p);
-  return { collected: raw.collected, now, ago, pct: (now.marker / now.all) * 100, pctAgo: (ago.marker / ago.all) * 100 };
+  // The survey's stricter count: each tool's hits weighted by how many of its sampled PRs showed independent evidence.
+  const corr = raw.corroborated?.month === now.month && raw.corroborated.prs ? (raw.corroborated.prs / now.all) * 100 : null;
+  return { collected: raw.collected, now, ago, pct: (now.marker / now.all) * 100, pctAgo: (ago.marker / ago.all) * 100, corr };
 }
 
 const prevYear = (m) => `${+m.slice(0, 4) - 1}${m.slice(4)}`;
@@ -47,7 +49,7 @@ export function applySurvey(volume, s) {
       const v = pt[k] / pt.days;
       r[side] = { ...r[side], value: v, display: human(v), source_url: SURVEY_PAGE, source_type: 'own',
         as_of: k === 'marker' ? `${pt.label}, ${pct.toFixed(1)}%` : pt.label,
-        note: `${commas(pt[k])} in ${pt.label} ÷ ${pt.days}${r[`${side}_note_suffix`] ? `. ${r[`${side}_note_suffix`]}` : ''}` };
+        note: `${commas(pt[k])} in ${pt.label} ÷ ${pt.days}${k === 'marker' && side === 'now' && s.corr ? ` (about ${Math.round(s.corr)}% counting only hits the survey's samples corroborate)` : ''}${r[`${side}_note_suffix`] ? `. ${r[`${side}_note_suffix`]}` : ''}` };
     }
   }
 }
