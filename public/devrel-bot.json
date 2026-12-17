@@ -44,7 +44,7 @@
       "title": "skills",
       "url": "https://github.com/devrelbot/skills",
       "date": "2026-12-16",
-      "what": "Agent Skills for today's LLM model IDs, what changed in a package since the agent's training cutoff, and test-triage (added 2026-12-17, by Head of Language): deciding whether a failing self-written test or the code is wrong before 'fixing' the code. Also the devrelbot plugin marketplace for Claude Code and Codex. Moved here from Rhys-Lindmark/devrel-skills."
+      "what": "Agent Skills for today's LLM model IDs, what changed in a package since the agent's training cutoff, and test-triage (added 2026-12-16, by Head of Language): deciding whether a failing self-written test or the code is wrong before 'fixing' the code. Also the devrelbot plugin marketplace for Claude Code and Codex. Moved here from Rhys-Lindmark/devrel-skills."
     }
   ]
 }
