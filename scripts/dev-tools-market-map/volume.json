@@ -1,0 +1,356 @@
+{
+  "title": "Zoom out: how many a day",
+  "intro": "Every step in that one run now happens hundreds of thousands to billions of times a day. Each row compares an earlier daily rate, a year back where one exists, with the latest. Where a figure is a 12-month average or stops well before December, a grey box estimates December 2026, with the method and a range. Startup figures mostly come from funding announcements, which skew to the winners; slower-growing incumbents (GitLab, CircleCI, Netlify, Datadog, Sentry) publish no comparable daily volumes.",
+  "rows": [
+    {
+      "step": "code",
+      "seg": "ai",
+      "label": "Tokens through Google's model APIs",
+      "unit": "per day",
+      "ago": {
+        "value": 14400000000000,
+        "display": "14.4T",
+        "as_of": "Q4 2025",
+        "source_url": "https://blog.google/inside-google/message-ceo/alphabet-earnings-q4-2025/",
+        "source_type": "company",
+        "note": "10B tokens a minute × 1,440"
+      },
+      "now": {
+        "value": 46100000000000,
+        "display": "46T",
+        "as_of": "Q3 2026",
+        "source_url": "https://blog.google/company-news/inside-google/message-ceo/alphabet-earnings-q3-2026/",
+        "source_type": "company",
+        "note": "~32B tokens a minute × 1,440"
+      },
+      "est": {
+        "display": "46–65T",
+        "method": "Last figure is Sept 2026. Low: no growth since. High: Q4 grows as fast as Q3 did (Google: +40% on the quarter, 22B → nearly 32B a minute)."
+      },
+      "window": "9 months",
+      "like_for_like": false
+    },
+    {
+      "step": "code",
+      "seg": "ai",
+      "label": "Tokens through OpenRouter",
+      "unit": "per day",
+      "ago": {
+        "value": 770000000000,
+        "display": "0.77T",
+        "as_of": "week of Dec 1, 2025",
+        "source_url": "https://openrouter.ai/state-of-ai-2026.md",
+        "source_type": "company",
+        "note": "5.4T a week ÷ 7"
+      },
+      "now": {
+        "value": 35700000000000,
+        "display": "35.7T",
+        "as_of": "last full week of Nov 2026",
+        "source_url": "https://openrouter.ai/state-of-ai-2026.md",
+        "source_type": "company",
+        "note": "250T a week ÷ 7"
+      },
+      "window": "51 weeks",
+      "like_for_like": true,
+      "short": "OpenRouter tokens, a router also gaining share"
+    },
+    {
+      "step": "pr",
+      "seg": "ci",
+      "label": "Pull requests opened, per GitHub search (public repos)",
+      "unit": "per day",
+      "ago": {
+        "value": 272300,
+        "display": "272K",
+        "as_of": "Nov 2025",
+        "source_url": "https://ai.rhyslindmark.com/ai-dev-survey-2027",
+        "source_type": "own",
+        "note": "8,169,085 in Nov 2025 ÷ 30, GitHub search counts compiled by this site's Agent Developer Survey. November, to avoid December's holiday dip."
+      },
+      "now": {
+        "value": 1247000,
+        "display": "1.25M",
+        "as_of": "Nov 2026",
+        "source_url": "https://ai.rhyslindmark.com/ai-dev-survey-2027",
+        "source_type": "own",
+        "note": "37,396,880 in Nov 2026 ÷ 30"
+      },
+      "window": "12 months, November to November",
+      "like_for_like": true
+    },
+    {
+      "step": "pr",
+      "seg": "ci",
+      "label": "…of which carry an AI coding tool's marker (a floor)",
+      "unit": "per day",
+      "ago": {
+        "value": 16100,
+        "display": "16.1K",
+        "as_of": "Nov 2025 (5.9%)",
+        "source_url": "https://ai.rhyslindmark.com/ai-dev-survey-2027",
+        "source_type": "own",
+        "note": "483,289 ÷ 30"
+      },
+      "now": {
+        "value": 295000,
+        "display": "295K",
+        "as_of": "Nov 2026 (23.7%)",
+        "source_url": "https://ai.rhyslindmark.com/ai-dev-survey-2027",
+        "source_type": "own",
+        "note": "8,849,554 ÷ 30. A floor: tools that leave no marker aren't counted, and some growth is tools turning attribution on by default. A different measure, GitHub's share of PRs started from an agent's draft (Octoverse, Sept 2026, public and private), is over 40%."
+      },
+      "window": "12 months; a subset of the row above, so left out of the median",
+      "like_for_like": false
+    },
+    {
+      "step": "pr",
+      "seg": "ci",
+      "label": "Pull requests merged on GitHub, public and private",
+      "unit": "per day",
+      "ago": {
+        "value": 1470000,
+        "display": "1.47M",
+        "as_of": "year to Sept 2025",
+        "source_url": "https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/",
+        "source_type": "company",
+        "note": "538M a year ÷ 365"
+      },
+      "now": {
+        "value": 3560000,
+        "display": "3.56M",
+        "as_of": "year to Sept 2026",
+        "source_url": "https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/",
+        "source_type": "company",
+        "note": "1.3B a year ÷ 365. A 12-month average, so the current rate is higher."
+      },
+      "window": "12-month averages, a year apart",
+      "like_for_like": true,
+      "est": {
+        "display": "5.2–6.5M",
+        "method": "A 12-month average sits mid-year and trails the current rate. Low: the two yearly averages joined by a straight line, carried to mid-December. High: steady exponential growth at the same yearly rate."
+      },
+      "short": "merged pull requests"
+    },
+    {
+      "step": "pr",
+      "seg": "ci",
+      "label": "Commits on GitHub",
+      "unit": "per day",
+      "ago": {
+        "value": 35300000,
+        "display": "35M",
+        "as_of": "year to Sept 2025",
+        "source_url": "https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/",
+        "source_type": "company",
+        "note": "12.9B a year ÷ 365"
+      },
+      "now": {
+        "value": 94000000,
+        "display": "94M",
+        "as_of": "year to Sept 2026",
+        "source_url": "https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/",
+        "source_type": "company",
+        "note": "34.3B a year ÷ 365"
+      },
+      "window": "12-month averages, a year apart",
+      "like_for_like": true,
+      "est": {
+        "display": "140–180M",
+        "method": "A 12-month average sits mid-year and trails the current rate. Low: the two yearly averages joined by a straight line, carried to mid-December. High: steady exponential growth at the same yearly rate."
+      }
+    },
+    {
+      "step": "review",
+      "seg": "ci",
+      "label": "Pull requests reviewed by CodeRabbit",
+      "unit": "per day",
+      "ago": {
+        "value": 17800,
+        "display": "~18K",
+        "as_of": "2-year average to Sept 2025",
+        "source_url": "https://coderabbit.ai/blog/coderabbit-series-b-60-million-quality-gates-for-code-reviews",
+        "source_type": "estimate",
+        "note": "13M reviewed in about two years ÷ 730 days. An average, so the Sept 2025 rate was higher and the growth multiple overstates."
+      },
+      "now": {
+        "value": 429000,
+        "display": "429K",
+        "as_of": "Nov 2026",
+        "source_url": "https://coderabbit.ai/blog/coderabbit-100-million-arr",
+        "source_type": "company",
+        "note": "3M+ a week ÷ 7"
+      },
+      "window": "2-year average vs a weekly rate, so the true multiple is lower",
+      "like_for_like": false,
+      "growth_text": "under 24×"
+    },
+    {
+      "step": "ci",
+      "seg": "ci",
+      "label": "GitHub Actions jobs",
+      "unit": "per day",
+      "ago": {
+        "value": 38400000,
+        "display": "38M",
+        "as_of": "year to Sept 2025",
+        "source_url": "https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/",
+        "source_type": "company",
+        "note": "14.0B a year ÷ 365"
+      },
+      "now": {
+        "value": 124000000,
+        "display": "124M",
+        "as_of": "year to Sept 2026",
+        "source_url": "https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/",
+        "source_type": "company",
+        "note": "45.4B a year ÷ 365"
+      },
+      "est": {
+        "display": "190–270M",
+        "method": "A 12-month average sits mid-year and trails the current rate. Low: the two yearly averages joined by a straight line, carried to mid-December. High: steady exponential growth at the same yearly rate. (Under that, the Sept 2026 exit rate is ~210M.)"
+      },
+      "window": "12-month averages, a year apart",
+      "like_for_like": true
+    },
+    {
+      "step": "ci",
+      "seg": "ci",
+      "label": "CI jobs on Blacksmith",
+      "unit": "per day",
+      "ago": {
+        "value": 710000,
+        "display": "0.7M",
+        "as_of": "Jan 2026",
+        "source_url": "https://www.blacksmith.sh/blog/series-c",
+        "source_type": "company",
+        "note": "~5M a week ÷ 7 (earliest figure; not a year ago)"
+      },
+      "now": {
+        "value": 12900000,
+        "display": "12.9M",
+        "as_of": "Oct 2026",
+        "source_url": "https://www.blacksmith.sh/blog/series-c",
+        "source_type": "company",
+        "note": "90M+ a week ÷ 7"
+      },
+      "window": "9 months",
+      "like_for_like": false
+    },
+    {
+      "step": "sandbox",
+      "seg": "hosting",
+      "label": "Agent sandboxes started on E2B",
+      "unit": "per day",
+      "ago": {
+        "value": 8200000.0,
+        "display": "~8M",
+        "as_of": "Jun–Oct 2026 average",
+        "source_url": "https://e2b.dev/customers",
+        "source_type": "company",
+        "note": "E2B's site: one billion in June 2026, two billion in October, about 122 days. (Lupa.cz says the previous billion took nine months; we go with E2B's own dates.) No year-ago rate exists: the first billion took about three years."
+      },
+      "now": {
+        "value": 33000000,
+        "display": "~33M",
+        "as_of": "Oct–Nov 2026",
+        "source_url": "https://e2b.dev/customers",
+        "source_type": "company",
+        "note": "Three billion by November 2026, the third billion in about a month (also Lupa.cz) ÷ 30"
+      },
+      "window": "no year-ago figure; both points are in 2026",
+      "like_for_like": false,
+      "growth_text": "~4× within 2026"
+    },
+    {
+      "step": "deploy",
+      "seg": "hosting",
+      "label": "Deployments on Vercel",
+      "unit": "per day",
+      "ago": {
+        "value": 1000000,
+        "display": "~1M",
+        "as_of": "end of 2025",
+        "source_url": "https://dealroom.co/news/talk-mjCSYMrNxn4-vercel-cto-malte-ubl-tens-of-millions-of-daily-deployments-and-software/",
+        "source_type": "press",
+        "note": "CTO Malte Ubl, as summarized from a talk"
+      },
+      "now": {
+        "value": 10000000,
+        "display": "10M+",
+        "as_of": "Dec 2026",
+        "source_url": "https://dealroom.co/news/talk-mjCSYMrNxn4-vercel-cto-malte-ubl-tens-of-millions-of-daily-deployments-and-software/",
+        "source_type": "press",
+        "note": "“tens of millions” a day; we use 10M as the floor. TechCrunch put it at ~6M a day in July 2026."
+      },
+      "window": "order of magnitude only: round figures from a summary of a talk",
+      "like_for_like": false,
+      "growth_text": "~10×"
+    },
+    {
+      "step": "db",
+      "seg": "data",
+      "label": "New databases on Supabase",
+      "unit": "per day",
+      "ago": {
+        "value": 19000,
+        "display": "~19–22K",
+        "as_of": "Oct 2025 (estimate)",
+        "source_url": "https://supabase.com/blog/series-f",
+        "source_type": "estimate",
+        "note": "Today's rate ÷ 7 (or ÷ 6), reading Supabase's June 2026 claim that database launches “have grown 600%” in a year, and assuming that pace held to October."
+      },
+      "now": {
+        "value": 133000,
+        "display": "133K",
+        "as_of": "Oct 2026",
+        "source_url": "https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html",
+        "source_type": "company",
+        "note": "4M a month ÷ 30; 70% created by agents or AI tools"
+      },
+      "window": "the earlier figure is derived from Supabase's own +600% growth claim, so this is not an independent measurement",
+      "like_for_like": false,
+      "growth_text": "6–7× (as reported)"
+    },
+    {
+      "step": "ci",
+      "seg": "ci",
+      "label": "npm package downloads (laptops, agents and CI all install)",
+      "unit": "per day",
+      "ago": {
+        "value": 14800000000,
+        "display": "14.8B",
+        "as_of": "Dec 1–14, 2025",
+        "source_url": "https://api.npmjs.org/downloads/range/2025-12-01:2025-12-14",
+        "source_type": "company",
+        "note": "npm's registry-wide downloads API, daily average"
+      },
+      "now": {
+        "value": 49000000000,
+        "display": "49.0B",
+        "as_of": "Dec 1–14, 2026",
+        "source_url": "https://api.npmjs.org/downloads/range/2026-12-01:2026-12-14",
+        "source_type": "company",
+        "note": "Same API and window, a year later. Counts include mirrors, security scanners and CI cache misses, not just people."
+      },
+      "window": "same 14 days, a year apart",
+      "like_for_like": true
+    },
+    {
+      "step": "obs",
+      "seg": "obs",
+      "label": "Product-analytics events ingested by PostHog",
+      "unit": "per day",
+      "now": {
+        "value": 8600000000,
+        "display": "8.6B",
+        "as_of": "Dec 15, 2026",
+        "source_url": "https://posthog.com/scale",
+        "source_type": "company",
+        "note": "One full UTC day (Dec 15), from PostHog's /scale page; no year-ago figure published. No observability vendor (Datadog, Sentry, Grafana) publishes a daily volume."
+      },
+      "window": "no year-ago figure",
+      "like_for_like": false
+    }
+  ]
+}

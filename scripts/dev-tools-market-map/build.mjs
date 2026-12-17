@@ -5,12 +5,17 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderStory } from './story.mjs';
+import { renderVolume } from './volume.mjs';
+import { renderLands } from './lands.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const out = join(root, 'public', 'dev-tools-market-map');
 const data = JSON.parse(readFileSync(join(here, 'data.json'), 'utf8'));
 const story = JSON.parse(readFileSync(join(here, 'story.json'), 'utf8'));
+const volume = JSON.parse(readFileSync(join(here, 'volume.json'), 'utf8'));
+const lands = JSON.parse(readFileSync(join(here, 'lands.json'), 'utf8'));
+const aeoResults = JSON.parse(readFileSync(join(root, 'public', 'aeo', 'data', 'results.json'), 'utf8'));
 
 // Cards and bar labels show the bare figure; parentheticals stay in the dialog and table.
 const short = (d) => String(d ?? '').replace(/\s*\([^)]*\)/g, '').trim() || String(d ?? '');
@@ -31,6 +36,9 @@ const pillText = (s = '') => {
 const srcLabel = { company: 'Company', press: 'Press', filing: 'Filing', estimate: 'Estimate' };
 
 const storyParts = renderStory(story, { esc, slot: (id) => segById[id].slot });
+const volumeParts = renderVolume(volume, story, { esc, host, slot: (id) => segById[id].slot });
+// lands.json `publish: false` keeps the section out of the page while its figures are being checked.
+const landsParts = lands.publish === false ? { css: '', html: '', md: '' } : renderLands(lands, story, aeoResults, { esc, host, slot: (id) => segById[id].slot });
 const companies = data.companies.map((c) => ({ ...c, id: slug(c.name), seg: segById[c.segment] }));
 for (const c of companies) if (!c.seg) throw new Error(`Unknown segment ${c.segment} for ${c.name}`);
 const metricRows = companies.flatMap((c) => c.metrics.map((m) => ({ c, m })));
@@ -39,21 +47,6 @@ const sourceCount = new Set(metricRows.map(({ m }) => m.source_url).concat(data.
 // ---------- pieces ----------
 const chartSource = (url, type) => sourceLink(url, type === 'estimate' ? type : null);
 const sourceLink = (url, type) => url ? `<a class="src" href="${esc(url)}" rel="noopener" target="_blank">${esc(host(url))}</a>${type ? ` <span class="stype stype-${esc(type)}">${esc(srcLabel[type] || type)}</span>` : ''}` : '';
-
-const heroTiles = data.hero_stats.map((h) => `
-      <figure class="tile">
-        <div class="tile-value">${esc(h.value)}</div>
-        <figcaption><span class="tile-label">${esc(h.label)}</span><span class="tile-sub">${esc(h.sub)} · ${sourceLink(h.source_url)}</span></figcaption>
-      </figure>`).join('');
-
-const flow = data.segments.map((s, i) => `
-      <li class="stage" style="--seg:var(--s${i + 1})">
-        <span class="stage-step">${i + 1}. ${esc(s.verb)}</span>
-        <a class="stage-name" href="#seg-${esc(s.id)}">${esc(s.name)}</a>
-        <span class="stage-value">${esc(s.flow_metric.display)}</span>
-        <span class="stage-label">${esc(s.flow_metric.label)}</span>
-        <span class="stage-src">${sourceLink(s.flow_metric.source_url)}</span>
-      </li>`).join('');
 
 const agentShare = [...data.agent_share].sort((a, b) => b.pct - a.pct).map((a) => `
         <li class="bar-row" data-tip="${esc(`${a.company}: ${a.pct}% · ${a.label} · ${a.as_of}`)}">
@@ -263,6 +256,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 }
 @media (forced-colors:active){.bar,.key i,.chip i{forced-color-adjust:none;border:1px solid CanvasText}}
 ${storyParts.css}
+${volumeParts.css}
+${landsParts.css}
 </style>
 </head>
 <body>
@@ -276,18 +271,8 @@ ${storyParts.css}
 <main>
 ${storyParts.html}
 
-<section class="block"><div class="wrap">
-  <h2>Zoom out: the year in four numbers</h2>
-  <div class="tiles">${heroTiles}
-  </div>
-</div></section>
-
-<section class="block"><div class="wrap">
-  <h2>One agent session, five bills</h2>
-  <p class="sub">${esc(data.flow_intro)}</p>
-  <ol class="flow">${flow}
-  </ol>
-</div></section>
+${volumeParts.html}
+${landsParts.html}
 
 <section class="block"><div class="wrap">
   <h2>How much of the work is already agents?</h2>
@@ -411,8 +396,8 @@ const md = [
   `Toy repo ${story.repo}. Task: ${story.task}`, '',
   ...story.steps.map((st, i) => `${i + 1}. **${st.title}.** ${st.what} Typically: ${st.vendors.join(', ')}. Model calls (illustrative): ${st.calls.frontier} frontier, ${st.calls.decision} small/decision.`), '',
   story.calls_note, '',
-  '## Headline numbers', '',
-  ...data.hero_stats.map((h) => `- **${h.value}** ${h.label} (${h.sub}). Source: ${h.source_url}`), '',
+  volumeParts.md,
+  landsParts.md,
   '## Share of work done by agents', '',
   ...[...data.agent_share].sort((a, b) => b.pct - a.pct).map((a) => `- ${a.company}: ${a.display || a.pct + '%'} ${a.label} (${a.as_of}). Source: ${a.source_url}`), '',
   ...data.segments.flatMap((s) => [

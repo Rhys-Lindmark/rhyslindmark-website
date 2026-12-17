@@ -23,12 +23,62 @@ Toy repo acme/teamboard. Task: Add team invites: an owner invites a teammate by 
 
 Illustrative counts for this one task, not measured: no vendor publishes how an agent's calls split between big and small models. Agents take roughly 25–30 steps on a typical benchmark coding task, and some checks that sound small run on big models (Claude Code's per-action permission check uses Sonnet).
 
-## Headline numbers
+## Zoom out: how many a day
 
-- **>40%** of GitHub pull requests started by an AI agent (Sept 2026, up from 17% in March). Source: https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
-- **>90M** CI jobs a week on Blacksmith (up from ~5M in January 2026). Source: https://www.blacksmith.sh/blog/series-c
-- **70%** of new Supabase databases made by agents (4M+ databases a month, Oct 2026). Source: https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
-- **>50%** of Vercel deployments started by coding agents (June 2026, up from under 3% in late 2025). Source: https://vercel.com/blog/agentic-infrastructure
+Across the 6 like-for-like measures (same yardstick, a year apart; 4 of them GitHub's), the median is **3.3×** the year-ago rate, from 2.4× (merged pull requests) to 46× (OpenRouter tokens, a router also gaining share).
+
+Every step in that one run now happens hundreds of thousands to billions of times a day. Each row compares an earlier daily rate, a year back where one exists, with the latest. Where a figure is a 12-month average or stops well before December, a grey box estimates December 2026, with the method and a range. Startup figures mostly come from funding announcements, which skew to the winners; slower-growing incumbents (GitLab, CircleCI, Netlify, Datadog, Sentry) publish no comparable daily volumes.
+
+| Step | Measure | Earlier (per day) | Latest (per day) | Growth | Window | Sources |
+|---|---|---|---|---|---|---|
+| Write | Tokens through Google's model APIs | 14.4T (Q4 2025) | 46T (Q3 2026) | 3.2× | 9 months (not like for like) | https://blog.google/inside-google/message-ceo/alphabet-earnings-q4-2025/ https://blog.google/company-news/inside-google/message-ceo/alphabet-earnings-q3-2026/ |
+| Write | Tokens through OpenRouter | 0.77T (week of Dec 1, 2025) | 35.7T (last full week of Nov 2026) | 46× | 51 weeks | https://openrouter.ai/state-of-ai-2026.md |
+| Run | Agent sandboxes started on E2B | ~8M (Jun–Oct 2026 average) | ~33M (Oct–Nov 2026) | ~4× within 2026 | no year-ago figure; both points are in 2026 (not like for like) | https://e2b.dev/customers |
+| Propose | Pull requests opened, per GitHub search (public repos) | 272K (Nov 2025) | 1.25M (Nov 2026) | 4.6× | 12 months, November to November | https://ai.rhyslindmark.com/ai-dev-survey-2027 |
+| Propose | …of which carry an AI coding tool's marker (a floor) | 16.1K (Nov 2025 (5.9%)) | 295K (Nov 2026 (23.7%)) | 18× | 12 months; a subset of the row above, so left out of the median (not like for like) | https://ai.rhyslindmark.com/ai-dev-survey-2027 |
+| Propose | Pull requests merged on GitHub, public and private | 1.47M (year to Sept 2025) | 3.56M (year to Sept 2026) | 2.4× | 12-month averages, a year apart | https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/ |
+| Propose | Commits on GitHub | 35M (year to Sept 2025) | 94M (year to Sept 2026) | 2.7× | 12-month averages, a year apart | https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/ |
+| Review | Pull requests reviewed by CodeRabbit | ~18K (2-year average to Sept 2025) | 429K (Nov 2026) | under 24× | 2-year average vs a weekly rate, so the true multiple is lower (not like for like) | https://coderabbit.ai/blog/coderabbit-series-b-60-million-quality-gates-for-code-reviews https://coderabbit.ai/blog/coderabbit-100-million-arr |
+| Test | GitHub Actions jobs | 38M (year to Sept 2025) | 124M (year to Sept 2026) | 3.2× | 12-month averages, a year apart | https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/ |
+| Test | CI jobs on Blacksmith | 0.7M (Jan 2026) | 12.9M (Oct 2026) | 18× | 9 months (not like for like) | https://www.blacksmith.sh/blog/series-c |
+| Test | npm package downloads (laptops, agents and CI all install) | 14.8B (Dec 1–14, 2025) | 49.0B (Dec 1–14, 2026) | 3.3× | same 14 days, a year apart | https://api.npmjs.org/downloads/range/2025-12-01:2025-12-14 https://api.npmjs.org/downloads/range/2026-12-01:2026-12-14 |
+| Preview | Deployments on Vercel | ~1M (end of 2025) | 10M+ (Dec 2026) | ~10× | order of magnitude only: round figures from a summary of a talk (not like for like) | https://dealroom.co/news/talk-mjCSYMrNxn4-vercel-cto-malte-ubl-tens-of-millions-of-daily-deployments-and-software/ |
+| Store | New databases on Supabase | ~19–22K (Oct 2025 (estimate)) | 133K (Oct 2026) | 6–7× (as reported) | the earlier figure is derived from Supabase's own +600% growth claim, so this is not an independent measurement (not like for like) | https://supabase.com/blog/series-f https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html |
+| Observe | Product-analytics events ingested by PostHog | — | 8.6B (Dec 15, 2026) | — | no year-ago figure (not like for like) | https://posthog.com/scale |
+
+- **Tokens through Google's model APIs, Dec 2026 estimate:** 46–65T a day. Last figure is Sept 2026. Low: no growth since. High: Q4 grows as fast as Q3 did (Google: +40% on the quarter, 22B → nearly 32B a minute).
+- **Pull requests merged on GitHub, public and private, Dec 2026 estimate:** 5.2–6.5M a day. A 12-month average sits mid-year and trails the current rate. Low: the two yearly averages joined by a straight line, carried to mid-December. High: steady exponential growth at the same yearly rate.
+- **Commits on GitHub, Dec 2026 estimate:** 140–180M a day. A 12-month average sits mid-year and trails the current rate. Low: the two yearly averages joined by a straight line, carried to mid-December. High: steady exponential growth at the same yearly rate.
+- **GitHub Actions jobs, Dec 2026 estimate:** 190–270M a day. A 12-month average sits mid-year and trails the current rate. Low: the two yearly averages joined by a straight line, carried to mid-December. High: steady exponential growth at the same yearly rate. (Under that, the Sept 2026 exit rate is ~210M.)
+
+- Tokens through Google's model APIs, year ago: 10B tokens a minute × 1,440
+- Tokens through Google's model APIs, latest: ~32B tokens a minute × 1,440
+- Tokens through OpenRouter, year ago: 5.4T a week ÷ 7
+- Tokens through OpenRouter, latest: 250T a week ÷ 7
+- Agent sandboxes started on E2B, year ago: E2B's site: one billion in June 2026, two billion in October, about 122 days. (Lupa.cz says the previous billion took nine months; we go with E2B's own dates.) No year-ago rate exists: the first billion took about three years.
+- Agent sandboxes started on E2B, latest: Three billion by November 2026, the third billion in about a month (also Lupa.cz) ÷ 30
+- Pull requests opened, per GitHub search (public repos), year ago: 8,169,085 in Nov 2025 ÷ 30, GitHub search counts compiled by this site's Agent Developer Survey. November, to avoid December's holiday dip.
+- Pull requests opened, per GitHub search (public repos), latest: 37,396,880 in Nov 2026 ÷ 30
+- …of which carry an AI coding tool's marker (a floor), year ago: 483,289 ÷ 30
+- …of which carry an AI coding tool's marker (a floor), latest: 8,849,554 ÷ 30. A floor: tools that leave no marker aren't counted, and some growth is tools turning attribution on by default. A different measure, GitHub's share of PRs started from an agent's draft (Octoverse, Sept 2026, public and private), is over 40%.
+- Pull requests merged on GitHub, public and private, year ago: 538M a year ÷ 365
+- Pull requests merged on GitHub, public and private, latest: 1.3B a year ÷ 365. A 12-month average, so the current rate is higher.
+- Commits on GitHub, year ago: 12.9B a year ÷ 365
+- Commits on GitHub, latest: 34.3B a year ÷ 365
+- Pull requests reviewed by CodeRabbit, year ago: 13M reviewed in about two years ÷ 730 days. An average, so the Sept 2025 rate was higher and the growth multiple overstates.
+- Pull requests reviewed by CodeRabbit, latest: 3M+ a week ÷ 7
+- GitHub Actions jobs, year ago: 14.0B a year ÷ 365
+- GitHub Actions jobs, latest: 45.4B a year ÷ 365
+- CI jobs on Blacksmith, year ago: ~5M a week ÷ 7 (earliest figure; not a year ago)
+- CI jobs on Blacksmith, latest: 90M+ a week ÷ 7
+- npm package downloads (laptops, agents and CI all install), year ago: npm's registry-wide downloads API, daily average
+- npm package downloads (laptops, agents and CI all install), latest: Same API and window, a year later. Counts include mirrors, security scanners and CI cache misses, not just people.
+- Deployments on Vercel, year ago: CTO Malte Ubl, as summarized from a talk
+- Deployments on Vercel, latest: “tens of millions” a day; we use 10M as the floor. TechCrunch put it at ~6M a day in July 2026.
+- New databases on Supabase, year ago: Today's rate ÷ 7 (or ÷ 6), reading Supabase's June 2026 claim that database launches “have grown 600%” in a year, and assuming that pace held to October.
+- New databases on Supabase, latest: 4M a month ÷ 30; 70% created by agents or AI tools
+- Product-analytics events ingested by PostHog, latest: One full UTC day (Dec 15), from PostHog's /scale page; no year-ago figure published. No observability vendor (Datadog, Sentry, Grafana) publishes a daily volume.
+
 
 ## Share of work done by agents
 

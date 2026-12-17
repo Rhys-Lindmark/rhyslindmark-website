@@ -236,6 +236,41 @@ table.rows th,table.rows td{padding:6px 6px;border-bottom:1px solid var(--line);
   .ln,.art,.step,.meter-bar span{transition:none!important}
   .art.on .job-bar i{animation:none;width:100%} .art.on .job-t{animation:none;opacity:1}
 }
+
+.vol-sum{font-size:20px;max-width:62ch;margin:0 0 6px;font-weight:500}
+.vol-sum b{font-weight:650}
+.vol-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--ink-2);margin:14px 0 4px}
+.vol-key i{display:inline-block;width:16px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px;background:var(--ink-3)}
+.vol-key i.st{background:repeating-linear-gradient(135deg,var(--ink-3) 0 3px,transparent 3px 5px)}
+.vol{list-style:none;margin:0;padding:0}
+.vol-axis{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.4fr);gap:16px;position:sticky;top:0;background:var(--bg);z-index:1;padding:8px 0 6px;border-bottom:1px solid var(--line)}
+.vol-axis .ax{position:relative;height:14px;margin-right:48px;font:500 11px/14px var(--f-mono);color:var(--ink-3)}
+.vol-axis .ax span{position:absolute;transform:translateX(-50%)}.vol-axis .ax span:first-child{transform:none}
+.vol-axis .h{font:500 11px/14px var(--f-mono);color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.vol-step{font:500 11px/1.4 var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);padding:20px 0 6px;display:flex;gap:8px;align-items:center}
+.vol-step span{color:var(--ink);font-weight:600}
+.vol-step::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--seg)}
+.vol-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.4fr);gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.vol-label{font-weight:600;line-height:1.3}
+.vol-nums{font-size:15px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.vol-nums b{font-size:20px;font-weight:650;letter-spacing:-.01em}
+.vol-ago{color:var(--ink-2)}.vol-arrow{color:var(--ink-3)}.vol-unit{color:var(--ink-3);font-size:12.5px}
+.vol-track{display:flex;align-items:center;gap:8px}
+.vol-rail{position:relative;flex:1;height:18px;background:var(--track);border-radius:4px;display:flex;align-items:center}
+.vol-bar{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--seg);border-radius:0 4px 4px 0}
+.vol-bar.est{background:repeating-linear-gradient(135deg,var(--seg) 0 5px,color-mix(in srgb,var(--seg) 40%,var(--surface)) 5px 8px)}
+.vol-mult{width:40px;flex:none;text-align:right;font-weight:650;font-size:13px}
+.vol-none{font-size:12.5px;color:var(--ink-3);padding-left:8px}
+.vol-meta{grid-column:1/-1;font-size:12.5px;color:var(--ink-3)}
+.vol-meta a{color:inherit}.vol-warn{color:var(--ink-2)}
+.vol-est{grid-column:1/-1;font-size:13px;color:var(--ink-2);background:var(--surface);border:1px dashed var(--line-2);border-radius:6px;padding:6px 10px;max-width:90ch}
+.vol-est b{color:var(--ink);font-weight:600}
+.vol-tag{font:500 10.5px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink);background:var(--track);border-radius:3px;padding:3px 5px;margin-right:4px}
+@media (max-width:760px){
+  .vol-axis{grid-template-columns:1fr}.vol-axis .h{display:none}
+  .vol-row{grid-template-columns:1fr;gap:6px}
+}
+
 </style>
 </head>
 <body>
@@ -353,69 +388,142 @@ table.rows th,table.rows td{padding:6px 6px;border-bottom:1px solid var(--line);
   </div>
 </section>
 
-<section class="block"><div class="wrap">
-  <h2>Zoom out: the year in four numbers</h2>
-  <div class="tiles">
-      <figure class="tile">
-        <div class="tile-value">&gt;40%</div>
-        <figcaption><span class="tile-label">of GitHub pull requests started by an AI agent</span><span class="tile-sub">Sept 2026, up from 17% in March · <a class="src" href="https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/" rel="noopener" target="_blank">github.blog</a></span></figcaption>
-      </figure>
-      <figure class="tile">
-        <div class="tile-value">&gt;90M</div>
-        <figcaption><span class="tile-label">CI jobs a week on Blacksmith</span><span class="tile-sub">up from ~5M in January 2026 · <a class="src" href="https://www.blacksmith.sh/blog/series-c" rel="noopener" target="_blank">blacksmith.sh</a></span></figcaption>
-      </figure>
-      <figure class="tile">
-        <div class="tile-value">70%</div>
-        <figcaption><span class="tile-label">of new Supabase databases made by agents</span><span class="tile-sub">4M+ databases a month, Oct 2026 · <a class="src" href="https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html" rel="noopener" target="_blank">prnewswire.com</a></span></figcaption>
-      </figure>
-      <figure class="tile">
-        <div class="tile-value">&gt;50%</div>
-        <figcaption><span class="tile-label">of Vercel deployments started by coding agents</span><span class="tile-sub">June 2026, up from under 3% in late 2025 · <a class="src" href="https://vercel.com/blog/agentic-infrastructure" rel="noopener" target="_blank">vercel.com</a></span></figcaption>
-      </figure>
-  </div>
+
+<section class="block" id="volume"><div class="wrap">
+  <h2>Zoom out: how many a day</h2>
+  <p class="vol-sum">Across the 6 like-for-like measures (same yardstick, a year apart; 4 of them GitHub's), the median is <b>3.3×</b> the year-ago rate, from 2.4× (merged pull requests) to 46× (OpenRouter tokens, a router also gaining share).</p>
+  <p class="sub">Every step in that one run now happens hundreds of thousands to billions of times a day. Each row compares an earlier daily rate, a year back where one exists, with the latest. Where a figure is a 12-month average or stops well before December, a grey box estimates December 2026, with the method and a range. Startup figures mostly come from funding announcements, which skew to the winners; slower-growing incumbents (GitLab, CircleCI, Netlify, Datadog, Sentry) publish no comparable daily volumes.</p>
+  <div class="vol-key"><span><i></i>Growth, like for like</span><span><i class="st"></i>Not like for like, or the baseline is an estimate (see the grey note)</span><span>Bars: growth multiple, log scale</span></div>
+  <div class="vol-axis" aria-hidden="true"><span class="h">Measure</span><span class="h">Earlier → latest</span><span class="ax"><span style="left:0%">1×</span><span style="left:17.718382013555793%">2×</span><span style="left:41.14080899322211%">5×</span><span style="left:58.8591910067779%">10×</span><span style="left:76.57757302033369%">20×</span><span style="left:100%">50×</span></span></div>
+  <ul class="vol"><li class="vol-step" style="--seg:var(--s1)"><span>Write</span> The agent writes the code</li>
+      <li class="vol-row" title="Tokens through Google&#39;s model APIs
+Then: 14.4T a day (Q4 2025). 10B tokens a minute × 1,440
+Now: 46T a day (Q3 2026). ~32B tokens a minute × 1,440" style="--seg:var(--s1)">
+        <span class="vol-label">Tokens through Google&#39;s model APIs</span>
+        <span class="vol-nums"><span class="vol-ago">14.4T</span><span class="vol-arrow" aria-hidden="true">→</span><b>46T</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-bar est" style="--w:29.7%"></span></span><span class="vol-mult">3.2×</span></span>
+        <span class="vol-meta">Q4 2025 → Q3 2026 · <span class="vol-warn">9 months</span> · then <a href="https://blog.google/inside-google/message-ceo/alphabet-earnings-q4-2025/" rel="noopener" target="_blank">blog.google</a> · now <a href="https://blog.google/company-news/inside-google/message-ceo/alphabet-earnings-q3-2026/" rel="noopener" target="_blank">blog.google</a></span>
+        <span class="vol-est"><span class="vol-tag">Dec 2026 estimate</span> <b>46–65T</b> a day. Last figure is Sept 2026. Low: no growth since. High: Q4 grows as fast as Q3 did (Google: +40% on the quarter, 22B → nearly 32B a minute).</span>
+      </li>
+      <li class="vol-row" title="Tokens through OpenRouter
+Then: 0.77T a day (week of Dec 1, 2025). 5.4T a week ÷ 7
+Now: 35.7T a day (last full week of Nov 2026). 250T a week ÷ 7" style="--seg:var(--s1)">
+        <span class="vol-label">Tokens through OpenRouter</span>
+        <span class="vol-nums"><span class="vol-ago">0.77T</span><span class="vol-arrow" aria-hidden="true">→</span><b>35.7T</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-bar" style="--w:98.1%"></span></span><span class="vol-mult">46×</span></span>
+        <span class="vol-meta">week of Dec 1, 2025 → last full week of Nov 2026 · <span class="">51 weeks</span> · <a href="https://openrouter.ai/state-of-ai-2026.md" rel="noopener" target="_blank">openrouter.ai</a></span>
+        
+      </li><li class="vol-step" style="--seg:var(--s4)"><span>Run</span> It runs the code in a sandbox</li>
+      <li class="vol-row" title="Agent sandboxes started on E2B
+Then: ~8M a day (Jun–Oct 2026 average). E2B&#39;s site: one billion in June 2026, two billion in October, about 122 days. (Lupa.cz says the previous billion took nine months; we go with E2B&#39;s own dates.) No year-ago rate exists: the first billion took about three years.
+Now: ~33M a day (Oct–Nov 2026). Three billion by November 2026, the third billion in about a month (also Lupa.cz) ÷ 30" style="--seg:var(--s4)">
+        <span class="vol-label">Agent sandboxes started on E2B</span>
+        <span class="vol-nums"><span class="vol-ago">~8M</span><span class="vol-arrow" aria-hidden="true">→</span><b>~33M</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-none">~4× within 2026</span></span></span>
+        <span class="vol-meta">Jun–Oct 2026 average → Oct–Nov 2026 · <span class="vol-warn">no year-ago figure; both points are in 2026</span> · <a href="https://e2b.dev/customers" rel="noopener" target="_blank">e2b.dev</a></span>
+        
+      </li><li class="vol-step" style="--seg:var(--s2)"><span>Propose</span> Branch, commit, pull request</li>
+      <li class="vol-row" title="Pull requests opened, per GitHub search (public repos)
+Then: 272K a day (Nov 2025). 8,169,085 in Nov 2025 ÷ 30, GitHub search counts compiled by this site&#39;s Agent Developer Survey. November, to avoid December&#39;s holiday dip.
+Now: 1.25M a day (Nov 2026). 37,396,880 in Nov 2026 ÷ 30" style="--seg:var(--s2)">
+        <span class="vol-label">Pull requests opened, per GitHub search (public repos)</span>
+        <span class="vol-nums"><span class="vol-ago">272K</span><span class="vol-arrow" aria-hidden="true">→</span><b>1.25M</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-bar" style="--w:38.9%"></span></span><span class="vol-mult">4.6×</span></span>
+        <span class="vol-meta">Nov 2025 → Nov 2026 · <span class="">12 months, November to November</span> · <a href="https://ai.rhyslindmark.com/ai-dev-survey-2027" rel="noopener" target="_blank">ai.rhyslindmark.com</a></span>
+        
+      </li>
+      <li class="vol-row" title="…of which carry an AI coding tool&#39;s marker (a floor)
+Then: 16.1K a day (Nov 2025 (5.9%)). 483,289 ÷ 30
+Now: 295K a day (Nov 2026 (23.7%)). 8,849,554 ÷ 30. A floor: tools that leave no marker aren&#39;t counted, and some growth is tools turning attribution on by default. A different measure, GitHub&#39;s share of PRs started from an agent&#39;s draft (Octoverse, Sept 2026, public and private), is over 40%." style="--seg:var(--s2)">
+        <span class="vol-label">…of which carry an AI coding tool&#39;s marker (a floor)</span>
+        <span class="vol-nums"><span class="vol-ago">16.1K</span><span class="vol-arrow" aria-hidden="true">→</span><b>295K</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-bar est" style="--w:74.3%"></span></span><span class="vol-mult">18×</span></span>
+        <span class="vol-meta">Nov 2025 (5.9%) → Nov 2026 (23.7%) · <span class="vol-warn">12 months; a subset of the row above, so left out of the median</span> · <a href="https://ai.rhyslindmark.com/ai-dev-survey-2027" rel="noopener" target="_blank">ai.rhyslindmark.com</a></span>
+        
+      </li>
+      <li class="vol-row" title="Pull requests merged on GitHub, public and private
+Then: 1.47M a day (year to Sept 2025). 538M a year ÷ 365
+Now: 3.56M a day (year to Sept 2026). 1.3B a year ÷ 365. A 12-month average, so the current rate is higher." style="--seg:var(--s2)">
+        <span class="vol-label">Pull requests merged on GitHub, public and private</span>
+        <span class="vol-nums"><span class="vol-ago">1.47M</span><span class="vol-arrow" aria-hidden="true">→</span><b>3.56M</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-bar" style="--w:22.6%"></span></span><span class="vol-mult">2.4×</span></span>
+        <span class="vol-meta">year to Sept 2025 → year to Sept 2026 · <span class="">12-month averages, a year apart</span> · <a href="https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/" rel="noopener" target="_blank">github.blog</a></span>
+        <span class="vol-est"><span class="vol-tag">Dec 2026 estimate</span> <b>5.2–6.5M</b> a day. A 12-month average sits mid-year and trails the current rate. Low: the two yearly averages joined by a straight line, carried to mid-December. High: steady exponential growth at the same yearly rate.</span>
+      </li>
+      <li class="vol-row" title="Commits on GitHub
+Then: 35M a day (year to Sept 2025). 12.9B a year ÷ 365
+Now: 94M a day (year to Sept 2026). 34.3B a year ÷ 365" style="--seg:var(--s2)">
+        <span class="vol-label">Commits on GitHub</span>
+        <span class="vol-nums"><span class="vol-ago">35M</span><span class="vol-arrow" aria-hidden="true">→</span><b>94M</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-bar" style="--w:25.0%"></span></span><span class="vol-mult">2.7×</span></span>
+        <span class="vol-meta">year to Sept 2025 → year to Sept 2026 · <span class="">12-month averages, a year apart</span> · <a href="https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/" rel="noopener" target="_blank">github.blog</a></span>
+        <span class="vol-est"><span class="vol-tag">Dec 2026 estimate</span> <b>140–180M</b> a day. A 12-month average sits mid-year and trails the current rate. Low: the two yearly averages joined by a straight line, carried to mid-December. High: steady exponential growth at the same yearly rate.</span>
+      </li><li class="vol-step" style="--seg:var(--s2)"><span>Review</span> An AI reviewer reads the diff</li>
+      <li class="vol-row" title="Pull requests reviewed by CodeRabbit
+Then: ~18K a day (2-year average to Sept 2025). 13M reviewed in about two years ÷ 730 days. An average, so the Sept 2025 rate was higher and the growth multiple overstates.
+Now: 429K a day (Nov 2026). 3M+ a week ÷ 7" style="--seg:var(--s2)">
+        <span class="vol-label">Pull requests reviewed by CodeRabbit</span>
+        <span class="vol-nums"><span class="vol-ago">~18K</span><span class="vol-arrow" aria-hidden="true">→</span><b>429K</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-none">under 24×</span></span></span>
+        <span class="vol-meta">2-year average to Sept 2025 → Nov 2026 · <span class="vol-warn">2-year average vs a weekly rate, so the true multiple is lower</span> · then <a href="https://coderabbit.ai/blog/coderabbit-series-b-60-million-quality-gates-for-code-reviews" rel="noopener" target="_blank">coderabbit.ai</a> · now <a href="https://coderabbit.ai/blog/coderabbit-100-million-arr" rel="noopener" target="_blank">coderabbit.ai</a></span>
+        
+      </li><li class="vol-step" style="--seg:var(--s2)"><span>Test</span> CI runs on a runner</li>
+      <li class="vol-row" title="GitHub Actions jobs
+Then: 38M a day (year to Sept 2025). 14.0B a year ÷ 365
+Now: 124M a day (year to Sept 2026). 45.4B a year ÷ 365" style="--seg:var(--s2)">
+        <span class="vol-label">GitHub Actions jobs</span>
+        <span class="vol-nums"><span class="vol-ago">38M</span><span class="vol-arrow" aria-hidden="true">→</span><b>124M</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-bar" style="--w:30.0%"></span></span><span class="vol-mult">3.2×</span></span>
+        <span class="vol-meta">year to Sept 2025 → year to Sept 2026 · <span class="">12-month averages, a year apart</span> · <a href="https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/" rel="noopener" target="_blank">github.blog</a></span>
+        <span class="vol-est"><span class="vol-tag">Dec 2026 estimate</span> <b>190–270M</b> a day. A 12-month average sits mid-year and trails the current rate. Low: the two yearly averages joined by a straight line, carried to mid-December. High: steady exponential growth at the same yearly rate. (Under that, the Sept 2026 exit rate is ~210M.)</span>
+      </li>
+      <li class="vol-row" title="CI jobs on Blacksmith
+Then: 0.7M a day (Jan 2026). ~5M a week ÷ 7 (earliest figure; not a year ago)
+Now: 12.9M a day (Oct 2026). 90M+ a week ÷ 7" style="--seg:var(--s2)">
+        <span class="vol-label">CI jobs on Blacksmith</span>
+        <span class="vol-nums"><span class="vol-ago">0.7M</span><span class="vol-arrow" aria-hidden="true">→</span><b>12.9M</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-bar est" style="--w:74.1%"></span></span><span class="vol-mult">18×</span></span>
+        <span class="vol-meta">Jan 2026 → Oct 2026 · <span class="vol-warn">9 months</span> · <a href="https://www.blacksmith.sh/blog/series-c" rel="noopener" target="_blank">blacksmith.sh</a></span>
+        
+      </li>
+      <li class="vol-row" title="npm package downloads (laptops, agents and CI all install)
+Then: 14.8B a day (Dec 1–14, 2025). npm&#39;s registry-wide downloads API, daily average
+Now: 49.0B a day (Dec 1–14, 2026). Same API and window, a year later. Counts include mirrors, security scanners and CI cache misses, not just people." style="--seg:var(--s2)">
+        <span class="vol-label">npm package downloads (laptops, agents and CI all install)</span>
+        <span class="vol-nums"><span class="vol-ago">14.8B</span><span class="vol-arrow" aria-hidden="true">→</span><b>49.0B</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-bar" style="--w:30.6%"></span></span><span class="vol-mult">3.3×</span></span>
+        <span class="vol-meta">Dec 1–14, 2025 → Dec 1–14, 2026 · <span class="">same 14 days, a year apart</span> · then <a href="https://api.npmjs.org/downloads/range/2025-12-01:2025-12-14" rel="noopener" target="_blank">api.npmjs.org</a> · now <a href="https://api.npmjs.org/downloads/range/2026-12-01:2026-12-14" rel="noopener" target="_blank">api.npmjs.org</a></span>
+        
+      </li><li class="vol-step" style="--seg:var(--s4)"><span>Preview</span> A preview deploy</li>
+      <li class="vol-row" title="Deployments on Vercel
+Then: ~1M a day (end of 2025). CTO Malte Ubl, as summarized from a talk
+Now: 10M+ a day (Dec 2026). “tens of millions” a day; we use 10M as the floor. TechCrunch put it at ~6M a day in July 2026." style="--seg:var(--s4)">
+        <span class="vol-label">Deployments on Vercel</span>
+        <span class="vol-nums"><span class="vol-ago">~1M</span><span class="vol-arrow" aria-hidden="true">→</span><b>10M+</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-none">~10×</span></span></span>
+        <span class="vol-meta">end of 2025 → Dec 2026 · <span class="vol-warn">order of magnitude only: round figures from a summary of a talk</span> · <a href="https://dealroom.co/news/talk-mjCSYMrNxn4-vercel-cto-malte-ubl-tens-of-millions-of-daily-deployments-and-software/" rel="noopener" target="_blank">dealroom.co</a></span>
+        
+      </li><li class="vol-step" style="--seg:var(--s3)"><span>Store</span> A database branch and new rows</li>
+      <li class="vol-row" title="New databases on Supabase
+Then: ~19–22K a day (Oct 2025 (estimate)). Today&#39;s rate ÷ 7 (or ÷ 6), reading Supabase&#39;s June 2026 claim that database launches “have grown 600%” in a year, and assuming that pace held to October.
+Now: 133K a day (Oct 2026). 4M a month ÷ 30; 70% created by agents or AI tools" style="--seg:var(--s3)">
+        <span class="vol-label">New databases on Supabase</span>
+        <span class="vol-nums"><span class="vol-ago">~19–22K</span><span class="vol-arrow" aria-hidden="true">→</span><b>133K</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-none">6–7× (as reported)</span></span></span>
+        <span class="vol-meta">Oct 2025 (estimate) → Oct 2026 · <span class="vol-warn">the earlier figure is derived from Supabase&#39;s own +600% growth claim, so this is not an independent measurement</span> · then <a href="https://supabase.com/blog/series-f" rel="noopener" target="_blank">supabase.com</a> · now <a href="https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html" rel="noopener" target="_blank">prnewswire.com</a></span>
+        
+      </li><li class="vol-step" style="--seg:var(--s5)"><span>Observe</span> Every request leaves a trace</li>
+      <li class="vol-row" title="Product-analytics events ingested by PostHog
+Now: 8.6B a day (Dec 15, 2026). One full UTC day (Dec 15), from PostHog&#39;s /scale page; no year-ago figure published. No observability vendor (Datadog, Sentry, Grafana) publishes a daily volume." style="--seg:var(--s5)">
+        <span class="vol-label">Product-analytics events ingested by PostHog</span>
+        <span class="vol-nums"><b>8.6B</b><span class="vol-unit">a day</span></span>
+        <span class="vol-track"><span class="vol-rail"><span class="vol-none">no year-ago figure</span></span></span>
+        <span class="vol-meta">Dec 15, 2026 · <a href="https://posthog.com/scale" rel="noopener" target="_blank">posthog.com</a></span>
+        
+      </li>
+  </ul>
 </div></section>
 
-<section class="block"><div class="wrap">
-  <h2>One agent session, five bills</h2>
-  <p class="sub">An agent shipping one feature touches every stage, often many times over: it writes code, opens a pull request that triggers CI, spins up a database, deploys a preview, and pulls packages at every step. One headline throughput number per stage:</p>
-  <ol class="flow">
-      <li class="stage" style="--seg:var(--s1)">
-        <span class="stage-step">1. Write</span>
-        <a class="stage-name" href="#seg-ai">AI coding</a>
-        <span class="stage-value">250T</span>
-        <span class="stage-label">tokens a week through OpenRouter alone, vs 5.4T in the first week of Dec 2025</span>
-        <span class="stage-src"><a class="src" href="https://openrouter.ai/state-of-ai-2026.md" rel="noopener" target="_blank">openrouter.ai</a></span>
-      </li>
-      <li class="stage" style="--seg:var(--s2)">
-        <span class="stage-step">2. Test &amp; review</span>
-        <a class="stage-name" href="#seg-ci">Source control, CI &amp; review</a>
-        <span class="stage-value">124M</span>
-        <span class="stage-label">GitHub Actions jobs a day (45.4B a year, 3.2× the year before)</span>
-        <span class="stage-src"><a class="src" href="https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/" rel="noopener" target="_blank">github.blog</a></span>
-      </li>
-      <li class="stage" style="--seg:var(--s3)">
-        <span class="stage-step">3. Store</span>
-        <a class="stage-name" href="#seg-data">Databases &amp; backend</a>
-        <span class="stage-value">~130K</span>
-        <span class="stage-label">new Supabase databases a day (4M+ a month), 70% made by agents</span>
-        <span class="stage-src"><a class="src" href="https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html" rel="noopener" target="_blank">prnewswire.com</a></span>
-      </li>
-      <li class="stage" style="--seg:var(--s4)">
-        <span class="stage-step">4. Run</span>
-        <a class="stage-name" href="#seg-hosting">Hosting, compute &amp; agent infra</a>
-        <span class="stage-value">~1B</span>
-        <span class="stage-label">E2B agent sandboxes a month (3B total, the last billion in about a month)</span>
-        <span class="stage-src"><a class="src" href="https://www.lupa.cz/aktuality/prvni-miliarda-jim-trvala-tri-roky-ta-posledni-jen-mesic-ceska-ai-firma-zacina-rust-exponencialnim-tempem/" rel="noopener" target="_blank">lupa.cz</a></span>
-      </li>
-      <li class="stage" style="--seg:var(--s5)">
-        <span class="stage-step">5. Observe &amp; install</span>
-        <a class="stage-name" href="#seg-obs">Observability &amp; registries</a>
-        <span class="stage-value">1.27T</span>
-        <span class="stage-label">npm package downloads in October 2026, 3× a year earlier</span>
-        <span class="stage-src"><a class="src" href="https://api.npmjs.org/downloads/range/2026-10-01:2026-10-31" rel="noopener" target="_blank">api.npmjs.org</a></span>
-      </li>
-  </ol>
-</div></section>
 
 <section class="block"><div class="wrap">
   <h2>How much of the work is already agents?</h2>

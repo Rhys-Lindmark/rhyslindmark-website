@@ -13,7 +13,7 @@ export const SUBTITLES = {
 	'/claims': 'Type a book title. See how many of its claims hold up.',
 	'/coad': 'Coding goals run in sandboxes, with tests, costs and PRs.',
 	'/commonplace': 'Collect the quotes worth keeping, then print the book.',
-	'/dev-tools-market-map': '78 dev-tools companies, ranked by actual usage.',
+	'/dev-tools-market-map': 'One agent-built feature, then how many happen a day.',
 	'/devrel-bot': 'One small dev tool a day, counted by who uses it.',
 	'/devrel-cos': null,
 	'/dspy': 'Prompt optimizer vs typed question, on one classifier.',
