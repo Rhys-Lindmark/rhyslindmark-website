@@ -91,6 +91,14 @@ export function siteCards(root) {
 			title: 'open AI projects by Rhys Lindmark. *Data and code included.*',
 			alt: `AI projects by Rhys Lindmark: ${projects} open projects, including Open AEO, the OSS Bot and DevRelBot.`,
 		},
+		// Mounted page (github.com/Rhys-Lindmark/agent-native-lang); numbers from its eval/results/summary.md.
+		'/agent-native': {
+			type: 'number',
+			mark: 'ai.rhyslindmark.com/agent-native',
+			number: '44 of 56',
+			title: 'failing AI-written tests were wrong, not the code. *What makes a language agent-native?*',
+			alt: 'An eval of Python, TypeScript, Rust and a new language for agents: making code pass the model\'s own tests cut shipped bugs from 19% to 3%, but 44 of 56 failing tests were wrong, not the code.',
+		},
 		'/work-with-me': {
 			type: 'number',
 			mark: 'rhyslindmark.com/work-with-me',

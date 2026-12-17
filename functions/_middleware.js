@@ -19,6 +19,7 @@ const AI_SITES = {
 	'/python': 'https://python-guide.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/python-guide
 	'/oss-bot': 'https://oss-bot.rhyslindmark.workers.dev', // every PR the OSS Bot opened; bot/ in github.com/Rhys-Lindmark/oss-bot
 	'/ai-dev-survey-2027': 'https://agent-dev-survey.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/agent-dev-survey
+	'/agent-native': 'https://agent-native-lang.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/agent-native-lang
 	// Auto DevRel experiments live under /auto-devrel/ (one repo + Worker each; see AGENTS.md and ~/Documents/Code/auto-devrel).
 	'/auto-devrel/models': 'https://devrel-models.rhyslindmark.workers.dev',
 	'/auto-devrel/since': 'https://devrel-since.rhyslindmark.workers.dev',
@@ -27,7 +28,7 @@ const AI_SITES = {
 	'/auto-devrel/status': 'https://devrel-status.rhyslindmark.workers.dev',
 };
 // Mounted projects that serve a markdown twin at /index.md, reachable as /<slug>.md.
-const DEVREL_PROJECTS = new Set(['/auto-devrel/models', '/auto-devrel/since', '/auto-devrel/mcp', '/auto-devrel/hn-agents', '/auto-devrel/status', '/python', '/ai-dev-survey-2027']);
+const DEVREL_PROJECTS = new Set(['/auto-devrel/models', '/auto-devrel/since', '/auto-devrel/mcp', '/auto-devrel/hn-agents', '/auto-devrel/status', '/python', '/ai-dev-survey-2027', '/agent-native']);
 
 // Auto DevRel's first URLs (2026-12-14/15), before everything moved under /auto-devrel/.
 // 308 keeps the method, so an MCP client POSTing to /mcp follows it.
