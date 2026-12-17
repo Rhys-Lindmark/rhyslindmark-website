@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { renderStory } from './story.mjs';
 import { renderVolume } from './volume.mjs';
 import { renderLands } from './lands.mjs';
+import { loadSurvey, applySurvey, fillSurvey } from './survey.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -16,6 +17,10 @@ const story = JSON.parse(readFileSync(join(here, 'story.json'), 'utf8'));
 const volume = JSON.parse(readFileSync(join(here, 'volume.json'), 'utf8'));
 const lands = JSON.parse(readFileSync(join(here, 'lands.json'), 'utf8'));
 const aeoResults = JSON.parse(readFileSync(join(root, 'public', 'aeo', 'data', 'results.json'), 'utf8'));
+const survey = await loadSurvey(here);
+applySurvey(volume, survey);
+data.dek_html = fillSurvey(data.dek_html, survey);
+data.dek_md = fillSurvey(data.dek_md, survey);
 
 // Cards and bar labels show the bare figure; parentheticals stay in the dialog and table.
 const short = (d) => String(d ?? '').replace(/\s*\([^)]*\)/g, '').trim() || String(d ?? '');

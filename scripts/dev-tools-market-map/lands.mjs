@@ -75,7 +75,8 @@ export function renderLands(lands, story, aeoResults, { esc, slot, host }) {
 .ld-dm{margin-top:28px;border:1px dashed var(--line-2);border-radius:10px;padding:20px 22px;background:color-mix(in srgb,var(--dm) 5%,var(--surface))}
 .ld-dm h3{margin:0 0 6px;font-size:20px}
 .ld-dm-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
-@media (max-width:860px){.ld-grid,.ld-dm-facts{grid-template-columns:1fr}}`;
+@media (max-width:860px){.ld-grid,.ld-dm-facts{grid-template-columns:1fr}}
+@media (max-width:520px){.ld-fact{grid-template-columns:1fr}.ld-src{grid-column:1}}`;
 
   const html = `
 <section class="block" id="lands"><div class="wrap">

@@ -4,13 +4,13 @@
   "updated_display": "December 16, 2026",
   "headline": "What shipping software looks like in December 2026",
   "description": "One feature followed from prompt to production through every tool a coding agent touches, then the market map: 78 dev-tools companies measured by usage, with sources.",
-  "dek_html": "Follow one small feature from a prompt to production through every system a coding agent touches. Then see the scale: <b>agents now start over 40% of GitHub pull requests and create most new databases on Supabase and Neon</b>, and the CI, sandbox and hosting companies behind them grew 10× or more in a year. Below that is the market map: 78 dev-tools companies, measured by usage.",
-  "dek_md": "Follow one small feature from a prompt to production through every system a coding agent touches. Then see the scale: agents now start over 40% of GitHub pull requests and create most new databases on Supabase and Neon, and the CI, sandbox and hosting companies behind them grew 10x or more in a year. Below that is the market map: 78 dev-tools companies, measured by usage.",
+  "dek_html": "Follow one small feature from a prompt to production through every system a coding agent touches. Then see the scale: <b>over 40% of GitHub pull requests now start from an agent's draft</b> (<a href=\"https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/\">GitHub, Sept 2026</a>), and at least 23.7% of public PRs carry an AI tool's marker (<a href=\"https://ai.rhyslindmark.com/ai-dev-survey-2027\">our count, Nov 2026</a>, a lower bound). Agents create most new databases on Supabase (<a href=\"https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html\">70%, Oct 2026</a>) and Neon (<a href=\"https://www.databricks.com/blog/databricks-neon\">over 80%, May 2025</a>). Blacksmith's CI jobs grew <a href=\"https://www.blacksmith.sh/blog/series-c\">18× from January to October 2026</a>, and Vercel's deploys about <a href=\"https://dealroom.co/news/talk-mjCSYMrNxn4-vercel-cto-malte-ubl-tens-of-millions-of-daily-deployments-and-software/\">10× in a year</a>. Below that is the market map: 78 dev-tools companies, measured by usage.",
+  "dek_md": "Follow one small feature from a prompt to production through every system a coding agent touches. Then see the scale: over 40% of GitHub pull requests now start from an agent's draft (GitHub, Sept 2026: https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/), and at least 23.7% of public PRs carry an AI tool's marker (our count, Nov 2026, a lower bound: https://ai.rhyslindmark.com/ai-dev-survey-2027). Agents create most new databases on Supabase (70%, Oct 2026: https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html) and Neon (over 80%, May 2025: https://www.databricks.com/blog/databricks-neon). Blacksmith's CI jobs grew 18x from January to October 2026 (https://www.blacksmith.sh/blog/series-c), and Vercel's deploys about 10x in a year (https://dealroom.co/news/talk-mjCSYMrNxn4-vercel-cto-malte-ubl-tens-of-millions-of-daily-deployments-and-software/). Below that is the market map: 78 dev-tools companies, measured by usage.",
   "flow_intro": "An agent shipping one feature touches every stage, often many times over: it writes code, opens a pull request that triggers CI, spins up a database, deploys a preview, and pulls packages at every step. One headline throughput number per stage:",
   "agent_share_intro": "The share of each platform's work that agents start, wherever a company or analyst has published one. Definitions differ (databases created, deploys, pull requests, revenue), so read each bar on its own terms. Striped bars are third-party estimates.",
   "arr_intro": "Annualized revenue where reported or credibly estimated, latest figure per company. Public companies show whole-company revenue (guidance or ARR), so Datadog and MongoDB include non-developer customers. Cloudflare is left out because most of its revenue is security and networking.",
   "method_html": "<p><b>Sources.</b> Five research agents each took one stage and searched the web for figures from late 2025 to December 2026. Every figure had to come with a source URL and the date it describes. Company blogs, filings and press releases come first; press reports second; third-party estimates (mostly Sacra) are labeled <span class=\"stype stype-estimate\">Estimate</span> and striped in charts.</p><p><b>Checking.</b> Two separate agents then re-opened the sources behind 63 headline figures, trying to break them. 13 were corrected (for example, the SpaceX–Cursor deal has closed, Vercel's run-rate is $500M+ per its own July 2026 release, not the older $340M press figure, npm's October total is 1.27T per its own API, and Netlify's $130M is a year-end forecast). Where a better primary source turned up, the link was swapped for it.</p><p><b>Caveats.</b> Usage numbers are mostly self-reported and defined differently by each company: “jobs”, “builds”, “deploys” and “databases created” are not the same unit, and “created by agents” is measured differently everywhere. Some figures are a year old (Neon's 80% is from May 2025) and are shown with their dates. The big clouds (AWS, Google Cloud, Azure) are left out because they don't break out developer-tool usage.</p><p><b>Data.</b> The full dataset is at <a href=\"/dev-tools-market-map/data.json\">data.json</a>, with a Markdown version at <a href=\"/dev-tools-market-map/index.md\">index.md</a>.</p>",
-  "method_md": "Five research agents each took one stage and searched the web for figures from late 2025 to December 2026; every figure carries a source URL and the date it describes. Two more agents then re-opened the sources behind the headline figures and corrected the ones that didn't hold up. Usage numbers are mostly self-reported and defined differently by each company. Third-party estimates are marked \"estimate\".",
+  "method_md": "Five research agents each took one stage and searched the web for figures from late 2025 to December 2026; every figure carries a source URL and the date it describes. Two more agents then re-opened the sources behind the headline figures and corrected the ones that didn't hold up. Usage numbers are mostly self-reported and defined differently by each company. Third-party estimates are marked \"estimate\". The daily-volume section converts each published figure to a per-day rate (shown in each row's note), keeps comparisons that aren't like for like out of the headline median, and gives December 2026 estimates only as a range with the method. A fresh agent re-checked every volume figure against its source and a second one red-teamed the comparisons and extrapolations; their fixes are applied. \"What agents pick\" comes from Open AEO (10 models, 60 answers per category) and measures what an agent recommends for one buyer brief, not market share. No source gives the share of model calls that go to small or decision models, so the walkthrough's per-step calls are illustrative.",
   "segments": [
     {
       "id": "ai",
@@ -48,7 +48,7 @@
       "blurb": "Databases, auth, email and workflow engines that apps get wired into.",
       "flow_metric": {
         "display": "~130K",
-        "label": "new Supabase databases a day (4M+ a month), 70% made by agents",
+        "label": "new Supabase databases a day (4M a month), 70% made by agents",
         "source_url": "https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html",
         "as_of": "2026-10",
         "source_type": "company"
@@ -99,7 +99,7 @@
     {
       "value": "70%",
       "label": "of new Supabase databases made by agents",
-      "sub": "4M+ databases a month, Oct 2026",
+      "sub": "4M databases a month, Oct 2026",
       "source_url": "https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html"
     },
     {
@@ -1658,7 +1658,7 @@
           "label": "Databases created per month",
           "value": 4000000,
           "unit": "dbs/month",
-          "display": "4M+/month",
+          "display": "4M/month",
           "as_of": "2026-10",
           "source_url": "https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html",
           "source_type": "company",

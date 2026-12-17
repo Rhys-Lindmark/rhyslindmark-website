@@ -76,8 +76,10 @@
         "source_type": "own",
         "note": "37,396,880 in Nov 2026 ÷ 30"
       },
-      "window": "12 months, November to November",
-      "like_for_like": true
+      "window": "12 months, same month a year apart",
+      "like_for_like": true,
+      "survey": "all",
+      "ago_note_suffix": "GitHub search counts compiled by this site's Agent Developer Survey; the same month a year apart avoids December's holiday dip"
     },
     {
       "step": "pr",
@@ -101,7 +103,9 @@
         "note": "8,849,554 ÷ 30. A floor: tools that leave no marker aren't counted, and some growth is tools turning attribution on by default. A different measure, GitHub's share of PRs started from an agent's draft (Octoverse, Sept 2026, public and private), is over 40%."
       },
       "window": "12 months; a subset of the row above, so left out of the median",
-      "like_for_like": false
+      "like_for_like": false,
+      "survey": "marker",
+      "now_note_suffix": "A floor: tools that leave no marker aren't counted, and some growth is tools turning attribution on by default. A different measure, GitHub's share of PRs started from an agent's draft (Octoverse, Sept 2026, public and private), is over 40%"
     },
     {
       "step": "pr",

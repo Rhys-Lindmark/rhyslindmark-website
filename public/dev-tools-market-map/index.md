@@ -4,7 +4,7 @@ Updated December 16, 2026. Canonical page: https://ai.rhyslindmark.com/dev-tools
 
 Source: https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/scripts/dev-tools-market-map · Data: https://github.com/Rhys-Lindmark/rhyslindmark-website/blob/main/scripts/dev-tools-market-map/data.json
 
-Follow one small feature from a prompt to production through every system a coding agent touches. Then see the scale: agents now start over 40% of GitHub pull requests and create most new databases on Supabase and Neon, and the CI, sandbox and hosting companies behind them grew 10x or more in a year. Below that is the market map: 78 dev-tools companies, measured by usage.
+Follow one small feature from a prompt to production through every system a coding agent touches. Then see the scale: over 40% of GitHub pull requests now start from an agent's draft (GitHub, Sept 2026: https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/), and at least 23.7% of public PRs carry an AI tool's marker (our count, Nov 2026, a lower bound: https://ai.rhyslindmark.com/ai-dev-survey-2027). Agents create most new databases on Supabase (70%, Oct 2026: https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html) and Neon (over 80%, May 2025: https://www.databricks.com/blog/databricks-neon). Blacksmith's CI jobs grew 18x from January to October 2026 (https://www.blacksmith.sh/blog/series-c), and Vercel's deploys about 10x in a year (https://dealroom.co/news/talk-mjCSYMrNxn4-vercel-cto-malte-ubl-tens-of-millions-of-daily-deployments-and-software/). Below that is the market map: 78 dev-tools companies, measured by usage.
 
 ## One feature, start to finish
 
@@ -34,8 +34,8 @@ Every step in that one run now happens hundreds of thousands to billions of time
 | Write | Tokens through Google's model APIs | 14.4T (Q4 2025) | 46T (Q3 2026) | 3.2× | 9 months (not like for like) | https://blog.google/inside-google/message-ceo/alphabet-earnings-q4-2025/ https://blog.google/company-news/inside-google/message-ceo/alphabet-earnings-q3-2026/ |
 | Write | Tokens through OpenRouter | 0.77T (week of Dec 1, 2025) | 35.7T (last full week of Nov 2026) | 46× | 51 weeks | https://openrouter.ai/state-of-ai-2026.md |
 | Run | Agent sandboxes started on E2B | ~8M (Jun–Oct 2026 average) | ~33M (Oct–Nov 2026) | ~4× within 2026 | no year-ago figure; both points are in 2026 (not like for like) | https://e2b.dev/customers |
-| Propose | Pull requests opened, per GitHub search (public repos) | 272K (Nov 2025) | 1.25M (Nov 2026) | 4.6× | 12 months, November to November | https://ai.rhyslindmark.com/ai-dev-survey-2027 |
-| Propose | …of which carry an AI coding tool's marker (a floor) | 16.1K (Nov 2025 (5.9%)) | 295K (Nov 2026 (23.7%)) | 18× | 12 months; a subset of the row above, so left out of the median (not like for like) | https://ai.rhyslindmark.com/ai-dev-survey-2027 |
+| Propose | Pull requests opened, per GitHub search (public repos) | 272K (Nov 2025) | 1.25M (Nov 2026) | 4.6× | 12 months, same month a year apart | https://ai.rhyslindmark.com/ai-dev-survey-2027 |
+| Propose | …of which carry an AI coding tool's marker (a floor) | 16.1K (Nov 2025, 5.9%) | 295K (Nov 2026, 23.7%) | 18× | 12 months; a subset of the row above, so left out of the median (not like for like) | https://ai.rhyslindmark.com/ai-dev-survey-2027 |
 | Propose | Pull requests merged on GitHub, public and private | 1.47M (year to Sept 2025) | 3.56M (year to Sept 2026) | 2.4× | 12-month averages, a year apart | https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/ |
 | Propose | Commits on GitHub | 35M (year to Sept 2025) | 94M (year to Sept 2026) | 2.7× | 12-month averages, a year apart | https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/ |
 | Review | Pull requests reviewed by CodeRabbit | ~18K (2-year average to Sept 2025) | 429K (Nov 2026) | under 24× | 2-year average vs a weekly rate, so the true multiple is lower (not like for like) | https://coderabbit.ai/blog/coderabbit-series-b-60-million-quality-gates-for-code-reviews https://coderabbit.ai/blog/coderabbit-100-million-arr |
@@ -57,10 +57,10 @@ Every step in that one run now happens hundreds of thousands to billions of time
 - Tokens through OpenRouter, latest: 250T a week ÷ 7
 - Agent sandboxes started on E2B, year ago: E2B's site: one billion in June 2026, two billion in October, about 122 days. (Lupa.cz says the previous billion took nine months; we go with E2B's own dates.) No year-ago rate exists: the first billion took about three years.
 - Agent sandboxes started on E2B, latest: Three billion by November 2026, the third billion in about a month (also Lupa.cz) ÷ 30
-- Pull requests opened, per GitHub search (public repos), year ago: 8,169,085 in Nov 2025 ÷ 30, GitHub search counts compiled by this site's Agent Developer Survey. November, to avoid December's holiday dip.
+- Pull requests opened, per GitHub search (public repos), year ago: 8,169,085 in Nov 2025 ÷ 30. GitHub search counts compiled by this site's Agent Developer Survey; the same month a year apart avoids December's holiday dip
 - Pull requests opened, per GitHub search (public repos), latest: 37,396,880 in Nov 2026 ÷ 30
-- …of which carry an AI coding tool's marker (a floor), year ago: 483,289 ÷ 30
-- …of which carry an AI coding tool's marker (a floor), latest: 8,849,554 ÷ 30. A floor: tools that leave no marker aren't counted, and some growth is tools turning attribution on by default. A different measure, GitHub's share of PRs started from an agent's draft (Octoverse, Sept 2026, public and private), is over 40%.
+- …of which carry an AI coding tool's marker (a floor), year ago: 483,289 in Nov 2025 ÷ 30
+- …of which carry an AI coding tool's marker (a floor), latest: 8,849,554 in Nov 2026 ÷ 30. A floor: tools that leave no marker aren't counted, and some growth is tools turning attribution on by default. A different measure, GitHub's share of PRs started from an agent's draft (Octoverse, Sept 2026, public and private), is over 40%
 - Pull requests merged on GitHub, public and private, year ago: 538M a year ÷ 365
 - Pull requests merged on GitHub, public and private, latest: 1.3B a year ÷ 365. A 12-month average, so the current rate is higher.
 - Commits on GitHub, year ago: 12.9B a year ÷ 365
@@ -383,7 +383,7 @@ Open-source Postgres platform (db, auth, storage, edge functions); default backe
 
 - Developers on platform: **13M+** (2026-10; company). https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
 - New users per month: **1M+/mo** (2026-10; company). https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
-- Databases created per month: **4M+/month** (2026-10; company). https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
+- Databases created per month: **4M/month** (2026-10; company). https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
 - Share of new databases created by AI agents/tools: **70%** (2026-10; company). https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
 - Database launch growth: **+600% YoY** (2026-06; company). https://supabase.com/blog/series-f
 - ARR: **~$170M** (2026-05; estimate). https://sacra.com/research/supabase-170m-year-growing-221-yoy/
@@ -784,4 +784,4 @@ Evals, logging and prompt playground for AI product teams. Status: independent. 
 
 ## Method
 
-Five research agents each took one stage and searched the web for figures from late 2025 to December 2026; every figure carries a source URL and the date it describes. Two more agents then re-opened the sources behind the headline figures and corrected the ones that didn't hold up. Usage numbers are mostly self-reported and defined differently by each company. Third-party estimates are marked "estimate".
+Five research agents each took one stage and searched the web for figures from late 2025 to December 2026; every figure carries a source URL and the date it describes. Two more agents then re-opened the sources behind the headline figures and corrected the ones that didn't hold up. Usage numbers are mostly self-reported and defined differently by each company. Third-party estimates are marked "estimate". The daily-volume section converts each published figure to a per-day rate (shown in each row's note), keeps comparisons that aren't like for like out of the headline median, and gives December 2026 estimates only as a range with the method. A fresh agent re-checked every volume figure against its source and a second one red-teamed the comparisons and extrapolations; their fixes are applied. "What agents pick" comes from Open AEO (10 models, 60 answers per category) and measures what an agent recommends for one buyer brief, not market share. No source gives the share of model calls that go to small or decision models, so the walkthrough's per-step calls are illustrative.
