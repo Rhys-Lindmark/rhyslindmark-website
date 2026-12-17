@@ -105,7 +105,7 @@
     {
       "value": ">50%",
       "label": "of Vercel deployments started by coding agents",
-      "sub": "June 2026, up from under 3% in late 2025",
+      "sub": "Sept 2026, up from over 30% in April",
       "source_url": "https://vercel.com/blog/agentic-infrastructure"
     }
   ],
@@ -156,7 +156,7 @@
       "pct": 50,
       "display": ">50%",
       "segment": "hosting",
-      "as_of": "2026-06",
+      "as_of": "2026-09",
       "source_type": "company",
       "source_url": "https://vercel.com/blog/agentic-infrastructure"
     },
@@ -2259,10 +2259,10 @@
           "value": 50,
           "unit": "% of deployments",
           "display": ">50%",
-          "as_of": "2026-06",
+          "as_of": "2026-09",
           "source_url": "https://vercel.com/blog/agentic-infrastructure",
           "source_type": "company",
-          "note": "Announced at Vercel Ship (June 2026); up from under 3% in late 2025. Vercel's blog says it still held as of Sept 2026."
+          "note": "Vercel's blog (first posted Apr 2026, updated): over 30% of deployments in April, more than 50% as of Sept 2026."
         },
         {
           "label": "Share of apps on Vercel that came from agents (CEO)",
@@ -2295,7 +2295,7 @@
           "note": "$300M Series F led by Accel, plus a $300M secondary tender."
         }
       ],
-      "agent_note": "Sacra estimates that coding agents, led by Claude Code, went from under 3% to more than 50% of Vercel deployments between late 2025 and June 2026.",
+      "agent_note": "Vercel says coding agents started over 30% of its deployments in April 2026 and more than 50% by September; Sacra puts Claude Code at 75% of agent deploys in April.",
       "arr": {
         "value": 500000000,
         "display": "$500M+",
@@ -3809,7 +3809,7 @@
       "segment": "hosting"
     },
     {
-      "claim": "Coding agents went from under 3% to more than 50% of Vercel deployments between late 2025 and June 2026, with Claude Code alone driving 75% of agent deploys (Sacra estimate).",
+      "claim": "Coding agents went from over 30% of Vercel deployments in April 2026 to more than 50% by September (Vercel); Claude Code drove 75% of agent deploys in April (Sacra estimate).",
       "source_url": "https://sacra.com/research/340m-year-heroku-for-claude-code/",
       "segment": "hosting"
     },

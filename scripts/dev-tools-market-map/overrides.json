@@ -109,7 +109,7 @@
     {
       "value": ">50%",
       "label": "of Vercel deployments started by coding agents",
-      "sub": "June 2026, up from under 3% in late 2025",
+      "sub": "Sept 2026, up from over 30% in April",
       "source_url": "https://vercel.com/blog/agentic-infrastructure"
     }
   ],
@@ -163,7 +163,7 @@
       "pct": 50,
       "display": ">50%",
       "segment": "hosting",
-      "as_of": "2026-06",
+      "as_of": "2026-09",
       "source_type": "company",
       "source_url": "https://vercel.com/blog/agentic-infrastructure"
     },
@@ -606,8 +606,8 @@
         "Share of deployments initiated by coding agents": {
           "source_url": "https://vercel.com/blog/agentic-infrastructure",
           "source_type": "company",
-          "as_of": "2026-06",
-          "note": "Announced at Vercel Ship (June 2026); up from under 3% in late 2025. Vercel's blog says it still held as of Sept 2026."
+          "as_of": "2026-09",
+          "note": "Vercel's blog (first posted Apr 2026, updated): over 30% of deployments in April, more than 50% as of Sept 2026."
         },
         "Share of apps on Vercel that came from agents (CEO)": {
           "note": "Guillermo Rauch at HumanX, as paraphrased by TechCrunch."
@@ -827,6 +827,8 @@
     "https://www.webull.com/news/15678771187762176": "https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html",
     "https://gigazine.net/gsc_news/en/20260210-claude-code-github-commits-4-percent-20-percent": "https://newsletter.semianalysis.com/p/claude-code-is-the-inflection-point",
     "https://dealroom.co/news/174941-e2b-passes-3b-agent-sandboxes-on-120m-revenue-run-rate/": "https://www.lupa.cz/aktuality/prvni-miliarda-jim-trvala-tri-roky-ta-posledni-jen-mesic-ceska-ai-firma-zacina-rust-exponencialnim-tempem/",
-    "https://simonwillison.net/2026/Feb/12/anthropic/": "https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation"
+    "https://simonwillison.net/2026/Feb/12/anthropic/": "https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation",
+    "Sacra estimates that coding agents, led by Claude Code, went from under 3% to more than 50% of Vercel deployments between late 2025 and June 2026.": "Vercel says coding agents started over 30% of its deployments in April 2026 and more than 50% by September; Sacra puts Claude Code at 75% of agent deploys in April.",
+    "Coding agents went from under 3% to more than 50% of Vercel deployments between late 2025 and June 2026, with Claude Code alone driving 75% of agent deploys (Sacra estimate).": "Coding agents went from over 30% of Vercel deployments in April 2026 to more than 50% by September (Vercel); Claude Code drove 75% of agent deploys in April (Sacra estimate)."
   }
 }

@@ -79,6 +79,76 @@ Every step in that one run now happens hundreds of thousands to billions of time
 - New databases on Supabase, latest: 4M a month ÷ 30; 70% created by agents or AI tools
 - Product-analytics events ingested by PostHog, latest: One full UTC day (Dec 15), from PostHog's /scale page; no year-ago figure published. No observability vendor (Datadog, Sentry, Grafana) publishes a daily volume.
 
+## Where the volume lands
+
+For each step, who gets the traffic. Two kinds of evidence sit side by side: usage (surveys, company figures, third-party estimates, each labelled) and what agents pick. The second comes from Open AEO, which asks 10 AI models to choose a product for a realistic buyer brief, 60 answers per category, and counts how often each product is the first pick. It tells you what an agent is likely to reach for, not market share. Open AEO: https://ai.rhyslindmark.com/aeo/ (Dec 16, 2026).
+
+### Write: Two labs take the money; on OpenRouter, cheap open models carry the most tokens.
+
+- **55% / 31%** of enterprise model-API spend goes to Anthropic / OpenAI (Google 9%) (Sept 2026; Estimate; Menlo Ventures survey; Menlo is an Anthropic investor). https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/
+- **70%** of the $34B enterprise AI-coding market goes to Claude Code and Codex (Sept 2026; Estimate; Menlo's model of the market size). https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/
+- **~8×** more tokens a week through DeepSeek's V4.1 Flash 1017 snapshot than through Claude Opus 5.5 on OpenRouter (79.5T vs 10.3T; ~12× counting all V4.1 Flash variants) (Dec 16, 2026; Company). https://openrouter.ai/rankings
+- What agents pick, Coding agents (first pick in 60 answers): Claude Code 82%, OpenAI Codex 8%, Cursor 3%. https://ai.rhyslindmark.com/aeo/coding-agents
+
+### Run: E2B is the sandbox agents name; Modal says it has the bigger sandbox business.
+
+- **3B+** sandboxes started on E2B, the third billion in about a month (Nov 2026; Press). https://dealroom.co/news/174941-e2b-passes-3b-agent-sandboxes-on-120m-revenue-run-rate/
+- **$300M vs ~$120M** revenue run rate: Modal's Sandboxes product alone vs all of E2B, as each company tells it (Nov 2026; Press). https://dealroom.co/news/174941-e2b-passes-3b-agent-sandboxes-on-120m-revenue-run-rate/
+- What agents pick, AI code sandboxes (first pick in 60 answers): E2B 87%, Fly.io 5%, AWS Lambda 3%. https://ai.rhyslindmark.com/aeo/ai-sandboxes
+- Gap: No neutral comparison of E2B, Modal and Daytona volumes exists.
+
+### Propose: Code lives on GitHub, and agents draft a large and growing share of what lands there.
+
+- **81% vs 36%** of developers use GitHub vs GitLab (2025 survey; Survey). https://survey.stackoverflow.co/2025/technology/
+- **40%+** of GitHub pull requests started from an agent's first draft, up from 17% in March (Sept 2026; Company). https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
+
+### Review: On public GitHub, most automated review is now AI review, and CodeRabbit posts the most.
+
+- **60%+** of bot pull-request reviews on public GitHub come from AI assistants, up from ~20% in early 2025 (Mar 2026; Estimate; Star History's count of GH Archive events). https://www.star-history.com/blog/state-of-coding-ai-on-github
+- **180K vs 92K** public GitHub reviews in 30 days: CodeRabbit vs GitHub Copilot (Feb–Mar 2026; Estimate; Public repos only; Copilot review inside private repos is not counted). https://www.star-history.com/blog/state-of-coding-ai-on-github
+- What agents pick, AI code review (first pick in 60 answers): CodeRabbit 77%, Greptile 12%, Codium.ai 3%. https://ai.rhyslindmark.com/aeo/code-review
+
+### Test: GitHub Actions is the most-used CI; the fight is over the machines underneath it.
+
+- **41% / 34% / 31%** of organizations use GitHub Actions / GitLab CI / Jenkins (2025 survey; Survey; JetBrains State of CI/CD 2025, 805 respondents describing their organizations, as reported by @IT). https://atmarkit.itmedia.co.jp/ait/articles/2510/14/news037.html
+- **90M+** CI jobs a week on Blacksmith, one of several faster runners for GitHub Actions (Oct 2026; Company). https://www.blacksmith.sh/blog/series-c
+- What agents pick, CI/CD (first pick in 60 answers): GitHub Actions 83%, Buildkite 15%, CircleCI 2%. https://ai.rhyslindmark.com/aeo/ci-cd
+- What agents pick, Faster GitHub Actions (first pick in 60 answers): Blacksmith 48%, Depot 15%, Namespace 12%. https://ai.rhyslindmark.com/aeo/faster-github-actions
+- Gap: No source gives third-party runners' share of GitHub Actions jobs.
+
+### Preview: Agents now start most Vercel deploys; in April, three in four agent deploys came from Claude Code.
+
+- **50%+** of Vercel deployments started by coding agents, up from over 30% in April (Sept 2026; Company). https://vercel.com/blog/agentic-infrastructure
+- **75%** of agent-started Vercel deploys came from Claude Code (v0 and Lovable together 6%), when agents started about 30% of deploys (Apr 2026; Estimate; Sacra's AI summary; year inferred). https://sacra.com/research/340m-year-heroku-for-claude-code/
+- **42% / 25% / 11%** of developers did extensive work on AWS / Cloudflare / Vercel in the past year (2026 survey; Survey). https://survey.stackoverflow.co/2026/technology/data
+- What agents pick, App hosting (first pick in 60 answers): Render 77%, Heroku 12%, Railway 2%. https://ai.rhyslindmark.com/aeo/app-hosting
+
+### Store: Postgres is the default, for developers and for every AI model asked, and agents spin up tens of thousands a day on Neon alone.
+
+- **57.9%** of developers did extensive work in PostgreSQL in the past year (SQLite 42.1%, MySQL 35.1%) (2026 survey; Survey). https://survey.stackoverflow.co/2026/technology/
+- **194 of 194** answers from 28 AI models named PostgreSQL for a new SaaS app when given no requirements (62% when given a buyer's brief) (Nov 2026; Survey; Self-reported by models over the API, not measured usage). https://ai.rhyslindmark.com/ai-dev-survey-2027
+- **50–70K** Neon Postgres databases a day created by Replit's agent alone (Oct 2026; Press; Neon founder Nikita Shamgunov, as recapped by WorkOS). https://workos.com/blog/init-fireside-recap-nikita-shamgunov-neon-databricks
+- What agents pick, Backend as a service (first pick in 60 answers): Supabase 97%, Appwrite 3%. https://ai.rhyslindmark.com/aeo/backend-as-a-service
+- What agents pick, Managed Postgres (first pick in 60 answers): Neon 95%, Neon Postgres 3%. https://ai.rhyslindmark.com/aeo/managed-postgres
+
+### Observe: A third of companies that pay for observability pay Datadog; OpenTelemetry has caught Prometheus on adoption but not in production.
+
+- **33%** of companies with an observability vendor use Datadog (Dec 2026; Estimate; Ramp customers' card and bill-pay data; counts companies, not spend). https://ramp.com/vendors/datadog
+- **76% vs 77%** of organizations adopt OpenTelemetry vs Prometheus (investigating to production); in production, 41% vs 59% (Jan 2026; Survey). https://grafana.com/blog/observability-survey-OSS-open-standards-2026
+- What agents pick, Error monitoring (first pick in 60 answers): Sentry 97%, GlitchTip 3%. https://ai.rhyslindmark.com/aeo/error-monitoring
+- What agents pick, Logging and observability (first pick in 60 answers): Grafana 28%, SigNoz 15%, Coralogix 15%. https://ai.rhyslindmark.com/aeo/logging-observability
+- Gap: No published request or event volumes for Datadog or Sentry.
+
+### What about small “decision” models?
+
+The walkthrough shows most of an agent's calls going to small models. That split is illustrative: no lab, router or agent publishes what share of all calls, across providers, go to small or decision models, so this page does not give one. Here is what is published.
+
+- **4 vendors** launched decision models in Sept–Oct 2026: TypeSafe's Jev, OpenAI's Decisions API, AWS Strands Decider 2B and Cloudflare Clef (Sept–Oct 2026; Press). https://www.implicator.ai/typesafe-ai-raises-870-million-for-jev-as-openai-amazon-and-cloudflare-ship-rivals.md
+- **~1T** tokens a day through Jev about two weeks after launch, per TypeSafe's CEO (late Sept 2026; Press; Self-reported). https://aiweekly.co/alerts/typesafe-says-jev-reaches-25-of-fortune-500-trillion-tokens-daily
+- **79% vs 21%** of OpenRouter tokens vs requests come from agentic keys: token counts hide how many calls there are (Nov 2026; Company). https://openrouter.ai/state-of-ai-2026.md
+- **11% → 24%** Haiku's share of Anthropic tokens on OpenRouter (Dec 2025 → Nov 2026 (report window); Company). https://openrouter.ai/state-of-ai-2026.md
+- **18% → 42%** frontier models' share of enterprise tokens; smaller closed models fell from 29% to 13% (Q3 2025 → Q3 2026; Estimate; Cuts the other way). https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/
+- **Sonnet 4.6** runs Claude Code auto mode's safety check on risky actions (shell, web); reads and in-project edits skip it (Mar 2026; Company; Cuts the other way). https://www.anthropic.com/engineering/claude-code-auto-mode
 
 ## Share of work done by agents
 
@@ -86,7 +156,7 @@ Every step in that one run now happens hundreds of thousands to billions of time
 - Supabase: 70% of new databases created by agents or AI tools (2026-10). Source: https://www.prnewswire.com/news-releases/supabase-announces-150m-in-new-funding-and-turso-acquisition-302896752.html
 - Fly.io: ~2/3 of revenue from its largest customers is agent-native (2026-07). Source: https://fly.io/news/fly-io-launches-computers-for-agents/
 - GitHub Copilot: 55% of Copilot monthly users use agent features (2026-09). Source: https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
-- Vercel: >50% of deployments started by coding agents (2026-06). Source: https://vercel.com/blog/agentic-infrastructure
+- Vercel: >50% of deployments started by coding agents (2026-09). Source: https://vercel.com/blog/agentic-infrastructure
 - GitHub: >40% of pull requests started by an AI agent (2026-09). Source: https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
 - Modal: ~1/3 of revenue from agent sandboxes (2026-10). Source: https://siliconangle.com/2026/10/14/ai-cloud-startup-modal-raises-750m-at-15-75b-valuation/
 - Claude Code: ~4% of public GitHub commits carry its co-author line (2026-02). Source: https://newsletter.semianalysis.com/p/claude-code-is-the-inflection-point
@@ -509,12 +579,12 @@ Where the code runs: app hosting, serverless compute, and sandboxes and browsers
 
 Next.js creator's serverless hosting platform, plus the v0 app builder, now selling itself as the 'AI Cloud'. Status: independent. Last round: Series F, 2025-09. Valuation: $9.3B.
 
-- Share of deployments initiated by coding agents: **>50%** (2026-06; company). https://vercel.com/blog/agentic-infrastructure
+- Share of deployments initiated by coding agents: **>50%** (2026-09; company). https://vercel.com/blog/agentic-infrastructure
 - Share of apps on Vercel that came from agents (CEO): **30%** (2026-04; press). https://techcrunch.com/2026/04/13/vercel-ceo-guillermo-rauch-signals-ipo-readiness-as-ai-agents-fuel-revenue-surge/
 - Revenue run rate: **$500M+** (2026-07; company). https://www.financialcontent.com/article/bizwire-2026-8-6-vercel-appoints-amit-agarwal-standard-template-labs-ceo-and-former-datadog-president-to-board-of-directors
 - Series F valuation: **$9.3B** (2025-09; company). https://www.businesswire.com/news/home/20250930898216/en/Vercel-Closes-Series-F-at-%249.3B-Valuation-to-Scale-the-AI-Cloud
 
-Agents: Sacra estimates that coding agents, led by Claude Code, went from under 3% to more than 50% of Vercel deployments between late 2025 and June 2026.
+Agents: Vercel says coding agents started over 30% of its deployments in April 2026 and more than 50% by September; Sacra puts Claude Code at 75% of agent deploys in April.
 
 ### Netlify
 

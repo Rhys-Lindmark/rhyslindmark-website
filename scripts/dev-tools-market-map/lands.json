@@ -1,5 +1,5 @@
 {
-  "publish": false,
+  "publish": true,
   "title": "Where the volume lands",
   "intro": "For each step, who gets the traffic. Two kinds of evidence sit side by side: usage (surveys, company figures, third-party estimates, each labelled) and what agents pick. The second comes from Open AEO, which asks 10 AI models to choose a product for a realistic buyer brief, 60 answers per category, and counts how often each product is the first pick. It tells you what an agent is likely to reach for, not market share.",
   "aeo": {
@@ -12,7 +12,7 @@
     {
       "step": "code",
       "seg": "ai",
-      "line": "Two labs take the money; cheap models carry the tokens.",
+      "line": "Two labs take the money; on OpenRouter, cheap open models carry the most tokens.",
       "facts": [
         {
           "display": "55% / 31%",
@@ -27,11 +27,12 @@
           "label": "of the $34B enterprise AI-coding market goes to Claude Code and Codex",
           "as_of": "Sept 2026",
           "source_url": "https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/",
-          "source_type": "estimate"
+          "source_type": "estimate",
+          "note": "Menlo's model of the market size"
         },
         {
           "display": "~8×",
-          "label": "more tokens a week through DeepSeek V4.1 Flash than through Claude Opus 5.5 on OpenRouter (79.5T vs 10.3T)",
+          "label": "more tokens a week through DeepSeek's V4.1 Flash 1017 snapshot than through Claude Opus 5.5 on OpenRouter (79.5T vs 10.3T; ~12× counting all V4.1 Flash variants)",
           "as_of": "Dec 16, 2026",
           "source_url": "https://openrouter.ai/rankings",
           "source_type": "company"
@@ -94,7 +95,7 @@
     {
       "step": "review",
       "seg": "ci",
-      "line": "Most automated review is now AI review, and CodeRabbit posts the most.",
+      "line": "On public GitHub, most automated review is now AI review, and CodeRabbit posts the most.",
       "facts": [
         {
           "display": "60%+",
@@ -107,7 +108,7 @@
         {
           "display": "180K vs 92K",
           "label": "public GitHub reviews in 30 days: CodeRabbit vs GitHub Copilot",
-          "as_of": "Mar 2026",
+          "as_of": "Feb–Mar 2026",
           "source_url": "https://www.star-history.com/blog/state-of-coding-ai-on-github",
           "source_type": "estimate",
           "note": "Public repos only; Copilot review inside private repos is not counted"
@@ -122,7 +123,7 @@
     {
       "step": "ci",
       "seg": "ci",
-      "line": "GitHub Actions is the default; the fight is over the machines underneath it.",
+      "line": "GitHub Actions is the most-used CI; the fight is over the machines underneath it.",
       "facts": [
         {
           "display": "41% / 34% / 31%",
@@ -130,7 +131,7 @@
           "as_of": "2025 survey",
           "source_url": "https://atmarkit.itmedia.co.jp/ait/articles/2510/14/news037.html",
           "source_type": "survey",
-          "note": "JetBrains State of CI/CD 2025, n=805, as reported by @IT"
+          "note": "JetBrains State of CI/CD 2025, 805 respondents describing their organizations, as reported by @IT"
         },
         {
           "display": "90M+",
@@ -153,25 +154,26 @@
     {
       "step": "deploy",
       "seg": "hosting",
-      "line": "Agents now start most frontend deploys, and most of those come from Claude Code.",
+      "line": "Agents now start most Vercel deploys; in April, three in four agent deploys came from Claude Code.",
       "facts": [
         {
           "display": "50%+",
-          "label": "of Vercel deployments started by coding agents, up from under 3% in late 2025",
-          "as_of": "June 2026",
+          "label": "of Vercel deployments started by coding agents, up from over 30% in April",
+          "as_of": "Sept 2026",
           "source_url": "https://vercel.com/blog/agentic-infrastructure",
           "source_type": "company"
         },
         {
           "display": "75%",
-          "label": "of agent-started Vercel deploys came from Claude Code (v0 and Lovable together 6%)",
+          "label": "of agent-started Vercel deploys came from Claude Code (v0 and Lovable together 6%), when agents started about 30% of deploys",
           "as_of": "Apr 2026",
           "source_url": "https://sacra.com/research/340m-year-heroku-for-claude-code/",
-          "source_type": "estimate"
+          "source_type": "estimate",
+          "note": "Sacra's AI summary; year inferred"
         },
         {
           "display": "42% / 25% / 11%",
-          "label": "of developers use AWS / Cloudflare / Vercel",
+          "label": "of developers did extensive work on AWS / Cloudflare / Vercel in the past year",
           "as_of": "2026 survey",
           "source_url": "https://survey.stackoverflow.co/2026/technology/data",
           "source_type": "survey"
@@ -186,21 +188,22 @@
     {
       "step": "db",
       "seg": "data",
-      "line": "New databases are Postgres, and agents create most of them.",
+      "line": "Postgres is the default, for developers and for every AI model asked, and agents spin up tens of thousands a day on Neon alone.",
       "facts": [
         {
           "display": "57.9%",
-          "label": "of developers use PostgreSQL (SQLite 42.1%, MySQL 35.1%)",
+          "label": "of developers did extensive work in PostgreSQL in the past year (SQLite 42.1%, MySQL 35.1%)",
           "as_of": "2026 survey",
           "source_url": "https://survey.stackoverflow.co/2026/technology/",
           "source_type": "survey"
         },
         {
-          "display": "100%",
-          "label": "of coding agents asked to pick a database for a new app chose PostgreSQL (n=194)",
+          "display": "194 of 194",
+          "label": "answers from 28 AI models named PostgreSQL for a new SaaS app when given no requirements (62% when given a buyer's brief)",
           "as_of": "Nov 2026",
           "source_url": "https://ai.rhyslindmark.com/ai-dev-survey-2027",
-          "source_type": "survey"
+          "source_type": "survey",
+          "note": "Self-reported by models over the API, not measured usage"
         },
         {
           "display": "50–70K",
@@ -223,19 +226,19 @@
     {
       "step": "obs",
       "seg": "obs",
-      "line": "Errors go to Sentry; the observability budget goes to Datadog.",
+      "line": "A third of companies that pay for observability pay Datadog; OpenTelemetry has caught Prometheus on adoption but not in production.",
       "facts": [
         {
           "display": "33%",
-          "label": "of companies paying for an observability tool pay Datadog",
+          "label": "of companies with an observability vendor use Datadog",
           "as_of": "Dec 2026",
           "source_url": "https://ramp.com/vendors/datadog",
           "source_type": "estimate",
-          "note": "Ramp card and bill-pay data"
+          "note": "Ramp customers' card and bill-pay data; counts companies, not spend"
         },
         {
           "display": "76% vs 77%",
-          "label": "of organizations invest in OpenTelemetry vs Prometheus; in production, 41% vs 59%",
+          "label": "of organizations adopt OpenTelemetry vs Prometheus (investigating to production); in production, 41% vs 59%",
           "as_of": "Jan 2026",
           "source_url": "https://grafana.com/blog/observability-survey-OSS-open-standards-2026",
           "source_type": "survey"
@@ -254,19 +257,19 @@
   ],
   "decision": {
     "title": "What about small “decision” models?",
-    "lede": "The walkthrough shows most of an agent's calls going to small models. That split is illustrative: no lab, router or agent publishes what share of calls go to small or decision models, so this page does not give one. Here is what is published.",
+    "lede": "The walkthrough shows most of an agent's calls going to small models. That split is illustrative: no lab, router or agent publishes what share of all calls, across providers, go to small or decision models, so this page does not give one. Here is what is published.",
     "facts": [
       {
         "display": "4 vendors",
-        "label": "launched decision models in October 2026: TypeSafe's Jev, OpenAI's Decisions API, AWS Strands Decider and Cloudflare Clef",
-        "as_of": "Oct 2026",
+        "label": "launched decision models in Sept–Oct 2026: TypeSafe's Jev, OpenAI's Decisions API, AWS Strands Decider 2B and Cloudflare Clef",
+        "as_of": "Sept–Oct 2026",
         "source_url": "https://www.implicator.ai/typesafe-ai-raises-870-million-for-jev-as-openai-amazon-and-cloudflare-ship-rivals.md",
         "source_type": "press"
       },
       {
         "display": "~1T",
-        "label": "tokens a day through Jev, a month after launch, per TypeSafe's CEO",
-        "as_of": "Oct 2026",
+        "label": "tokens a day through Jev about two weeks after launch, per TypeSafe's CEO",
+        "as_of": "late Sept 2026",
         "source_url": "https://aiweekly.co/alerts/typesafe-says-jev-reaches-25-of-fortune-500-trillion-tokens-daily",
         "source_type": "press",
         "note": "Self-reported"
@@ -281,7 +284,7 @@
       {
         "display": "11% → 24%",
         "label": "Haiku's share of Anthropic tokens on OpenRouter",
-        "as_of": "Dec 2025 → Nov 2026",
+        "as_of": "Dec 2025 → Nov 2026 (report window)",
         "source_url": "https://openrouter.ai/state-of-ai-2026.md",
         "source_type": "company"
       },
@@ -294,8 +297,8 @@
         "note": "Cuts the other way"
       },
       {
-        "display": "Sonnet",
-        "label": "runs Claude Code's per-action permission check, not a small model",
+        "display": "Sonnet 4.6",
+        "label": "runs Claude Code auto mode's safety check on risky actions (shell, web); reads and in-project edits skip it",
         "as_of": "Mar 2026",
         "source_url": "https://www.anthropic.com/engineering/claude-code-auto-mode",
         "source_type": "company",
