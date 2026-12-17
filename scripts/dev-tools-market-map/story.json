@@ -1,0 +1,511 @@
+{
+  "repo": "acme/teamboard",
+  "task": "Add team invites: an owner invites a teammate by email, and the link expires in 7 days.",
+  "intro": "A toy repo, a small task, and every system a coding agent touches between the prompt and production. Scroll to run it.",
+  "calls_note": "Illustrative counts for this one task, not measured: no vendor publishes how an agent's calls split between big and small models. Agents take roughly 25–30 steps on a typical benchmark coding task, and some checks that sound small run on big models (Claude Code's per-action permission check uses Sonnet).",
+  "steps": [
+    {
+      "id": "prompt",
+      "seg": "ai",
+      "verb": "Ask",
+      "title": "A one-line prompt",
+      "what": "A developer types one sentence into a coding agent. Before writing anything, a big model plans the change, and small models answer quick questions: what kind of task is this, which parts of the repo matter, does it need clarifying?",
+      "vendors": [
+        "Claude Code",
+        "Codex",
+        "Cursor",
+        "Copilot"
+      ],
+      "calls": {
+        "frontier": 1,
+        "decision": 3
+      },
+      "artefact": {
+        "type": "chat",
+        "title": "agent session",
+        "prompt": "Add team invites: owners invite by email, link expires in 7 days.",
+        "lines": [
+          "Plan",
+          "1. invites table + migration",
+          "2. POST /api/invites (owner only)",
+          "3. invite email",
+          "4. accept route + expiry check",
+          "5. tests"
+        ]
+      },
+      "log": [
+        [
+          "f",
+          "Plan the change",
+          "5 steps"
+        ],
+        [
+          "d",
+          "Task type?",
+          "feature"
+        ],
+        [
+          "d",
+          "Ask a clarifying question?",
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "code",
+      "seg": "ai",
+      "verb": "Write",
+      "title": "The agent writes the code",
+      "what": "The big model edits files turn by turn. Around each turn, smaller models handle the quick questions: is this file relevant, which test covers this, is the step finished, what did that long output say?",
+      "vendors": [
+        "Claude Code",
+        "Codex",
+        "Cursor",
+        "Copilot",
+        "Devin"
+      ],
+      "calls": {
+        "frontier": 14,
+        "decision": 46
+      },
+      "artefact": {
+        "type": "diff",
+        "title": "5 files changed",
+        "files": [
+          [
+            "db/migrations/0042_invites.sql",
+            18
+          ],
+          [
+            "app/api/invites/route.ts",
+            64
+          ],
+          [
+            "app/invite/[token]/page.tsx",
+            41
+          ],
+          [
+            "emails/invite.tsx",
+            27
+          ],
+          [
+            "tests/invites.test.ts",
+            88
+          ]
+        ],
+        "code": [
+          "export async function POST(req: Request) {",
+          "  const { email, teamId } = await req.json()",
+          "  await requireOwner(teamId)",
+          "  const token = crypto.randomUUID()",
+          "  await db.insert(invites).values({",
+          "    email, teamId, token,",
+          "    expiresAt: days(7),",
+          "  })",
+          "  await sendInvite(email, token)",
+          "}"
+        ]
+      },
+      "log": [
+        [
+          "d",
+          "Is lib/auth.ts relevant?",
+          "yes"
+        ],
+        [
+          "d",
+          "Which test covers invites?",
+          "invites.test.ts"
+        ],
+        [
+          "f",
+          "Write app/api/invites/route.ts",
+          "+64 lines"
+        ]
+      ]
+    },
+    {
+      "id": "sandbox",
+      "seg": "hosting",
+      "verb": "Run",
+      "title": "It runs the code in a sandbox",
+      "what": "A sandbox is a throwaway computer in the cloud where the agent can run what it just wrote without touching anything real. This one boots in under a second, installs packages, runs the tests and a headless browser, then disappears.",
+      "vendors": [
+        "E2B",
+        "Daytona",
+        "Modal",
+        "Vercel Sandbox"
+      ],
+      "calls": {
+        "frontier": 3,
+        "decision": 12
+      },
+      "artefact": {
+        "type": "terminal",
+        "title": "sandbox sbx_7f3a · 2 vCPU",
+        "lines": [
+          "$ pnpm install",
+          "  added 412 packages in 3.1s",
+          "$ pnpm test invites",
+          "  ✓ owner can invite (41ms)",
+          "  ✓ non-owner gets 403",
+          "  ✗ expired link still works",
+          "$ # agent fixes expiry check",
+          "  ✓ 12 passed"
+        ]
+      },
+      "log": [
+        [
+          "d",
+          "Summarize 2,400-line test log",
+          "1 failure"
+        ],
+        [
+          "f",
+          "Fix the expiry check",
+          "+4 −1"
+        ],
+        [
+          "d",
+          "Did the tests pass now?",
+          "yes"
+        ]
+      ]
+    },
+    {
+      "id": "pr",
+      "seg": "ci",
+      "verb": "Propose",
+      "title": "Branch, commit, pull request",
+      "what": "The agent pushes a branch and opens a pull request with a description it wrote. A small model picks labels and flags how risky the change is.",
+      "vendors": [
+        "GitHub",
+        "GitLab"
+      ],
+      "calls": {
+        "frontier": 1,
+        "decision": 4
+      },
+      "artefact": {
+        "type": "pr",
+        "title": "github.com/acme/teamboard",
+        "number": 482,
+        "name": "feat: team invites with 7-day expiry",
+        "branch": "agent/team-invites",
+        "stats": "+238 −6 · 5 files",
+        "labels": [
+          "feature",
+          "db-migration",
+          "risk: medium"
+        ]
+      },
+      "log": [
+        [
+          "f",
+          "Write the PR description",
+          "212 words"
+        ],
+        [
+          "d",
+          "Which labels?",
+          "feature, db-migration"
+        ],
+        [
+          "d",
+          "How risky?",
+          "medium"
+        ]
+      ]
+    },
+    {
+      "id": "review",
+      "seg": "ci",
+      "verb": "Review",
+      "title": "An AI reviewer reads the diff",
+      "what": "A review bot reads every hunk. Most of its calls are small yes/no questions (is this a real bug or noise?), so it only posts what survives. Here it catches a missing check, and the agent pushes a fix.",
+      "vendors": [
+        "CodeRabbit",
+        "Greptile",
+        "Copilot code review",
+        "Graphite"
+      ],
+      "calls": {
+        "frontier": 2,
+        "decision": 18
+      },
+      "artefact": {
+        "type": "review",
+        "title": "review on #482",
+        "bot": "review-bot",
+        "file": "app/invite/[token]/page.tsx · line 14",
+        "comment": "An invite can be accepted twice. Mark it used after the first accept.",
+        "fix": "agent pushed 1 commit · resolved"
+      },
+      "log": [
+        [
+          "d",
+          "Hunk 3: real issue or noise?",
+          "real"
+        ],
+        [
+          "d",
+          "Hunk 7: real issue or noise?",
+          "noise"
+        ],
+        [
+          "f",
+          "Explain the double-accept bug",
+          "1 comment"
+        ]
+      ]
+    },
+    {
+      "id": "ci",
+      "seg": "ci",
+      "verb": "Test",
+      "title": "CI runs on a runner",
+      "what": "Every push starts a CI run: lint, type-check, four test shards and a build, each a separate job on a rented machine. Agents push often, so this is where volume piles up first.",
+      "vendors": [
+        "GitHub Actions",
+        "Blacksmith",
+        "Depot",
+        "Namespace",
+        "Buildkite"
+      ],
+      "calls": {
+        "frontier": 0,
+        "decision": 3
+      },
+      "artefact": {
+        "type": "ci",
+        "title": "CI · run 9081 · 7 jobs",
+        "jobs": [
+          [
+            "lint",
+            "18s"
+          ],
+          [
+            "typecheck",
+            "41s"
+          ],
+          [
+            "test 1/4",
+            "1m02s"
+          ],
+          [
+            "test 2/4",
+            "58s"
+          ],
+          [
+            "test 3/4",
+            "1m11s"
+          ],
+          [
+            "test 4/4",
+            "49s"
+          ],
+          [
+            "build",
+            "1m34s"
+          ]
+        ]
+      },
+      "log": [
+        [
+          "d",
+          "Any failure look flaky?",
+          "none failed"
+        ],
+        [
+          "d",
+          "Did the cache key change?",
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "deploy",
+      "seg": "hosting",
+      "verb": "Preview",
+      "title": "A preview deploy",
+      "what": "The branch gets its own live URL so a human (or another agent) can click through the invite flow before it ships.",
+      "vendors": [
+        "Vercel",
+        "Netlify",
+        "Cloudflare",
+        "Render",
+        "Railway"
+      ],
+      "calls": {
+        "frontier": 0,
+        "decision": 1
+      },
+      "artefact": {
+        "type": "deploy",
+        "title": "preview deployment",
+        "url": "teamboard-git-agent-team-invites.example.app",
+        "lines": [
+          "Build 1m12s",
+          "Edge functions 3",
+          "Status Ready"
+        ]
+      },
+      "log": [
+        [
+          "d",
+          "Build log healthy?",
+          "yes"
+        ]
+      ]
+    },
+    {
+      "id": "db",
+      "seg": "data",
+      "verb": "Store",
+      "title": "A database branch and new rows",
+      "what": "The preview gets its own copy of the database. The migration adds an invites table, and the first test invite lands as a row. Agents now create most new databases on Supabase and Neon.",
+      "vendors": [
+        "Supabase",
+        "Neon",
+        "PlanetScale",
+        "Convex"
+      ],
+      "calls": {
+        "frontier": 0,
+        "decision": 2
+      },
+      "artefact": {
+        "type": "db",
+        "title": "db branch · preview/team-invites",
+        "sql": "create table invites (id uuid, team_id uuid, email text, token text, expires_at timestamptz, used_at timestamptz);",
+        "cols": [
+          "email",
+          "team",
+          "expires_at",
+          "used_at"
+        ],
+        "rows": [
+          [
+            "sam@acme.dev",
+            "core",
+            "Dec 23",
+            "—"
+          ],
+          [
+            "lee@acme.dev",
+            "core",
+            "Dec 23",
+            "Dec 16"
+          ]
+        ]
+      },
+      "log": [
+        [
+          "d",
+          "Is the migration destructive?",
+          "no"
+        ],
+        [
+          "d",
+          "Needs a backfill?",
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "obs",
+      "seg": "obs",
+      "verb": "Observe",
+      "title": "Every request leaves a trace",
+      "what": "Logs, traces and errors from the preview stream into monitoring. A small model groups the events and decides that one warning is noise, not an incident.",
+      "vendors": [
+        "Datadog",
+        "Sentry",
+        "Grafana",
+        "PostHog"
+      ],
+      "calls": {
+        "frontier": 0,
+        "decision": 6
+      },
+      "artefact": {
+        "type": "obs",
+        "title": "events · preview/team-invites",
+        "lines": [
+          "200 POST /api/invites 84ms",
+          "200 GET /invite/[token] 31ms",
+          "trace sendInvite → email.send 212ms",
+          "warn slow query invites_by_token 140ms",
+          "200 POST /invite/accept 57ms",
+          "event invite_accepted team=core"
+        ]
+      },
+      "log": [
+        [
+          "d",
+          "Slow-query warning: new or known?",
+          "known"
+        ],
+        [
+          "d",
+          "Page someone?",
+          "no"
+        ]
+      ]
+    },
+    {
+      "id": "merge",
+      "seg": "ci",
+      "verb": "Ship",
+      "title": "Merge and ship",
+      "what": "Checks are green and a human approves. The PR merges, the production deploy goes out, and the migration runs on the real database. Elapsed: about 25 minutes, mostly CI.",
+      "vendors": [
+        "GitHub",
+        "Vercel",
+        "Supabase",
+        "Datadog"
+      ],
+      "calls": {
+        "frontier": 0,
+        "decision": 2
+      },
+      "artefact": {
+        "type": "merge",
+        "title": "#482 merged",
+        "lines": [
+          "✓ 7/7 checks passed",
+          "✓ 1 approval",
+          "→ production deploy ready",
+          "→ migration 0042 applied"
+        ]
+      },
+      "log": [
+        [
+          "d",
+          "Safe to merge?",
+          "yes"
+        ],
+        [
+          "d",
+          "Changelog section?",
+          "Features"
+        ]
+      ]
+    }
+  ],
+  "tokens": {
+    "frontier_per_call": 38000,
+    "decision_per_call": 1200
+  },
+  "log_title": "Model calls in this step",
+  "calls_sources": [
+    [
+      "SWE-smith, 2025",
+      "https://arxiv.org/pdf/2504.21798"
+    ],
+    [
+      "Anthropic, Mar 2026",
+      "https://www.anthropic.com/engineering/claude-code-auto-mode"
+    ]
+  ]
+}

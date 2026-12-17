@@ -1,12 +1,12 @@
 {
   "page": {
     "title": "Dev Tools Market Map, December 2026",
-    "updated": "2026-12-14",
-    "updated_display": "December 14, 2026",
-    "headline": "Dev tools, measured by what runs through them",
-    "description": "A sourced market map of ~80 developer-tools companies, measured by usage: CI jobs, databases created, sandboxes, deploys and downloads, and how much of it agents now start.",
-    "dek_html": "Funding tables tell you who raised. This map counts the work instead: CI jobs, databases, sandboxes, deploys, downloads. Across all five stages the story is the same. <b>Coding agents became the fastest-growing user of developer infrastructure in 2026.</b> They now start over 40% of GitHub pull requests and create most new databases on Supabase and Neon, and the CI, sandbox and hosting companies downstream of them grew 10× or more in a year.",
-    "dek_md": "Funding tables tell you who raised. This map counts the work instead: CI jobs, databases, sandboxes, deploys, downloads. Across all five stages the story is the same: coding agents became the fastest-growing user of developer infrastructure in 2026. They now start over 40% of GitHub pull requests and create most new databases on Supabase and Neon, and the CI, sandbox and hosting companies downstream of them grew 10x or more in a year.",
+    "updated": "2026-12-16",
+    "updated_display": "December 16, 2026",
+    "headline": "What shipping software looks like in December 2026",
+    "description": "One feature followed from prompt to production through every tool a coding agent touches, then the market map: 78 dev-tools companies measured by usage, with sources.",
+    "dek_html": "Follow one small feature from a prompt to production through every system a coding agent touches. Then see the scale: <b>agents now start over 40% of GitHub pull requests and create most new databases on Supabase and Neon</b>, and the CI, sandbox and hosting companies behind them grew 10× or more in a year. Below that is the market map: 78 dev-tools companies, measured by usage.",
+    "dek_md": "Follow one small feature from a prompt to production through every system a coding agent touches. Then see the scale: agents now start over 40% of GitHub pull requests and create most new databases on Supabase and Neon, and the CI, sandbox and hosting companies behind them grew 10x or more in a year. Below that is the market map: 78 dev-tools companies, measured by usage.",
     "flow_intro": "An agent shipping one feature touches every stage, often many times over: it writes code, opens a pull request that triggers CI, spins up a database, deploys a preview, and pulls packages at every step. One headline throughput number per stage:",
     "agent_share_intro": "The share of each platform's work that agents start, wherever a company or analyst has published one. Definitions differ (databases created, deploys, pull requests, revenue), so read each bar on its own terms. Striped bars are third-party estimates.",
     "arr_intro": "Annualized revenue where reported or credibly estimated, latest figure per company. Public companies show whole-company revenue (guidance or ARR), so Datadog and MongoDB include non-developer customers. Cloudflare is left out because most of its revenue is security and networking.",

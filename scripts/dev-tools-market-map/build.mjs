@@ -4,11 +4,13 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderStory } from './story.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
 const out = join(root, 'public', 'dev-tools-market-map');
 const data = JSON.parse(readFileSync(join(here, 'data.json'), 'utf8'));
+const story = JSON.parse(readFileSync(join(here, 'story.json'), 'utf8'));
 
 // Cards and bar labels show the bare figure; parentheticals stay in the dialog and table.
 const short = (d) => String(d ?? '').replace(/\s*\([^)]*\)/g, '').trim() || String(d ?? '');
@@ -28,6 +30,7 @@ const pillText = (s = '') => {
 };
 const srcLabel = { company: 'Company', press: 'Press', filing: 'Filing', estimate: 'Estimate' };
 
+const storyParts = renderStory(story, { esc, slot: (id) => segById[id].slot });
 const companies = data.companies.map((c) => ({ ...c, id: slug(c.name), seg: segById[c.segment] }));
 for (const c of companies) if (!c.seg) throw new Error(`Unknown segment ${c.segment} for ${c.name}`);
 const metricRows = companies.flatMap((c) => c.metrics.map((m) => ({ c, m })));
@@ -145,6 +148,7 @@ const html = `<!doctype html>
   --bg:#fbfaf7; --surface:#ffffff; --ink:#191919; --ink-2:#5f5f5f; --ink-3:#8a8a8a; --line:#e7e4dd; --line-2:#d6d2c8; --track:#f1efea;
   --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac;
   --pub:#1757ac; --acq:#8a5a00; --prod:#5f5f5f;
+  --good:#1a7f37; --good-fill:#1f883d; --bad:#cf222e; --merge:#8250df; --dm:#6a4ce2; --seg-ci:var(--s2);
   --f-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
 }
@@ -152,7 +156,8 @@ const html = `<!doctype html>
   :root{ color-scheme:dark;
     --bg:#121212; --surface:#191919; --ink:#efefef; --ink-2:#a8a8a8; --ink-3:#7d7d7d; --line:#2b2b2b; --line-2:#3a3a3a; --track:#232323;
     --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b;
-    --pub:#84b9f3; --acq:#e7b85a; --prod:#a8a8a8; }
+    --pub:#84b9f3; --acq:#e7b85a; --prod:#a8a8a8;
+    --good:#3fb950; --good-fill:#238636; --bad:#f85149; --merge:#8957e5; --dm:#9887ef; }
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -257,6 +262,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   input[type=search]{margin-left:0;width:100%}
 }
 @media (forced-colors:active){.bar,.key i,.chip i{forced-color-adjust:none;border:1px solid CanvasText}}
+${storyParts.css}
 </style>
 </head>
 <body>
@@ -265,11 +271,17 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <h1>${esc(data.headline)}</h1>
   <p class="dek">${data.dek_html}</p>
   <p class="src"><a href="https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/scripts/dev-tools-market-map">Source</a> · <a href="https://github.com/Rhys-Lindmark/rhyslindmark-website/blob/main/scripts/dev-tools-market-map/data.json">Data</a></p>
-  <div class="tiles">${heroTiles}
-  </div>
 </div></header>
 
 <main>
+${storyParts.html}
+
+<section class="block"><div class="wrap">
+  <h2>Zoom out: the year in four numbers</h2>
+  <div class="tiles">${heroTiles}
+  </div>
+</div></section>
+
 <section class="block"><div class="wrap">
   <h2>One agent session, five bills</h2>
   <p class="sub">${esc(data.flow_intro)}</p>
@@ -384,6 +396,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   }));
 })();
 </script>
+<script>${storyParts.js}</script>
 </body>
 </html>
 `;
@@ -394,6 +407,10 @@ const md = [
   `Updated ${data.updated_display}. Canonical page: https://ai.rhyslindmark.com/dev-tools-market-map`, '',
   `Source: https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/scripts/dev-tools-market-map · Data: https://github.com/Rhys-Lindmark/rhyslindmark-website/blob/main/scripts/dev-tools-market-map/data.json`, '',
   data.dek_md, '',
+  '## One feature, start to finish', '',
+  `Toy repo ${story.repo}. Task: ${story.task}`, '',
+  ...story.steps.map((st, i) => `${i + 1}. **${st.title}.** ${st.what} Typically: ${st.vendors.join(', ')}. Model calls (illustrative): ${st.calls.frontier} frontier, ${st.calls.decision} small/decision.`), '',
+  story.calls_note, '',
   '## Headline numbers', '',
   ...data.hero_stats.map((h) => `- **${h.value}** ${h.label} (${h.sub}). Source: ${h.source_url}`), '',
   '## Share of work done by agents', '',

@@ -1,10 +1,27 @@
 # Dev Tools Market Map, December 2026
 
-Updated December 14, 2026. Canonical page: https://ai.rhyslindmark.com/dev-tools-market-map
+Updated December 16, 2026. Canonical page: https://ai.rhyslindmark.com/dev-tools-market-map
 
 Source: https://github.com/Rhys-Lindmark/rhyslindmark-website/tree/main/scripts/dev-tools-market-map · Data: https://github.com/Rhys-Lindmark/rhyslindmark-website/blob/main/scripts/dev-tools-market-map/data.json
 
-Funding tables tell you who raised. This map counts the work instead: CI jobs, databases, sandboxes, deploys, downloads. Across all five stages the story is the same: coding agents became the fastest-growing user of developer infrastructure in 2026. They now start over 40% of GitHub pull requests and create most new databases on Supabase and Neon, and the CI, sandbox and hosting companies downstream of them grew 10x or more in a year.
+Follow one small feature from a prompt to production through every system a coding agent touches. Then see the scale: agents now start over 40% of GitHub pull requests and create most new databases on Supabase and Neon, and the CI, sandbox and hosting companies behind them grew 10x or more in a year. Below that is the market map: 78 dev-tools companies, measured by usage.
+
+## One feature, start to finish
+
+Toy repo acme/teamboard. Task: Add team invites: an owner invites a teammate by email, and the link expires in 7 days.
+
+1. **A one-line prompt.** A developer types one sentence into a coding agent. Before writing anything, a big model plans the change, and small models answer quick questions: what kind of task is this, which parts of the repo matter, does it need clarifying? Typically: Claude Code, Codex, Cursor, Copilot. Model calls (illustrative): 1 frontier, 3 small/decision.
+2. **The agent writes the code.** The big model edits files turn by turn. Around each turn, smaller models handle the quick questions: is this file relevant, which test covers this, is the step finished, what did that long output say? Typically: Claude Code, Codex, Cursor, Copilot, Devin. Model calls (illustrative): 14 frontier, 46 small/decision.
+3. **It runs the code in a sandbox.** A sandbox is a throwaway computer in the cloud where the agent can run what it just wrote without touching anything real. This one boots in under a second, installs packages, runs the tests and a headless browser, then disappears. Typically: E2B, Daytona, Modal, Vercel Sandbox. Model calls (illustrative): 3 frontier, 12 small/decision.
+4. **Branch, commit, pull request.** The agent pushes a branch and opens a pull request with a description it wrote. A small model picks labels and flags how risky the change is. Typically: GitHub, GitLab. Model calls (illustrative): 1 frontier, 4 small/decision.
+5. **An AI reviewer reads the diff.** A review bot reads every hunk. Most of its calls are small yes/no questions (is this a real bug or noise?), so it only posts what survives. Here it catches a missing check, and the agent pushes a fix. Typically: CodeRabbit, Greptile, Copilot code review, Graphite. Model calls (illustrative): 2 frontier, 18 small/decision.
+6. **CI runs on a runner.** Every push starts a CI run: lint, type-check, four test shards and a build, each a separate job on a rented machine. Agents push often, so this is where volume piles up first. Typically: GitHub Actions, Blacksmith, Depot, Namespace, Buildkite. Model calls (illustrative): 0 frontier, 3 small/decision.
+7. **A preview deploy.** The branch gets its own live URL so a human (or another agent) can click through the invite flow before it ships. Typically: Vercel, Netlify, Cloudflare, Render, Railway. Model calls (illustrative): 0 frontier, 1 small/decision.
+8. **A database branch and new rows.** The preview gets its own copy of the database. The migration adds an invites table, and the first test invite lands as a row. Agents now create most new databases on Supabase and Neon. Typically: Supabase, Neon, PlanetScale, Convex. Model calls (illustrative): 0 frontier, 2 small/decision.
+9. **Every request leaves a trace.** Logs, traces and errors from the preview stream into monitoring. A small model groups the events and decides that one warning is noise, not an incident. Typically: Datadog, Sentry, Grafana, PostHog. Model calls (illustrative): 0 frontier, 6 small/decision.
+10. **Merge and ship.** Checks are green and a human approves. The PR merges, the production deploy goes out, and the migration runs on the real database. Elapsed: about 25 minutes, mostly CI. Typically: GitHub, Vercel, Supabase, Datadog. Model calls (illustrative): 0 frontier, 2 small/decision.
+
+Illustrative counts for this one task, not measured: no vendor publishes how an agent's calls split between big and small models. Agents take roughly 25–30 steps on a typical benchmark coding task, and some checks that sound small run on big models (Claude Code's per-action permission check uses Sonnet).
 
 ## Headline numbers
 
