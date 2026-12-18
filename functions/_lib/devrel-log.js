@@ -17,8 +17,8 @@ import { AGENTS, HTTP_CLIENTS } from './agent-traffic.js';
 //       unknown = anything else, including browser UAs without browser headers
 const compile = list => list.map(entry => ({ ...entry, re: [].concat(entry.ua).map(src => new RegExp(src, 'i')) }));
 // Gaps in the vendored list, found in our own logs. Kept here so a refresh of
-// agent-traffic.js doesn't drop them. Seen 2026-12-16: codex_cli_rs/0.44.0
-// (Codex CLI's own HTTP client) and ChatGPT-Sites-Index/1.0 (an OpenAI indexer).
+// agent-traffic.js doesn't drop them. Seen 2026-12-16: codex_cli_rs/ (Codex
+// CLI's HTTP client; the 0.44.0 hits so far were proxy scans, see hitRow) and ChatGPT-Sites-Index/1.0 (an OpenAI indexer).
 // Seen 2026-12-17: codex-mcp-client/0.169.0 (Codex calling an MCP server).
 const LOCAL_AGENTS = [
 	{ id: 'codex', c: 'agent', k: 'coding', ua: ['^codex_[a-z_]+/', '^codex-mcp-client/'] },
@@ -87,9 +87,19 @@ export function slugOf(path) {
 	return parts[0] || '';
 }
 
+// Scanners hunting for open LLM proxies borrow agent UAs. Seen 2026-12-16 to
+// 12-18: codex_cli_rs/0.44.0 (a 2025 Codex version), 19 hits from one country,
+// all 404/405 on /v1/models, /v1/messages, /v1/chat/completions, /api/claude...
+// This site serves none of those, so a failed hit there is a scan, not an agent.
+const LLM_PROXY_PROBE = /^\/(?:api\/)?(?:v1\/)?(?:models|messages|chat\/completions|completions|claude|pricing|status)\/?$/i;
+
 export function hitRow(request, url, status, now = Date.now()) {
 	const ua = request.headers.get('user-agent') || '';
-	const { kind, family } = classify(request.headers);
+	let { kind, family } = classify(request.headers);
+	if (kind === 'agent' && status >= 400 && LLM_PROXY_PROBE.test(url.pathname)) {
+		kind = 'bot';
+		family = 'llm-proxy-scan';
+	}
 	let refHost = null;
 	try {
 		const ref = request.headers.get('referer');

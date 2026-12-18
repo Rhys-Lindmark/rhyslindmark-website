@@ -80,3 +80,17 @@ test('Auto DevRel experiments get their own slug; .md twins count as their page'
 	const get = new Request('https://ai.rhyslindmark.com/x');
 	assert.equal(shouldLog(new URL('https://ai.rhyslindmark.com/auto-devrel/stats'), get), false);
 });
+
+test('LLM-proxy scans with a borrowed agent UA count as bot, real agent fetches stay agent', () => {
+	const row = (path, status, method = 'GET') => {
+		const req = new Request('https://ai.rhyslindmark.com' + path, { method, headers: { 'user-agent': 'codex_cli_rs/0.44.0' } });
+		return hitRow(req, new URL(req.url), status);
+	};
+	for (const [p, m, s] of [['/v1/models', 'GET', 404], ['/api/v1/models', 'GET', 404], ['/v1/messages', 'POST', 405], ['/v1/chat/completions', 'POST', 405], ['/api/claude', 'POST', 405], ['/api/status', 'GET', 404]]) {
+		assert.deepEqual([row(p, s, m).kind, row(p, s, m).family], ['bot', 'llm-proxy-scan'], p);
+	}
+	assert.equal(row('/', 200).kind, 'agent');
+	assert.equal(row('/auto-devrel/models', 200).kind, 'agent');
+	assert.equal(row('/auto-devrel/status', 200).kind, 'agent');
+	assert.equal(row('/v1/models', 200).kind, 'agent');
+});
