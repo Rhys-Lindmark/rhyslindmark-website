@@ -95,3 +95,9 @@ test('LLM-proxy scans with a borrowed agent UA count as bot, real agent fetches 
 	assert.equal(row('/v1/models', 200).kind, 'agent');
 	assert.equal(row('/some-old-post', 404).kind, 'agent');
 });
+
+test('Kestrel headless scanner counts as bot', () => {
+	const req = new Request('https://ai.rhyslindmark.com/.env', { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36 Kestrel/1.0' } });
+	const r = hitRow(req, new URL(req.url), 404);
+	assert.deepEqual([r.kind, r.family], ['bot', 'kestrel']);
+});

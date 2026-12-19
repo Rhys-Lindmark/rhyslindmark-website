@@ -25,6 +25,9 @@ const LOCAL_AGENTS = [
 	// An uptime checker of unknown owner, polling Rhys's pages every ~30 min since 2026-12-16.
 	{ id: 'practices-check', c: 'bot', k: 'monitor', ua: ['^practices-check$'] },
 	{ id: 'chatgpt-sites-index', c: 'crawler', k: 'ai-search', ua: ['\\bChatGPT-Sites-Index/'] },
+	// Headless Chrome with a Kestrel/1.0 or /2.0 suffix, seen 2026-12-13 to 12-19 (~130 hits, SG/JP):
+	// crawls every page and probes /.env, /config.json, /asset-manifest.json. A scanner, not an agent.
+	{ id: 'kestrel', c: 'bot', k: 'scanner', ua: ['\\bKestrel/\\d'] },
 ];
 const AGENT_RULES = compile([...LOCAL_AGENTS, ...AGENTS]);
 const CLIENT_RULES = compile(HTTP_CLIENTS);
