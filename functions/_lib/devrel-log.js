@@ -91,7 +91,10 @@ export function slugOf(path) {
 // 12-18: codex_cli_rs/0.44.0 (a 2025 Codex version), 19 hits from one country,
 // all 404/405 on /v1/models, /v1/messages, /v1/chat/completions, /api/claude...
 // This site serves none of those, so a failed hit there is a scan, not an agent.
-const LLM_PROXY_PROBE = /^\/(?:api\/)?(?:v1\/)?(?:models|messages|chat\/completions|completions|claude|pricing|status)\/?$/i;
+// 2026-12-19: the same scanner moved to /api/v1/settings/public,
+// /api/v1/model-plaza and prefixed paths (/oss-bot/v1/models, /oss-bot/models),
+// so match a v1 segment anywhere or a proxy-style last segment under any prefix.
+const LLM_PROXY_PROBE = /(?:^|\/)v1(?:\/|$)|\/(?:models|messages|chat\/completions|completions|claude|pricing|status|model-plaza|settings\/public)\/?$/i;
 
 export function hitRow(request, url, status, now = Date.now()) {
 	const ua = request.headers.get('user-agent') || '';
