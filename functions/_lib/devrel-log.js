@@ -99,12 +99,24 @@ export function slugOf(path) {
 // so match a v1 segment anywhere or a proxy-style last segment under any prefix.
 const LLM_PROXY_PROBE = /(?:^|\/)v1(?:\/|$)|\/(?:models|messages|chat\/completions|completions|claude|pricing|status|model-plaza|settings\/public)\/?$/i;
 
+// Secret-file probes. 2026-12-20: three scanners with stale but complete
+// browser UAs (Edge 135 from JP, Chrome 136 from DE, Firefox 138 from SG) sent
+// sec-fetch headers, so ~400 of the day's ~520 "human" hits were theirs. Each
+// asked for /.env, /.git/config or /config.json along the way. No visitor
+// to this site has a reason to, so a failed hit on one of these is a scan,
+// and logHit then relabels that UA + country's other hits from the same day.
+const SECRET_PROBE = /(?:^|\/)(?:\.env(?:\.[\w.-]+)?|\.git(?:\/.*)?|\.aws\/.*|\.ssh\/.*|\.DS_Store|config\.json|docker-compose\.ya?ml|wp-config\.php|wp-login\.php|wp-admin(?:\/.*)?|xmlrpc\.php|phpinfo\.php|server-status|actuator(?:\/.*)?)$/i;
+
 export function hitRow(request, url, status, now = Date.now()) {
 	const ua = request.headers.get('user-agent') || '';
 	let { kind, family } = classify(request.headers);
 	if (kind === 'agent' && status >= 400 && LLM_PROXY_PROBE.test(url.pathname)) {
 		kind = 'bot';
 		family = 'llm-proxy-scan';
+	}
+	if (kind !== 'bot' && status >= 400 && SECRET_PROBE.test(url.pathname)) {
+		kind = 'bot';
+		family = 'secret-probe';
 	}
 	let refHost = null;
 	try {
@@ -135,6 +147,13 @@ export async function logHit(env, request, url, status) {
 		await env.DEVREL_DB.prepare(
 			'INSERT INTO hits (ts, day, path, slug, method, status, kind, family, ref_host, country, wants_md, ua) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
 		).bind(r.ts, r.day, r.path, r.slug, r.method, r.status, r.kind, r.family, r.ref_host, r.country, r.wants_md, r.ua).run();
+		// No IPs are kept, so UA + country + day stands in for "the same scanner".
+		// Only rows that look like browsers are touched, never agent rows.
+		if (r.family === 'secret-probe' && r.ua) {
+			await env.DEVREL_DB.prepare(
+				"UPDATE hits SET kind = 'bot', family = 'secret-probe' WHERE day = ? AND ua = ? AND country IS ? AND kind IN ('human', 'unknown')",
+			).bind(r.day, r.ua, r.country).run();
+		}
 	} catch (err) {
 		console.error('devrel log failed', err?.message);
 	}

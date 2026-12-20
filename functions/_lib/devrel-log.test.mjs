@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { classify, classifyUA, prefersMarkdown, shouldLog, hitRow, slugOf } from './devrel-log.js';
+import { classify, classifyUA, prefersMarkdown, shouldLog, hitRow, slugOf, logHit } from './devrel-log.js';
 
 const cases = [
 	['Claude-User (claude-code/2.1.308; +https://support.anthropic.com/)', 'agent', 'claude-code'],
@@ -100,4 +100,32 @@ test('Kestrel headless scanner counts as bot', () => {
 	const req = new Request('https://ai.rhyslindmark.com/.env', { headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36 Kestrel/1.0' } });
 	const r = hitRow(req, new URL(req.url), 404);
 	assert.deepEqual([r.kind, r.family], ['bot', 'kestrel']);
+});
+
+test('secret-file probes from browser UAs count as bot, real 404s and pages stay human', () => {
+	const edge = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36 Edg/135.0.0.0';
+	const row = (path, status) => {
+		const req = new Request('https://ai.rhyslindmark.com' + path, { headers: { 'user-agent': edge, 'sec-fetch-mode': 'navigate' } });
+		return hitRow(req, new URL(req.url), status);
+	};
+	for (const p of ['/.env', '/api/.env', '/.env.production', '/.git/config', '/config.json', '/api/config.json', '/docker-compose.yml', '/wp-login.php', '/.aws/credentials']) {
+		assert.deepEqual([row(p, 404).kind, row(p, 404).family], ['bot', 'secret-probe'], p);
+	}
+	assert.equal(row('/aeo', 200).kind, 'human');
+	assert.equal(row('/some-old-post', 404).kind, 'human');
+	assert.equal(row('/environment', 404).kind, 'human');
+	assert.equal(row('/config.json', 200).kind, 'human');
+});
+
+test('a secret probe relabels the same UA + country + day, not agents', async () => {
+	const calls = [];
+	const db = { prepare: (sql) => ({ bind: (...a) => ({ run: async () => calls.push([sql, a]) }) }) };
+	const req = new Request('https://ai.rhyslindmark.com/.env', { headers: { 'user-agent': 'Mozilla/5.0 Firefox/138.0', 'sec-fetch-mode': 'navigate' } });
+	await logHit({ DEVREL_DB: db }, req, new URL(req.url), 404);
+	assert.equal(calls.length, 2);
+	assert.match(calls[1][0], /UPDATE hits SET kind = 'bot'.*kind IN \('human', 'unknown'\)/);
+	const page = new Request('https://ai.rhyslindmark.com/aeo', { headers: { 'user-agent': 'Mozilla/5.0 Firefox/138.0', 'sec-fetch-mode': 'navigate' } });
+	calls.length = 0;
+	await logHit({ DEVREL_DB: db }, page, new URL(page.url), 200);
+	assert.equal(calls.length, 1);
 });
