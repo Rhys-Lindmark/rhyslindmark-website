@@ -83,7 +83,7 @@ const { experiments } = tools;
 		}
 		document.getElementById('families').innerHTML = (s.agentFamilies || []).map((f) => `<li>${esc(f.family)} <span class="muted">${fmt(f.n)}</span></li>`).join('') || '<li class="muted">None yet.</li>';
 		document.getElementById('refs').innerHTML = (s.referrers || []).map((f) => `<li>${esc(f.ref_host)} <span class="muted">${fmt(f.n)}</span></li>`).join('') || '<li class="muted">None yet.</li>';
-		if (s.logging_since) document.getElementById('since').textContent = `Counting since ${new Date(s.logging_since).toUTCString()}. Numbers refresh every minute.`;
+		if (s.logging_since) document.getElementById('since').textContent = `Counting since ${new Date(s.logging_since).toUTCString()}. Numbers refresh every 10 minutes.`;
 	}).catch(() => { document.getElementById('totals').textContent = 'Stats unavailable right now.'; });
 </script>
 
