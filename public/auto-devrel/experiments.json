@@ -3,6 +3,7 @@
   "experiments": [
     {
       "slug": "auto-devrel/models",
+      "summary": "Today's LLM model IDs, prices, context sizes and release dates, refreshed hourly. To check an ID you remember, fetch https://ai.rhyslindmark.com/auto-devrel/models/check/<model-id>: is it still listed, when does it expire, what is newer.",
       "title": "Current LLMs, for agents",
       "url": "https://ai.rhyslindmark.com/auto-devrel/models",
       "md": "https://ai.rhyslindmark.com/auto-devrel/models.md",
@@ -16,6 +17,7 @@
     },
     {
       "slug": "auto-devrel/since",
+      "summary": "What changed in an npm or PyPI package or GitHub repo since your training cutoff: new versions, possible breaking changes, release notes. Fetch https://ai.rhyslindmark.com/auto-devrel/since/npm/<package>?from=YYYY-MM (or /pypi/, /github/).",
       "title": "Since your cutoff",
       "url": "https://ai.rhyslindmark.com/auto-devrel/since",
       "md": "https://ai.rhyslindmark.com/auto-devrel/since.md",
@@ -29,6 +31,7 @@
     },
     {
       "slug": "auto-devrel/mcp",
+      "summary": "The same data as MCP tools: a free remote server with no login, at https://ai.rhyslindmark.com/auto-devrel/mcp.",
       "title": "MCP server: latest_models, check_model_id and package_changes_since",
       "url": "https://ai.rhyslindmark.com/auto-devrel/mcp",
       "md": "https://ai.rhyslindmark.com/auto-devrel/mcp.md",
@@ -42,6 +45,7 @@
     },
     {
       "slug": "auto-devrel/hn-agents",
+      "summary": "30 coding-agent tools ranked by Hacker News mentions over the last 30 days, with trend and sentiment, updated weekly.",
       "title": "What Hacker News says about coding agents",
       "url": "https://ai.rhyslindmark.com/auto-devrel/hn-agents",
       "md": "https://ai.rhyslindmark.com/auto-devrel/hn-agents.md",
@@ -54,6 +58,7 @@
     },
     {
       "slug": "auto-devrel/status",
+      "summary": "Which LLM APIs (Anthropic, OpenAI, Gemini, Mistral, OpenRouter, DeepSeek) are answering right now, probed every 5 minutes. Fetch it when an API call fails, before retrying.",
       "title": "AI API status, for agents",
       "url": "https://ai.rhyslindmark.com/auto-devrel/status",
       "md": "https://ai.rhyslindmark.com/auto-devrel/status.md",

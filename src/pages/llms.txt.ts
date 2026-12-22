@@ -11,7 +11,7 @@ export function GET() {
 		'',
 		'## For agents',
 		'',
-		...live.map((e) => `- [${e.title}](${e.md}): ${e.hypothesis.split('. ')[0]}.`),
+		...live.map((e) => `- [${e.title}](${e.md}): ${e.summary || `${e.hypothesis.split('. ')[0]}.`}`),
 		'',
 		'## About',
 		'',
