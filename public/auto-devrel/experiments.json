@@ -29,7 +29,7 @@
     },
     {
       "slug": "auto-devrel/mcp",
-      "title": "MCP server: latest_models and package_changes_since",
+      "title": "MCP server: latest_models, check_model_id and package_changes_since",
       "url": "https://ai.rhyslindmark.com/auto-devrel/mcp",
       "md": "https://ai.rhyslindmark.com/auto-devrel/mcp.md",
       "repo": "https://github.com/Rhys-Lindmark/devrel-mcp",
