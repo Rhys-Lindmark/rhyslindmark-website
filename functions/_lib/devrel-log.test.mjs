@@ -86,7 +86,7 @@ test('LLM-proxy scans with a borrowed agent UA count as bot, real agent fetches 
 		const req = new Request('https://ai.rhyslindmark.com' + path, { method, headers: { 'user-agent': 'codex_cli_rs/0.44.0' } });
 		return hitRow(req, new URL(req.url), status);
 	};
-	for (const [p, m, s] of [['/v1/models', 'GET', 404], ['/api/v1/models', 'GET', 404], ['/v1/messages', 'POST', 405], ['/v1/chat/completions', 'POST', 405], ['/api/claude', 'POST', 405], ['/api/status', 'GET', 404], ['/api/v1/settings/public', 'GET', 404], ['/api/v1/model-plaza', 'GET', 404], ['/oss-bot/v1/api/models', 'GET', 404], ['/oss-bot/models', 'GET', 404]]) {
+	for (const [p, m, s] of [['/v1/models', 'GET', 404], ['/api/v1/models', 'GET', 404], ['/v1/messages', 'POST', 405], ['/v1/chat/completions', 'POST', 405], ['/api/claude', 'POST', 405], ['/api/status', 'GET', 404], ['/api/v1/settings/public', 'GET', 404], ['/api/v1/model-plaza', 'GET', 404], ['/oss-bot/v1/api/models', 'GET', 404], ['/oss-bot/models', 'GET', 404], ['/api/tags', 'GET', 404], ['/api/version', 'GET', 404]]) {
 		assert.deepEqual([row(p, s, m).kind, row(p, s, m).family], ['bot', 'llm-proxy-scan'], p);
 	}
 	assert.equal(row('/', 200).kind, 'agent');
@@ -108,7 +108,7 @@ test('secret-file probes from browser UAs count as bot, real 404s and pages stay
 		const req = new Request('https://ai.rhyslindmark.com' + path, { headers: { 'user-agent': edge, 'sec-fetch-mode': 'navigate' } });
 		return hitRow(req, new URL(req.url), status);
 	};
-	for (const p of ['/.env', '/api/.env', '/.env.production', '/.git/config', '/config.json', '/api/config.json', '/docker-compose.yml', '/wp-login.php', '/.aws/credentials']) {
+	for (const p of ['/.env', '/api/.env', '/.env.production', '/.git/config', '/config.json', '/api/config.json', '/docker-compose.yml', '/wp-login.php', '/.aws/credentials', '/api/env', '/__vite_rsc_findSourceMapURL']) {
 		assert.deepEqual([row(p, 404).kind, row(p, 404).family], ['bot', 'secret-probe'], p);
 	}
 	assert.equal(row('/aeo', 200).kind, 'human');

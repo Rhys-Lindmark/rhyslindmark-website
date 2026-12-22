@@ -97,7 +97,8 @@ export function slugOf(path) {
 // 2026-12-19: the same scanner moved to /api/v1/settings/public,
 // /api/v1/model-plaza and prefixed paths (/oss-bot/v1/models, /oss-bot/models),
 // so match a v1 segment anywhere or a proxy-style last segment under any prefix.
-const LLM_PROXY_PROBE = /(?:^|\/)v1(?:\/|$)|\/(?:models|messages|chat\/completions|completions|claude|pricing|status|model-plaza|settings\/public)\/?$/i;
+// 2026-12-21: also /api/tags and /api/version (an open-Ollama hunt, same UA).
+const LLM_PROXY_PROBE = /(?:^|\/)v1(?:\/|$)|\/(?:models|messages|chat\/completions|completions|claude|pricing|status|model-plaza|settings\/public|api\/tags|api\/version)\/?$/i;
 
 // Secret-file probes. 2026-12-20: three scanners with stale but complete
 // browser UAs (Edge 135 from JP, Chrome 136 from DE, Firefox 138 from SG) sent
@@ -105,7 +106,10 @@ const LLM_PROXY_PROBE = /(?:^|\/)v1(?:\/|$)|\/(?:models|messages|chat\/completio
 // asked for /.env, /.git/config or /config.json along the way. No visitor
 // to this site has a reason to, so a failed hit on one of these is a scan,
 // and logHit then relabels that UA + country's other hits from the same day.
-const SECRET_PROBE = /(?:^|\/)(?:\.env(?:\.[\w.-]+)?|\.git(?:\/.*)?|\.aws\/.*|\.ssh\/.*|\.DS_Store|config\.json|docker-compose\.ya?ml|wp-config\.php|wp-login\.php|wp-admin(?:\/.*)?|xmlrpc\.php|phpinfo\.php|server-status|actuator(?:\/.*)?)$/i;
+// 2026-12-22: a crawler rotating countries (Safari 26.3, Firefox 148, Chrome 133)
+// walks API routes read from JS bundles, ~1,300 "human" hits in two days. Every
+// pass asks for /api/env and Vite's dev-only /__vite_rsc_findSourceMapURL.
+const SECRET_PROBE = /(?:^|\/)(?:\.env(?:\.[\w.-]+)?|api\/env|__vite_rsc_findSourceMapURL|\.git(?:\/.*)?|\.aws\/.*|\.ssh\/.*|\.DS_Store|config\.json|docker-compose\.ya?ml|wp-config\.php|wp-login\.php|wp-admin(?:\/.*)?|xmlrpc\.php|phpinfo\.php|server-status|actuator(?:\/.*)?)$/i;
 
 export function hitRow(request, url, status, now = Date.now()) {
 	const ua = request.headers.get('user-agent') || '';
