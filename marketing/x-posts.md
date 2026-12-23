@@ -36,7 +36,7 @@ Thread replies (one card each):
 Other strong single-category posts: coding agents (Claude Code 88%),
 durable workflows (Temporal 100%), managed Postgres (Neon 94%), CI/CD
 (GitHub Actions 90%), JS testing (Vitest 98%). Slugs are in
-`public/aeo/data/results.json`.
+`https://ai.rhyslindmark.com/aeo/sitemap.xml`.
 
 ## OSS bot (/oss-bot)
 

@@ -16,7 +16,7 @@ const data = JSON.parse(readFileSync(join(here, 'data.json'), 'utf8'));
 const story = JSON.parse(readFileSync(join(here, 'story.json'), 'utf8'));
 const volume = JSON.parse(readFileSync(join(here, 'volume.json'), 'utf8'));
 const lands = JSON.parse(readFileSync(join(here, 'lands.json'), 'utf8'));
-const aeoResults = JSON.parse(readFileSync(join(root, 'public', 'aeo', 'data', 'results.json'), 'utf8'));
+const aeoResults = JSON.parse(readFileSync(join(root, 'scripts', 'dev-tools-market-map', 'aeo-results.json'), 'utf8'));
 const survey = await loadSurvey(here);
 applySurvey(volume, survey);
 data.dek_html = fillSurvey(data.dek_html, survey);

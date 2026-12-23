@@ -4,9 +4,7 @@
 //    other HTML page in dist/, from its <title> and description.
 // 2. Renders each to dist/og/<path>.png (1200×630) and adds the missing
 //    og:/twitter: tags to the page. A page that sets its own og:image keeps it.
-// 3. Writes the old /aeo/c/<slug> share URLs, which redirect to /aeo/<slug>
-//    (or the app's #/c/<slug> view until that page exists).
-// 4. Renders cards for mounted projects and Function pages, fetched live, and
+// 3. Renders cards for mounted projects and Function pages, fetched live, and
 //    writes dist/og/manifest.json, which functions/_lib/og-cards.js reads to tag
 //    those pages at request time.
 //
@@ -145,7 +143,7 @@ async function main() {
 	// A data source that fails (moved file, renamed field, network) falls back to
 	// generic cards; it must never fail the site build.
 	const data = {};
-	for (const [name, source] of [['site', () => siteCards(ROOT)], ['aeo', () => aeoCards(ROOT)], ['oss-bot', ossBotCards]]) {
+	for (const [name, source] of [['site', () => siteCards(ROOT)], ['aeo', aeoCards], ['oss-bot', ossBotCards]]) {
 		try { Object.assign(data, await source()); } catch (e) { console.warn(`og: ${name} cards unavailable (${e.message}); generic cards instead`); }
 	}
 
@@ -189,37 +187,7 @@ async function main() {
 		report.push([path, card ? `card ${Math.round(card.bytes / 1024)} KB` : 'own image']);
 	}
 
-	// 3. /aeo/c/<slug>, the first share URLs: the right tags for crawlers, then the
-	// category's page (/aeo/<slug>) once the app has one, else its #/c/<slug> view.
-	for (const [path, spec] of Object.entries(data)) {
-		if (!path.startsWith('/aeo/') || !want(path)) continue;
-		const slug = path.slice('/aeo/'.length);
-		const card = rendered[path];
-		const hasPage = [join(DIST, 'aeo', slug, 'index.html'), join(DIST, 'aeo', `${slug}.html`)].some((f) => existsSync(f));
-		const app = hasPage ? `/aeo/${slug}` : `/aeo/#/c/${slug}`;
-		const url = hasPage ? `${AI}/aeo/${slug}` : `${AI}/aeo/c/${slug}`;
-		const tags = cardTags({ title: spec.pageTitle, description: spec.description, url, image: card.img, alt: card.alt });
-		const page = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${spec.pageTitle.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</title>
-<meta name="description" content="${spec.description.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}">
-<link rel="canonical" href="${url}">
-${tags}
-<script>location.replace(${JSON.stringify(app)} + location.search);</script>
-</head>
-<body><p><a href="${app}">${spec.pageTitle.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</a></p></body>
-</html>
-`;
-		// /aeo/c/<slug>.html is served at /aeo/c/<slug> with no redirect.
-		mkdirSync(join(DIST, 'aeo', 'c'), { recursive: true });
-		writeFileSync(join(DIST, 'aeo', 'c', `${slug}.html`), page);
-		report.push([`/aeo/c/${slug}`, `share page → ${app}`]);
-	}
-
-	// 4. Mounted projects and Function pages: cards from live data or the live page.
+	// 3. Mounted projects and Function pages: cards from live data or the live page.
 	const middleware = readFileSync(join(ROOT, 'functions', '_middleware.js'), 'utf8');
 	const block = middleware.match(/const AI_SITES = \{([\s\S]*?)\n\};/)?.[1] ?? '';
 	const mounts = [...block.matchAll(/^\s*'(\/[^']+)':/gm)].map((m) => m[1]);

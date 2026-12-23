@@ -1,6 +1,6 @@
 // "Where the volume lands" — one card per walkthrough step: a punchy line, sourced
 // usage facts, and Open AEO's "what agents pick" first-pick rates (read at build
-// time from public/aeo/data/results.json). Ends with the decision-model box.
+// time from aeo-results.json, the first study). Ends with the decision-model box.
 // Returns { css, html, md }.
 export function renderLands(lands, story, aeoResults, { esc, slot, host }) {
   const stepOf = Object.fromEntries(story.steps.map((s) => [s.id, s]));

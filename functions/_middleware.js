@@ -16,6 +16,7 @@ const AI_SITES = {
 	'/games': 'https://ai-games-accelerator.rhyslindmark.chatgpt.site',
 	'/claims': 'https://ai-claims-accelerator.rhyslindmark.chatgpt.site',
 	'/bubble': 'https://ai-bubble-observatory.rhyslindmark.chatgpt.site',
+	'/aeo': 'https://open-aeo.rhyslindmark.workers.dev', // github.com/swyxio/open-aeo
 	'/python': 'https://python-guide.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/python-guide
 	'/oss-bot': 'https://oss-bot.rhyslindmark.workers.dev', // every PR the OSS Bot opened; bot/ in github.com/Rhys-Lindmark/oss-bot
 	'/ai-dev-survey-2027': 'https://agent-dev-survey.rhyslindmark.workers.dev', // github.com/Rhys-Lindmark/agent-dev-survey

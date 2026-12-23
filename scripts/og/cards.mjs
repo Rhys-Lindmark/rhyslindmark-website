@@ -11,43 +11,44 @@ import { readFileSync } from 'node:fs';
 const pct = (x) => `${Math.round(x * 100)}%`;
 const n = (x) => x.toLocaleString('en-US');
 
-// "Which agent framework gets recommended?" or "Which agent framework?" → "agent framework".
-function noun(c) {
-	const m = c.headline.match(/^Which (.+?)(?: gets recommended.*)?\?$/);
-	return (m ? m[1] : c.category).replace(/^AI (?=\w+ \w)/, '');
-}
-
-// Open AEO (/aeo): home and one card per category, from public/aeo/data/results.json.
-export function aeoCards(root) {
-	const data = JSON.parse(readFileSync(`${root}/public/aeo/data/results.json`, 'utf8'));
-	const models = data.models.length;
-	const cats = data.categories.filter((c) => c.products.length);
-	const unanimous = cats.filter((c) => c.distinct_top_picks === 1);
+// Open AEO (/aeo, a mounted Worker): home and one card per question, from its live data.
+export async function aeoCards() {
+	const [index, models, products] = await Promise.all(['index', 'models', 'products'].map(async (name) => {
+		const res = await fetch(`https://open-aeo.rhyslindmark.workers.dev/data/catalog/${name}.json`, { signal: AbortSignal.timeout(20000) });
+		if (!res.ok) throw new Error(`aeo ${name}.json: ${res.status}`);
+		return res.json();
+	}));
+	const round = index.waves.at(-1);
+	const asked = Object.keys(round.progress || {});
+	// Agreement is only counted among the models that have answered every question.
+	const done = asked.filter((m) => round.progress[m] >= round.per_model);
+	const favorite = (own) => own?.[1].filter((p) => p[2] > 0).sort((a, b) => b[2] - a[2] || b[3] - a[3])[0]?.[0];
+	const cats = index.categories.filter((c) => c.waves[round.id]?.top.length);
+	const unanimous = cats.filter((c) => {
+		const picks = done.map((m) => favorite(models[round.id][c.id][m]));
+		return picks[0] && picks.every((p) => p === picks[0]);
+	});
+	const leaders = {};
+	for (const p of products) for (const [cat, wave, place, , first, , answers] of p.in) if (wave === round.id && place === 1) leaders[cat] = first / answers;
 	const cards = {
 		'/aeo': {
 			type: 'number',
 			mark: 'ai.rhyslindmark.com/aeo',
 			number: `${unanimous.length} of ${cats.length}`,
-			title: `product categories where all ${models} AIs pick the same #1. *Which tools?*`,
-			alt: `In ${unanimous.length} of ${cats.length} product categories, all ${models} AI models recommend the same #1, e.g. ${unanimous.slice(0, 3).map((c) => `${c.products[0].name} (${noun(c)})`).join(', ')}.`,
+			title: `buying questions where ${done.length} AIs pick the same #1. *Which tools?*`,
+			alt: `In ${unanimous.length} of ${cats.length} buying questions, ${done.length} AI models recommend the same #1, e.g. ${unanimous.slice(0, 3).map((c) => `${c.waves[round.id].top[0][0]} (${c.name})`).join(', ')}.`,
 		},
 	};
 	for (const c of cats) {
-		const top = c.products.slice(0, 3);
-		const what = noun(c);
-		const answer = `${top.map((p) => `${p.name} ${pct(p.score)}`).join(', ')}`;
-		const card = top[0].first_rate >= 0.5
-			// A clear favourite: how often it is the first pick (the page's "first pick" column).
-			? { number: pct(top[0].first_rate), title: `of AI answers pick the same ${what} first. *Which one?*` }
-			// No consensus: how many different #1s the models picked.
-			: { number: `${c.distinct_top_picks} picks`, title: `for #1 ${what} from ${c.models} AIs. *Who wins?*` };
-		cards[`/aeo/${c.slug}`] = {
+		const { top, validated } = c.waves[round.id];
+		cards[`/aeo/${c.id}`] = {
 			type: 'number',
 			mark: 'ai.rhyslindmark.com/aeo',
-			...card,
-			alt: `Which ${what} do AI models recommend? ${answer}.`,
-			pageTitle: `Which ${what} do AIs recommend?`,
-			description: `We asked ${c.models} AI models which ${c.category} to pick (${c.valid} answers). See which one wins, and every answer.`,
+			number: pct(leaders[c.id]),
+			title: `of AI answers pick the same #1. ${c.name}: *which one?*`,
+			alt: `${c.name}: what do AI models recommend? ${top.slice(0, 3).map(([name, score]) => `${name} ${Math.round(score)}%`).join(', ')}.`,
+			pageTitle: `${c.name}: what does AI recommend?`,
+			description: `We asked ${asked.length} AI models one buyer's question (${validated} answers so far). See which product wins, and every answer.`,
 		};
 	}
 	return cards;
