@@ -11,8 +11,9 @@ export const SITE_NAME = 'Rhys Lindmark';
 export const UNFURL_BOTS = /Twitterbot|facebookexternalhit|Facebot|Slackbot|LinkedInBot|Discordbot|TelegramBot|WhatsApp|redditbot|Applebot|Pinterestbot|Embedly|Iframely|Mastodon|Bluesky|Cardyb/i;
 export const HOSTS = new Set(['www.rhyslindmark.com', 'rhyslindmark.com', 'ai.rhyslindmark.com']);
 
+// Text read from a page's own tags is already escaped (&#x27;, &amp;), so an entity is left as it is.
 function attr(value) {
-	return String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+	return String(value).replace(/&(?!(?:[a-z]+|#\d+|#x[\da-f]+);)/gi, '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 // The tags a page is missing, as HTML. `has` holds the og:/twitter: names already on the page.
